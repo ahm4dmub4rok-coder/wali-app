@@ -65,6 +65,8 @@ tailwind.config = {
   --smooth-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --slider-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --slider-dur: 0.76s;
+  --zoom-dur: 0.68s;
+  --zoom-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -282,6 +284,84 @@ body.is-login-mode #smoothScrollRoot {
 @keyframes dotBounceGreen {
   0%, 80%, 100% { transform: translateY(0) scale(0.9); opacity: 0.65; }
   40% { transform: translateY(-7px) scale(1.06); opacity: 1; }
+}
+
+/* ==================== LAYER ZOOM MODUL DASHBOARD (TEMBUS PANDANG / SEE-THROUGH) ==================== */
+#dashModuleZoomLayer {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  z-index: 58;
+  transform: translateX(-50%) scale(0.84);
+  transform-origin: var(--zoom-origin-x, 50%) var(--zoom-origin-y, 50%);
+  opacity: 0;
+  pointer-events: none;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: rgba(245, 246, 248, 0.86);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  transition:
+    transform var(--zoom-dur) var(--zoom-ease),
+    opacity 0.56s var(--smooth-ease),
+    border-radius var(--zoom-dur) var(--zoom-ease),
+    background-color 0.52s var(--smooth-ease);
+  will-change: transform, opacity, border-radius;
+}
+
+@media (min-width: 768px) {
+  #dashModuleZoomLayer { max-width: 540px; }
+}
+
+#dashModuleZoomLayer.is-visible {
+  display: flex;
+}
+
+#dashModuleZoomLayer.is-zoom-open {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+  border-radius: 0px;
+}
+
+#dashModuleZoomLayer .zoom-icon-badge {
+  transform: scale(0.75);
+  opacity: 0;
+  transition: transform 0.62s var(--zoom-ease), opacity 0.45s var(--smooth-ease);
+}
+
+#dashModuleZoomLayer.is-zoom-open .zoom-icon-badge {
+  transform: scale(1);
+  opacity: 1;
+}
+
+#dashModuleZoomLayer .zoom-content-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition: opacity 0.5s var(--smooth-ease) 0.14s, transform 0.64s var(--zoom-ease) 0.1s;
+}
+
+#dashModuleZoomLayer.is-zoom-open .zoom-content-body {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#dashModuleZoomLayer:not(.is-zoom-open) .zoom-content-body {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  transition: opacity 0.28s var(--smooth-ease), transform 0.42s var(--zoom-ease);
 }
 
 /* Stack Slide Khusus dari Login -> Dashboard */
@@ -589,7 +669,7 @@ body.is-login-mode #smoothScrollRoot {
   transform: translateX(-50%);
   width: 100%;
   max-width: 460px;
-  z-index: 50;
+  z-index: 65;
   background: #FFFFFF;
   border-top: 1px solid #F1F5F9;
   box-shadow: 0 -1px 3px rgba(15, 23, 42, 0.025);
@@ -793,6 +873,9 @@ body.is-login-mode #smoothScrollRoot {
   </nav>
 
 </div>
+
+<!-- LAYER ZOOM MODUL DASHBOARD (TEMBUS PANDANG, BUKA & TUTUP HALUS) -->
+<div id="dashModuleZoomLayer" aria-hidden="true"></div>
 
 <!-- CONTAINER STACK SLIDE (KHUSUS LOGIN -> DASHBOARD) -->
 <div id="stackSlideOverlay" aria-hidden="true">
@@ -999,6 +1082,7 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   : null;
 
 const SLIDER_ANIM_MS = 780;
+const ZOOM_ANIM_MS = 700;
 const LOCAL_PREF_PREFIX = 'alin_wali_pref_v1_';
 const GLOBAL_LOGIN_KEY = 'alin_wali_saved_login_v1';
 
@@ -1195,6 +1279,7 @@ let mutasiSweepTimer = null;
 let tagihanSweepTimer = null;
 let tagihanPressTimer = null;
 let slideCloseTimers = {};
+let zoomCloseTimer = null;
 
 const BULAN_LIST = [
   { key: '01', label: 'Jan' },
@@ -1229,6 +1314,7 @@ const BULAN_MAP = {
 let state = {
   activeSantri: null,
   currentPage: 'dashboard',
+  zoomModuleKey: null,
   navHistory: ['dashboard'],
   scrollPositions: {},
   hideSaldo: true,
@@ -1719,6 +1805,9 @@ function bindDashboardHeaderScroll() {
 }
 
 function getActiveScrollElement(page = state.currentPage) {
+  if (state.zoomModuleKey) {
+    return document.getElementById('dashZoomContentBody') || document.getElementById('smoothScrollRoot');
+  }
   if (page === 'dashboard') {
     return document.getElementById('dashScrollArea') || document.getElementById('smoothScrollRoot');
   }
@@ -1726,8 +1815,9 @@ function getActiveScrollElement(page = state.currentPage) {
 }
 
 function saveCurrentScrollPosition() {
-  const el = getActiveScrollElement(state.currentPage);
-  if (el) state.scrollPositions[state.currentPage] = el.scrollTop || 0;
+  const key = state.zoomModuleKey || state.currentPage;
+  const el = getActiveScrollElement(key);
+  if (el) state.scrollPositions[key] = el.scrollTop || 0;
 }
 
 function restoreScrollPosition(page) {
@@ -1790,6 +1880,143 @@ function confirmLogoutAction() {
   setTimeout(() => {
     logoutWali();
   }, 240);
+}
+
+/* ==================== KONTROL ZOOM MODUL DARI DASHBOARD (TEMBUS PANDANG) ==================== */
+const DASH_MODULE_META = {
+  biodata: { title: 'Data Santri', subtitle: 'Identitas & Asrama Santri', iconKey: 'santri' },
+  saldo:   { title: 'Mutasi', subtitle: 'Riwayat Saldo & Transaksi', iconKey: 'mutasi' },
+  tagihan: { title: 'Tagihan Santri', subtitle: 'Rincian Tagihan & Tunggakan', iconKey: 'tagihan' },
+  riwayat: { title: 'Riwayat Pembayaran', subtitle: 'Catatan Pembayaran Resmi', iconKey: 'bayar' },
+  raport:  { title: 'Raport & Nilai', subtitle: 'Capaian Akademik Santri', iconKey: 'raport' },
+  catatan: { title: 'Catatan & Riwayat', subtitle: 'Catatan Perkembangan Santri', iconKey: 'catatan' },
+  info:    { title: 'Informasi Pesantren', subtitle: 'Pengumuman & Pemberitahuan', iconKey: 'info' },
+  bantuan: { title: 'Bantuan Pengurus', subtitle: 'Layanan Kontak Resmi', iconKey: 'bantuan' }
+};
+
+function setZoomOriginFromTrigger(triggerEl) {
+  const layer = document.getElementById('dashModuleZoomLayer');
+  if (!layer) return;
+  if (!triggerEl || typeof triggerEl.getBoundingClientRect !== 'function') {
+    layer.style.setProperty('--zoom-origin-x', '50%');
+    layer.style.setProperty('--zoom-origin-y', '52%');
+    return;
+  }
+  const rect = triggerEl.getBoundingClientRect();
+  const cx = Math.max(24, Math.min(window.innerWidth - 24, rect.left + rect.width / 2));
+  const cy = Math.max(40, Math.min(window.innerHeight - 80, rect.top + rect.height / 2));
+  layer.style.setProperty('--zoom-origin-x', `${cx}px`);
+  layer.style.setProperty('--zoom-origin-y', `${cy}px`);
+}
+
+function openDashboardZoomModule(moduleKey, triggerEl = null) {
+  if (!state.activeSantri || !DASH_MODULE_META[moduleKey]) return;
+
+  if (moduleKey === 'bantuan') {
+    closeDashboardZoomModuleImmediate();
+    openModal('modalKomplain');
+    return;
+  }
+
+  saveCurrentScrollPosition();
+  if (zoomCloseTimer) {
+    clearTimeout(zoomCloseTimer);
+    zoomCloseTimer = null;
+  }
+
+  state.zoomModuleKey = moduleKey;
+  if (moduleKey === 'saldo') {
+    state.mutasiSelectedMonth = null;
+    state.mutasiFilterMode = 'none';
+    state.mutasiMonthBarScrollLeft = 0;
+    startPageSweep('mutasi');
+  } else if (moduleKey === 'tagihan') {
+    startPageSweep('tagihan');
+  }
+
+  const layer = document.getElementById('dashModuleZoomLayer');
+  if (!layer) return;
+
+  setZoomOriginFromTrigger(triggerEl);
+
+  const meta = DASH_MODULE_META[moduleKey];
+  const tempBody = document.createElement('div');
+  renderUniqueModuleContent(moduleKey, tempBody);
+
+  layer.innerHTML = `
+    <div class="sticky top-0 z-20 bg-white/90 backdrop-blur-md px-4 h-[60px] flex items-center justify-between gap-3 border-b border-slate-200/60 shrink-0">
+      <button type="button" onclick="closeDashboardZoomModule()" aria-label="Kembali ke Dashboard"
+        class="touch-press w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="zoom-icon-badge w-10 h-10 rounded-[12px] bg-brand-light flex items-center justify-center shrink-0">
+          <div class="scale-[0.65] origin-center flex items-center justify-center">
+            ${getMenuSvgIcon(meta.iconKey)}
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-[14px] font-bold text-slate-800 truncate leading-tight">${escapeHtml(meta.title)}</h2>
+          <p class="text-[10.5px] text-slate-500 truncate leading-tight mt-0.5">${escapeHtml(meta.subtitle)}</p>
+        </div>
+      </div>
+      <div class="w-8"></div>
+    </div>
+    <div id="dashZoomContentBody" class="zoom-content-body">
+      ${tempBody.innerHTML}
+    </div>
+  `;
+
+  layer.classList.add('is-visible');
+  layer.setAttribute('aria-hidden', 'false');
+  refreshIcons();
+
+  if (moduleKey === 'saldo') restoreMutasiMonthBarScroll();
+  if (moduleKey === 'tagihan') bindTagihanTabWash();
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      layer.classList.add('is-zoom-open');
+    });
+  });
+}
+
+function closeDashboardZoomModule(onAfterClose = null) {
+  const layer = document.getElementById('dashModuleZoomLayer');
+  if (!layer || !layer.classList.contains('is-visible')) {
+    state.zoomModuleKey = null;
+    if (typeof onAfterClose === 'function') onAfterClose();
+    return;
+  }
+
+  saveCurrentScrollPosition();
+  layer.classList.remove('is-zoom-open');
+  layer.setAttribute('aria-hidden', 'true');
+
+  if (zoomCloseTimer) clearTimeout(zoomCloseTimer);
+  zoomCloseTimer = setTimeout(() => {
+    if (!layer.classList.contains('is-zoom-open')) {
+      layer.classList.remove('is-visible');
+      layer.innerHTML = '';
+      state.zoomModuleKey = null;
+      restoreScrollPosition('dashboard');
+    }
+    zoomCloseTimer = null;
+    if (typeof onAfterClose === 'function') onAfterClose();
+  }, ZOOM_ANIM_MS);
+}
+
+function closeDashboardZoomModuleImmediate() {
+  if (zoomCloseTimer) {
+    clearTimeout(zoomCloseTimer);
+    zoomCloseTimer = null;
+  }
+  const layer = document.getElementById('dashModuleZoomLayer');
+  if (layer) {
+    layer.classList.remove('is-zoom-open', 'is-visible');
+    layer.innerHTML = '';
+  }
+  state.zoomModuleKey = null;
 }
 
 /* ==================== KONTROL SLIDE SERAGAM (SEPERTI QR) ==================== */
@@ -2355,7 +2582,7 @@ function renderMutasiSweepSkeletonHtml() {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1 min-h-[calc(100dvh-195px)]">${rows}</div>`;
+  return `<div class="bg-white/90 px-4 py-1 min-h-[calc(100dvh-195px)]">${rows}</div>`;
 }
 
 function renderTagihanSweepSkeletonHtml() {
@@ -2375,7 +2602,7 @@ function renderTagihanSweepSkeletonHtml() {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1 min-h-[calc(100dvh-195px)]">${rows}</div>`;
+  return `<div class="bg-white/90 px-4 py-1 min-h-[calc(100dvh-195px)]">${rows}</div>`;
 }
 
 function startPageSweep(targetKey) {
@@ -2393,7 +2620,7 @@ function startPageSweep(targetKey) {
     mutasiSweepTimer = setTimeout(() => {
       state.mutasiSweeping = false;
       mutasiSweepTimer = null;
-      renderCurrentModule();
+      refreshActiveZoomOrMain('saldo');
     }, 2000);
   } else if (targetKey === 'tagihan') {
     if (tagihanSweepTimer) clearTimeout(tagihanSweepTimer);
@@ -2401,9 +2628,23 @@ function startPageSweep(targetKey) {
     tagihanSweepTimer = setTimeout(() => {
       state.tagihanSweeping = false;
       tagihanSweepTimer = null;
-      renderCurrentModule();
+      refreshActiveZoomOrMain('tagihan');
     }, 2000);
   }
+}
+
+function refreshActiveZoomOrMain(moduleKey) {
+  if (state.zoomModuleKey === moduleKey) {
+    const bodyEl = document.getElementById('dashZoomContentBody');
+    if (bodyEl) {
+      renderUniqueModuleContent(moduleKey, bodyEl);
+      refreshIcons();
+      if (moduleKey === 'saldo') restoreMutasiMonthBarScroll();
+      if (moduleKey === 'tagihan') bindTagihanTabWash();
+    }
+    return;
+  }
+  renderCurrentModule();
 }
 
 /* ==================== LOGIN -> DASHBOARD ==================== */
@@ -2436,6 +2677,7 @@ function playStackSlideToDashboard() {
 
   setTimeout(() => {
     state.currentPage = 'dashboard';
+    state.zoomModuleKey = null;
     state.infoSlideIndex = 0;
     state.navHistory = ['dashboard'];
     state.scrollPositions = {};
@@ -2520,6 +2762,7 @@ async function handleWaliLoginSubmit(e) {
 }
 
 function logoutWali() {
+  closeDashboardZoomModuleImmediate();
   closeAllSubSlideLayersImmediate();
   closeQrSliderPage();
   state.activeSantri = null;
@@ -2555,6 +2798,9 @@ async function refreshSantriData() {
   if (updated) state.activeSantri = updated;
   await loadSantriSubData(state.activeSantri);
   renderCurrentModule();
+  if (state.zoomModuleKey) {
+    refreshActiveZoomOrMain(state.zoomModuleKey);
+  }
   if (loader) setTimeout(() => loader.classList.remove('is-active'), 260);
 }
 
@@ -2662,6 +2908,11 @@ function navigateTo(page, options = {}) {
     renderCurrentModule();
     return;
   }
+
+  if (state.zoomModuleKey) {
+    closeDashboardZoomModuleImmediate();
+  }
+
   if (state.currentPage === page && !options.force) return;
 
   saveCurrentScrollPosition();
@@ -2720,6 +2971,10 @@ function goBackPage() {
   const openClean = document.querySelector('.modal-backdrop-clean.is-open');
   if (openClean) {
     openClean.classList.remove('is-open');
+    return;
+  }
+  if (state.zoomModuleKey) {
+    closeDashboardZoomModule();
     return;
   }
   if (state.currentPage === 'dashboard') return;
@@ -2949,14 +3204,14 @@ function renderDashboardWali(container) {
   const effectiveHidden = intipAktif ? false : state.hideSaldo;
 
   const gridMenus = [
-    { page: 'biodata', iconKey: 'santri', label: 'DATA SANTRI', enabled: true },
-    { page: 'saldo', iconKey: 'mutasi', label: 'MUTASI', enabled: true },
-    { page: 'tagihan', iconKey: 'tagihan', label: 'TAGIHAN', enabled: true },
-    { page: 'riwayat', iconKey: 'bayar', label: 'BAYAR', enabled: state.pembayaran.length > 0 },
-    { page: 'raport', iconKey: 'raport', label: 'RAPORT', enabled: state.raport.length > 0 },
-    { page: 'catatan', iconKey: 'catatan', label: 'CATATAN', enabled: state.riwayatSantri.length > 0 },
-    { action: 'openNotifikasiSlidePage()', iconKey: 'info', label: 'INFO', enabled: true },
-    { action: "openModal('modalKomplain')", iconKey: 'bantuan', label: 'BANTUAN', enabled: true }
+    { key: 'biodata', iconKey: 'santri', label: 'DATA SANTRI', enabled: true },
+    { key: 'saldo', iconKey: 'mutasi', label: 'MUTASI', enabled: true },
+    { key: 'tagihan', iconKey: 'tagihan', label: 'TAGIHAN', enabled: true },
+    { key: 'riwayat', iconKey: 'bayar', label: 'BAYAR', enabled: state.pembayaran.length > 0 },
+    { key: 'raport', iconKey: 'raport', label: 'RAPORT', enabled: state.raport.length > 0 },
+    { key: 'catatan', iconKey: 'catatan', label: 'CATATAN', enabled: state.riwayatSantri.length > 0 },
+    { key: 'info', iconKey: 'info', label: 'INFO', enabled: true },
+    { key: 'bantuan', iconKey: 'bantuan', label: 'BANTUAN', enabled: true }
   ];
 
   container.innerHTML = `
@@ -2998,7 +3253,7 @@ function renderDashboardWali(container) {
 
         <!-- 2 TOMBOL AKSI CEPAT -->
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="navigateTo('saldo')" class="touch-press bg-white rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2">
+          <button type="button" onclick="openDashboardZoomModule('saldo', this)" class="touch-press bg-white rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2">
             <svg width="38" height="34" viewBox="0 0 28 24" fill="none">
               <rect x="1" y="3" width="22" height="16" rx="3" fill="#00894C"/>
               <rect x="1" y="7" width="22" height="3" fill="#005E33"/>
@@ -3007,7 +3262,7 @@ function renderDashboardWali(container) {
             </svg>
             <span class="text-[13px] font-normal text-brand-sage tracking-wide uppercase">MUTASI</span>
           </button>
-          <button type="button" onclick="navigateTo('tagihan')" class="touch-press bg-white rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2">
+          <button type="button" onclick="openDashboardZoomModule('tagihan', this)" class="touch-press bg-white rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2">
             <svg width="38" height="34" viewBox="0 0 28 24" fill="none">
               <rect x="1" y="3" width="22" height="16" rx="3" fill="#00894C"/>
               <rect x="1" y="7" width="22" height="3" fill="#005E33"/>
@@ -3033,7 +3288,7 @@ function renderDashboardWali(container) {
                 `;
               }
               return `
-                <button type="button" onclick="${m.action ? m.action : `navigateTo('${m.page}')`}" class="touch-press flex flex-col items-center gap-2 rounded-[12px] py-0.5">
+                <button type="button" onclick="openDashboardZoomModule('${m.key}', this)" class="touch-press flex flex-col items-center gap-2 rounded-[12px] py-0.5">
                   <div class="w-[74px] h-[74px] rounded-[14px] bg-brand-light flex items-center justify-center">
                     ${getMenuSvgIcon(m.iconKey)}
                   </div>
@@ -3105,7 +3360,7 @@ function selectMutasiMonth(monthKey) {
   state.mutasiSelectedMonth = monthKey;
   state.mutasiFilterMode = 'month';
   startPageSweep('mutasi');
-  renderCurrentModule();
+  refreshActiveZoomOrMain('saldo');
   restoreMutasiMonthBarScroll();
 }
 
@@ -3122,7 +3377,7 @@ function searchMutasiByDateRange() {
   state.mutasiSelectedMonth = null;
   state.mutasiFilterMode = 'range';
   startPageSweep('mutasi');
-  renderCurrentModule();
+  refreshActiveZoomOrMain('saldo');
   restoreMutasiMonthBarScroll();
 }
 
@@ -3155,7 +3410,7 @@ function renderRiwayatMutasiSaldoWali(container) {
   });
 
   container.innerHTML = `
-    <section class="min-h-full bg-white">
+    <section class="min-h-full bg-white/90">
       <div class="bg-brand px-3.5 pt-5 pb-6 text-white">
         <div class="text-center">
           <h1 class="text-[17px] font-bold tracking-tight leading-snug text-white">Mutasi</h1>
@@ -3187,7 +3442,7 @@ function renderRiwayatMutasiSaldoWali(container) {
         </div>
       </div>
 
-      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-3.5 py-3 bg-white flex items-center gap-2 overflow-x-auto">
+      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-3.5 py-3 bg-white/90 flex items-center gap-2 overflow-x-auto">
         ${BULAN_LIST.map(b => {
           const isYellow = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
           return `
@@ -3199,7 +3454,7 @@ function renderRiwayatMutasiSaldoWali(container) {
         }).join('')}
       </div>
 
-      <div id="mutasiBoardArea" class="bg-white">
+      <div id="mutasiBoardArea" class="bg-white/90">
         ${state.mutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
           rowsWithSaldo.length ? `
             <div class="px-4 gentle-reveal">
@@ -3236,13 +3491,13 @@ function renderRiwayatMutasiSaldoWali(container) {
 /* ==================== 4. TAGIHAN & TUNGGAKAN ==================== */
 function updateTagihanSearch(val) {
   state.tagihanSearch = val || '';
-  renderCurrentModule();
+  refreshActiveZoomOrMain('tagihan');
 }
 
 function selectTagihanTab(tabName) {
   state.tagihanStatus = tabName === 'Lunas' ? 'Lunas' : 'Belum Lunas';
   startPageSweep('tagihan');
-  renderCurrentModule();
+  refreshActiveZoomOrMain('tagihan');
   requestAnimationFrame(() => {
     const targetBtn = document.querySelector(`.tagihan-tab-btn[data-tab="${state.tagihanStatus}"]`);
     if (targetBtn) {
@@ -3292,12 +3547,12 @@ function renderTagihanWali(container) {
   const isLunasActive = state.tagihanStatus === 'Lunas';
 
   container.innerHTML = `
-    <section class="min-h-full bg-white">
+    <section class="min-h-full bg-white/90">
       <div class="bg-brand pt-4 pb-4 px-4 text-center text-white">
         <h1 class="text-[17px] font-bold text-white tracking-tight leading-snug">Tagihan Santri</h1>
       </div>
 
-      <div class="bg-white flex mt-0.5">
+      <div class="bg-white/90 flex mt-0.5">
         <button type="button" data-tab="Belum Lunas" onclick="selectTagihanTab('Belum Lunas')"
           class="tagihan-tab-btn ${isBelumLunasActive ? 'is-active-tab' : ''}">
           <span class="tagihan-tab-label-wrap">Belum Lunas</span>
@@ -3309,7 +3564,7 @@ function renderTagihanWali(container) {
         </button>
       </div>
 
-      <div class="px-4 pt-3 pb-2 bg-white">
+      <div class="px-4 pt-3 pb-2 bg-white/90">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 left-3.5 top-1/2 -translate-y-1/2 absolute"></i>
           <input type="text" value="${escapeHtml(state.tagihanSearch)}" oninput="updateTagihanSearch(this.value)" placeholder="Cari periode atau keterangan..."
@@ -3317,7 +3572,7 @@ function renderTagihanWali(container) {
         </div>
       </div>
 
-      <div class="bg-white">
+      <div class="bg-white/90">
         ${state.tagihanSweeping ? renderTagihanSweepSkeletonHtml() : (
           filtered.length ? `
             <div class="px-4 gentle-reveal">
@@ -3356,116 +3611,165 @@ function renderTagihanWali(container) {
   bindTagihanTabWash();
 }
 
-/* ==================== 5. RIWAYAT PEMBAYARAN ==================== */
-function renderRiwayatPembayaranWali(container) {
-  container.innerHTML = `
-    <section class="min-h-full bg-brand-bg">
-      ${renderSubHeader('Riwayat Pembayaran', `${state.pembayaran.length} transaksi tercatat`)}
-      <div class="p-4 space-y-2.5">
-        ${state.pembayaran.map(p => `
-          <div class="touch-press bg-white rounded-[14px] p-4 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-[12px] bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="text-xs font-medium text-slate-800 truncate">${escapeHtml(p.periode || 'Pembayaran Syahriyah')}</div>
-                <div class="text-[10.5px] font-normal text-slate-500 truncate">${escapeHtml(p.metode || '-')} • ${escapeHtml(p.tanggal || '-')}</div>
-                ${p.catatan ? `<div class="text-[10px] font-normal text-slate-400 truncate mt-0.5">${escapeHtml(p.catatan)}</div>` : ''}
-              </div>
-            </div>
-            <div class="text-xs font-semibold text-brand shrink-0">${formatRupiah(p.nominal)}</div>
-          </div>
-        `).join('') || ``}
-      </div>
-    </section>
-  `;
-}
+/* ==================== KONTEN UNIK TIAP MODUL ZOOM DASHBOARD ==================== */
+function renderUniqueModuleContent(moduleKey, container) {
+  const s = state.activeSantri;
+  if (!s) return;
 
-/* ==================== 6. RAPORT ==================== */
-function renderRaportWali(container) {
-  const kls = state.activeSantri?.kelas || 'Umum';
-  const daftarMapel = state.mapelKelas[kls] || [];
-  container.innerHTML = `
-    <section class="min-h-full bg-brand-bg">
-      ${renderSubHeader('Raport & Nilai', `Kelas ${kls}`)}
+  if (moduleKey === 'saldo') {
+    renderRiwayatMutasiSaldoWali(container);
+    return;
+  }
+  if (moduleKey === 'tagihan') {
+    renderTagihanWali(container);
+    return;
+  }
+
+  if (moduleKey === 'biodata') {
+    const biodataRows = [
+      ['NIS', s.nis || '-'],
+      ['Kelas', s.kelas || '-'],
+      ['Kamar / Asrama', s.kamar || '-'],
+      ['Status Keaktifan', s.statusKamar || 'Aktif'],
+      ['Tempat / Tgl. Lahir', s.tempatTglLahir || '-'],
+      ['Nama Wali', s.namaWali || '-'],
+      ['Kontak Wali', s.kontakWali || '-'],
+      ['Alamat', [s.desa, s.kecamatan, s.kabupaten, s.provinsi].filter(Boolean).join(', ') || '-']
+    ];
+    container.innerHTML = `
+      <div class="p-4 space-y-3.5">
+        <div class="rounded-[16px] bg-gradient-to-br from-[#009B55] to-[#006B3B] p-4 text-white flex items-center gap-3.5">
+          ${s.foto
+            ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-14 h-14 rounded-[12px] object-cover border border-white/25 shrink-0" />`
+            : `<div class="w-14 h-14 rounded-[12px] bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-7 h-7"></i></div>`}
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-white/80">Profil Santri</div>
+            <div class="text-[14px] font-bold uppercase truncate">${escapeHtml(s.nama || '-')}</div>
+            <div class="text-[11px] text-white/90 mt-0.5">NIS ${escapeHtml(s.nis || '-')} • ${escapeHtml(s.kelas || '-')}</div>
+          </div>
+        </div>
+
+        <div class="bg-white/95 rounded-[14px] divide-y divide-slate-100 border border-slate-200/70">
+          ${biodataRows.map(([label, val]) => `
+            <div class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
+              <span class="text-slate-500 shrink-0">${escapeHtml(label)}</span>
+              <span class="font-semibold text-slate-800 text-right">${escapeHtml(val)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'riwayat') {
+    const totalBayar = state.pembayaran.reduce((acc, p) => acc + Number(p.nominal || 0), 0);
+    container.innerHTML = `
+      <div class="p-4 space-y-3.5">
+        <div class="bg-white/95 rounded-[14px] p-4 border border-slate-200/70 flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] text-slate-500">Total Pembayaran Tercatat</div>
+            <div class="text-[16px] font-bold text-brand mt-0.5">${formatRupiah(totalBayar)}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-brand-light text-brand">${state.pembayaran.length} Transaksi</span>
+        </div>
+
+        <div class="space-y-2.5">
+          ${state.pembayaran.length ? state.pembayaran.map(p => `
+            <div class="bg-white/95 rounded-[14px] p-3.5 border border-slate-200/70 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(p.periode || p.keterangan || 'Pembayaran Santri')}</div>
+                <div class="text-[10.5px] text-slate-500 mt-0.5">${escapeHtml(p.metode || 'Resmi')} • ${escapeHtml(p.tanggal || '-')}</div>
+              </div>
+              <div class="text-xs font-bold text-brand shrink-0">${formatRupiah(p.nominal)}</div>
+            </div>
+          `).join('') : `
+            <div class="bg-white/90 rounded-[14px] p-6 text-center text-xs text-slate-500">Belum ada data pembayaran tercatat.</div>
+          `}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'raport') {
+    const kls = s.kelas || 'Umum';
+    const daftarMapel = state.mapelKelas[kls] || [];
+    container.innerHTML = `
       <div class="p-4 space-y-3">
+        <div class="bg-brand-light/95 border border-brand/20 rounded-[14px] px-4 py-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-brand">Rekap Nilai Akademik</span>
+          <span class="text-[11px] font-semibold text-slate-700">Kelas ${escapeHtml(kls)}</span>
+        </div>
+
         ${state.raport.length ? state.raport.map(r => {
           let detail = {};
           if (r.detail_nilai && typeof r.detail_nilai === 'object') detail = r.detail_nilai;
           else if (typeof r.detail_nilai === 'string') { try { detail = JSON.parse(r.detail_nilai); } catch (e) {} }
           const keys = daftarMapel.length ? daftarMapel : Object.keys(detail);
           return `
-            <div class="touch-press bg-white rounded-[14px] p-4 space-y-3">
-              <div class="text-xs font-semibold text-brand">${escapeHtml(r.tahun_ajaran || r.semester || 'Raport Santri')}</div>
+            <div class="bg-white/95 rounded-[14px] p-4 border border-slate-200/70 space-y-2.5">
+              <div class="text-xs font-bold text-slate-800">${escapeHtml(r.tahun_ajaran || r.semester || 'Periode Raport')}</div>
               ${keys.length ? `
                 <div class="divide-y divide-slate-100">
                   ${keys.map(mp => `
                     <div class="py-2 flex items-center justify-between text-xs">
-                      <span class="text-slate-600 font-normal">${escapeHtml(mp)}</span>
-                      <span class="font-semibold text-slate-800">${escapeHtml(detail[mp] ?? '-')}</span>
+                      <span class="text-slate-600">${escapeHtml(mp)}</span>
+                      <span class="font-bold text-brand">${escapeHtml(detail[mp] ?? '-')}</span>
                     </div>
                   `).join('')}
                 </div>
-              ` : `<div class="text-xs text-slate-400 font-normal">Rincian nilai belum tersedia.</div>`}
+              ` : `<div class="text-xs text-slate-400">Rincian nilai belum tersedia.</div>`}
             </div>
           `;
-        }).join('') : ``}
+        }).join('') : `
+          <div class="bg-white/90 rounded-[14px] p-6 text-center text-xs text-slate-500">Data raport belum tersedia.</div>
+        `}
       </div>
-    </section>
-  `;
-}
+    `;
+    return;
+  }
 
-/* ==================== 7. CATATAN & RIWAYAT ==================== */
-function renderCatatanRiwayatWali(container) {
-  container.innerHTML = `
-    <section class="min-h-full bg-brand-bg">
-      ${renderSubHeader('Catatan & Riwayat', `${state.riwayatSantri.length} catatan tercatat`)}
+  if (moduleKey === 'catatan') {
+    container.innerHTML = `
       <div class="p-4 space-y-2.5">
-        ${state.riwayatSantri.map(rw => `
-          <div class="touch-press bg-white rounded-[14px] p-4 space-y-1.5">
+        ${state.riwayatSantri.length ? state.riwayatSantri.map(rw => `
+          <div class="bg-white/95 rounded-[14px] p-4 border border-slate-200/70 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-brand-light text-brand">${escapeHtml(rw.kategori || rw.jenis || 'Catatan')}</span>
-              <span class="text-[10px] font-normal text-slate-400">${escapeHtml(rw.tanggal || rw.created_at || '-')}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-light text-brand">${escapeHtml(rw.kategori || rw.jenis || 'Catatan')}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(rw.tanggal || rw.created_at || '-')}</span>
             </div>
-            <div class="text-xs font-semibold text-slate-800">${escapeHtml(rw.judul || rw.status || '-')}</div>
-            <p class="text-xs font-normal text-slate-600 leading-relaxed">${escapeHtml(rw.keterangan || rw.catatan || rw.deskripsi || '-')}</p>
+            <div class="text-xs font-bold text-slate-800">${escapeHtml(rw.judul || rw.status || 'Catatan Santri')}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(rw.keterangan || rw.catatan || rw.deskripsi || '-')}</p>
           </div>
-        `).join('') || ``}
+        `).join('') : `
+          <div class="bg-white/90 rounded-[14px] p-6 text-center text-xs text-slate-500">Belum ada catatan santri.</div>
+        `}
       </div>
-    </section>
-  `;
+    `;
+    return;
+  }
+
+  if (moduleKey === 'info') {
+    const infoItems = getFilteredInformasiForSantri(s);
+    container.innerHTML = `
+      <div class="p-4 space-y-2.5">
+        ${infoItems.length ? infoItems.map(item => `
+          <div class="bg-white/95 rounded-[14px] p-4 border border-slate-200/70 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800 leading-snug">${escapeHtml(item.judul || 'Informasi')}</div>
+              <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
+          </div>
+        `).join('') : `
+          <div class="bg-white/90 rounded-[14px] p-6 text-center text-xs text-slate-500">Belum ada informasi terbaru.</div>
+        `}
+      </div>
+    `;
+  }
 }
 
-/* ==================== 8. INFORMASI / NOTIFIKASI ==================== */
-function renderInformasiPage(container) {
-  const s = state.activeSantri;
-  const infoItems = getFilteredInformasiForSantri(s);
-  container.innerHTML = `
-    <section class="min-h-full bg-white">
-      <div class="bg-white px-4 h-[58px] flex items-center justify-between">
-        <button type="button" onclick="goBackPage()" aria-label="Kembali" class="touch-press p-1.5 text-slate-800 flex items-center justify-center">
-          <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </button>
-        <h2 class="text-[15px] font-bold text-brand text-center truncate">Notifikasi &amp; Info</h2>
-        <div class="w-8"></div>
-      </div>
-      <div class="px-4 pt-2 pb-8">
-        ${infoItems.map(item => `
-          <div class="py-2 flex items-start justify-between gap-3">
-            <div class="min-w-0 flex-1 pr-2">
-              <div class="text-[12px] font-bold text-slate-800 leading-snug">${escapeHtml(item.judul || 'Informasi')}</div>
-              <p class="text-[11px] font-normal text-slate-600 leading-relaxed mt-0.5">${escapeHtml(item.isi || '-')}</p>
-            </div>
-            <span class="text-[10.5px] font-light text-slate-400 shrink-0 mt-0.5">${escapeHtml(item.tanggal || '-')}</span>
-          </div>
-        `).join('')}
-      </div>
-    </section>
-  `;
-}
-
-/* ==================== 9. DATA SANTRI ==================== */
 function renderBiodataSantri(container) {
   const s = state.activeSantri;
   if (!s) return;
@@ -3494,7 +3798,6 @@ function renderBiodataSantri(container) {
   `;
 }
 
-/* ==================== 10. PROFIL / SAYA ==================== */
 function renderProfilSaya(container) {
   const s = state.activeSantri;
   if (!s) return;
@@ -3579,10 +3882,6 @@ function renderCurrentModule() {
   else if (state.currentPage === 'biodata') renderBiodataSantri(container);
   else if (state.currentPage === 'saldo') renderRiwayatMutasiSaldoWali(container);
   else if (state.currentPage === 'tagihan') renderTagihanWali(container);
-  else if (state.currentPage === 'riwayat') renderRiwayatPembayaranWali(container);
-  else if (state.currentPage === 'raport') renderRaportWali(container);
-  else if (state.currentPage === 'catatan') renderCatatanRiwayatWali(container);
-  else if (state.currentPage === 'informasi') renderInformasiPage(container);
   else if (state.currentPage === 'profil') renderProfilSaya(container);
 
   refreshIcons();
@@ -3618,6 +3917,10 @@ window.addEventListener('popstate', () => {
   const openClean = document.querySelector('.modal-backdrop-clean.is-open');
   if (openClean) {
     openClean.classList.remove('is-open');
+    return;
+  }
+  if (state.zoomModuleKey) {
+    closeDashboardZoomModule();
     return;
   }
   if (state.currentPage !== 'dashboard') {
