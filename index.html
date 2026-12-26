@@ -176,7 +176,7 @@ body.is-dashboard-mode #moduleContainer {
   overscroll-behavior-y: contain;
   touch-action: pan-y;
   background-color: transparent;
-  padding: 12px 22px 28px;
+  padding: clamp(10px, 2.8vw, 12px) clamp(14px, 4.5vw, 22px) clamp(20px, 5vw, 28px);
 }
 
 #smoothScrollRoot {
@@ -218,7 +218,7 @@ body.is-login-mode #smoothScrollRoot {
 
 .sweep-once-saldo {
   display: inline-block;
-  width: 128px;
+  width: clamp(92px, 28vw, 128px);
   height: 18px;
   border-radius: 6px;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0.22) 100%);
@@ -483,6 +483,7 @@ body.is-login-mode #smoothScrollRoot {
   background: linear-gradient(135deg, #00A156 0%, #00894C 55%, #005E33 100%);
   position: relative;
   overflow: hidden;
+  padding: clamp(14px, 4.2vw, 20px);
 }
 .balance-card::after {
   content: 'e';
@@ -495,6 +496,54 @@ body.is-login-mode #smoothScrollRoot {
   line-height: 1;
   pointer-events: none;
   font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.saldo-amount-text {
+  font-size: clamp(13.5px, 4.2vw, 17px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.saldo-masked-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(3px, 1vw, 5px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.saldo-dots-group {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(2px, 0.65vw, 3.5px);
+  line-height: 1;
+}
+.saldo-dot-item {
+  width: clamp(4.5px, 1.35vw, 6px);
+  height: clamp(4.5px, 1.35vw, 6px);
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dash-menu-tile {
+  width: clamp(56px, 16.5vw, 74px);
+  height: clamp(56px, 16.5vw, 74px);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.dash-menu-tile svg {
+  width: 72%;
+  height: 72%;
+}
+.dash-menu-label {
+  font-size: clamp(8.5px, 2.5vw, 9.5px);
+  line-height: 1.2;
 }
 
 .saya-santri-card {
@@ -516,20 +565,6 @@ body.is-login-mode #smoothScrollRoot {
   color: rgba(255, 255, 255, 0.08);
   line-height: 1;
   pointer-events: none;
-}
-
-.saldo-masked-wrap {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  line-height: 1;
-}
-.saldo-stars {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  color: #FFFFFF;
 }
 
 .month-pill-btn {
@@ -664,7 +699,7 @@ body.is-login-mode #smoothScrollRoot {
   margin: 0 2px;
   border-radius: 14px;
   color: #334155;
-  font-size: 9.5px;
+  font-size: clamp(8.5px, 2.5vw, 9.5px);
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -775,36 +810,36 @@ body.is-login-mode #smoothScrollRoot {
   transform: translateY(0) scale(1);
 }
 
-/* Kotak data santri dashboard dengan titik dua sejajar & wrap rapi */
+/* Baris data santri dashboard tanpa kotak pembungkus luar, judul + titik dua sejajar + garis bawah tipis */
 .dash-biodata-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
+  column-gap: clamp(6px, 2vw, 10px);
   align-items: baseline;
-  font-size: 12px;
+  font-size: clamp(11px, 3.2vw, 12px);
   line-height: 1.45;
-  padding: 8px 0;
-  border-bottom: 1px solid #F1F5F9;
+  padding: 9px 0;
+  border-bottom: 1px solid #E2E8F0;
 }
 .dash-biodata-row:last-child {
-  border-bottom: none;
+  border-bottom: 1px solid #E2E8F0;
 }
 .dash-biodata-label {
   display: inline-grid;
   grid-template-columns: var(--biodata-label-w, auto) 10px;
   align-items: baseline;
   color: #475569;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 .dash-biodata-colon {
   text-align: center;
-  font-weight: 700;
-  color: #1E293B;
+  font-weight: 600;
+  color: #334155;
 }
 .dash-biodata-val {
   min-width: 0;
-  color: #0F172A;
+  color: #1E293B;
   font-weight: 500;
   word-break: break-word;
 }
@@ -1187,7 +1222,7 @@ Dengan menggunakan fitur ini, Pengguna dianggap telah membaca, memahami, dan men
 1. Fitur Intip Saldo hanya digunakan untuk menampilkan dan menyembunyikan nominal saldo santri pada halaman Dashboard.
 2. Pengguna dapat menampilkan saldo dengan menekan ikon mata pada kartu saldo.
 3. Pengguna dapat kembali menyembunyikan saldo dengan menekan ikon yang sama.
-4. Ketika saldo disembunyikan, nominal akan digantikan dengan simbol bintang (*) sehingga tidak terlihat secara langsung.
+4. Ketika saldo disembunyikan, nominal akan digantikan dengan simbol titik (•) sehingga tidak terlihat secara langsung.
 5. Ketika saldo ditampilkan, aplikasi akan memperlihatkan nominal saldo berdasarkan data yang tersedia dalam sistem.
 6. Fitur ini dilengkapi dengan animasi transisi untuk memberikan pengalaman penggunaan yang lebih nyaman.
 7. Fitur Intip Saldo tidak mengubah, menambah, mengurangi, ataupun memengaruhi jumlah saldo santri.
@@ -1453,6 +1488,17 @@ let state = {
   tagihanStatus: 'Belum Lunas',
   isLoading: false
 };
+
+function resetSaldoSessionIfNotIntip() {
+  if (!state.sayaPrefs?.intipSaldoAktif) {
+    state.hideSaldo = true;
+    state.saldoSweeping = false;
+    if (saldoSweepTimer) {
+      clearTimeout(saldoSweepTimer);
+      saldoSweepTimer = null;
+    }
+  }
+}
 
 function getSantriPrefStorageKey(nis) {
   return `${LOCAL_PREF_PREFIX}${String(nis || 'default').trim().toLowerCase()}`;
@@ -1878,6 +1924,8 @@ async function loadSantriSubData(santri, rpcPayload = null) {
   }
 
   state.sayaPrefs = loadSantriLocalPrefs(nisStr);
+  state.hideSaldo = !state.sayaPrefs.intipSaldoAktif;
+  state.saldoSweeping = false;
   state.dompet = dompetData;
   state.mutasiSaldo = mutasiData;
   state.tagihan = tagihanList;
@@ -2132,11 +2180,14 @@ function openDashboardSlideModule(moduleKey) {
   state.slideModuleKey = moduleKey;
   if (moduleKey === 'saldo') {
     state.dashMutasiMode = 'none';
+    startDashMutasiSweep();
   } else if (moduleKey === 'tagihan') {
     state.dashTagihanTab = 'Semua';
     state.dashTagihanSlideDir = 0;
+    startDashModuleSweep();
+  } else {
+    startDashModuleSweep();
   }
-  startDashModuleSweep();
 
   const layer = document.getElementById('dashModuleSlideLayer');
   if (!layer) return;
@@ -2197,6 +2248,10 @@ function closeDashboardSlideModule(onAfterClose = null) {
       layer.classList.remove('is-visible');
       layer.innerHTML = '';
       state.slideModuleKey = null;
+      resetSaldoSessionIfNotIntip();
+      if (state.currentPage === 'dashboard') {
+        renderCurrentModule();
+      }
       restoreScrollPosition('dashboard');
     }
     moduleSlideCloseTimer = null;
@@ -2466,6 +2521,7 @@ function handleIntipSaldoToggleClick() {
       ...state.sayaPrefs,
       intipSaldoAktif: false
     });
+    state.hideSaldo = true;
     const l2 = document.getElementById('layerSayaLevel2');
     if (l2 && l2.classList.contains('is-visible')) {
       l2.innerHTML = buildIntipSaldoPageHtml();
@@ -2568,6 +2624,7 @@ function confirmActivateIntipSaldo() {
     ...state.sayaPrefs,
     intipSaldoAktif: true
   });
+  state.hideSaldo = false;
 
   const l2 = document.getElementById('layerSayaLevel2');
   if (l2 && l2.classList.contains('is-visible')) {
@@ -2723,11 +2780,12 @@ function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
   if (sweeping) {
     return `<span class="sweep-once-saldo" aria-label="Memuat saldo"></span>`;
   }
-  const revClass = reveal ? 'gentle-reveal inline-flex' : 'inline-flex';
+  const revClass = reveal ? 'gentle-reveal inline-flex items-center' : 'inline-flex items-center';
   if (hidden) {
-    return `<span class="${revClass}"><span class="saldo-masked-wrap"><span>Rp</span><span class="saldo-stars">***********</span></span></span>`;
+    const dots = Array.from({ length: 8 }, () => `<span class="saldo-dot-item"></span>`).join('');
+    return `<span class="${revClass}"><span class="saldo-masked-wrap"><span class="saldo-dots-group">${dots}</span></span></span>`;
   }
-  return `<span class="${revClass}"><span>${formatRupiah(state.dompet?.saldo || 0)}</span></span>`;
+  return `<span class="${revClass}"><span>${formatPlainNumber(state.dompet?.saldo || 0)}</span></span>`;
 }
 
 function toggleSaldoVisibility() {
@@ -2757,7 +2815,7 @@ function toggleSaldoVisibility() {
 
 /* ==================== SKELETON SWEEP ABU-ABU ==================== */
 function renderMutasiSweepSkeletonHtml(compact = false) {
-  const count = compact ? 7 : 10;
+  const count = compact ? 10 : 10;
   const rows = Array.from({ length: count }, (_, idx) => {
     const w1 = idx % 2 === 0 ? 'w-[84%]' : 'w-[78%]';
     const w2 = idx % 2 === 0 ? 'w-[66%]' : 'w-[72%]';
@@ -2775,7 +2833,7 @@ function renderMutasiSweepSkeletonHtml(compact = false) {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1">${rows}</div>`;
+  return `<div class="bg-white px-4 py-1.5">${rows}</div>`;
 }
 
 function renderTagihanSweepSkeletonHtml(compact = false) {
@@ -3119,6 +3177,7 @@ function navigateTo(page, options = {}) {
   }
 
   state.currentPage = page;
+  resetSaldoSessionIfNotIntip();
 
   if (page === 'saldo') {
     state.mutasiSelectedMonth = null;
@@ -3398,11 +3457,7 @@ function renderDashboardWali(container) {
   const intipAktif = Boolean(state.sayaPrefs?.intipSaldoAktif);
   const effectiveHidden = intipAktif ? false : state.hideSaldo;
 
-  const saldoNominalHtml = state.saldoSweeping
-    ? `<span class="sweep-once-saldo" aria-label="Memuat saldo"></span>`
-    : (effectiveHidden
-        ? `<span class="gentle-reveal inline-flex items-baseline gap-1 leading-none"><span class="text-[12px] font-semibold tracking-wider text-white">***********</span></span>`
-        : `<span class="gentle-reveal inline-flex items-baseline leading-none"><span>${formatPlainNumber(state.dompet?.saldo || 0)}</span></span>`);
+  const saldoNominalHtml = getSaldoMarkup(effectiveHidden, state.saldoSweeping, false);
 
   const gridMenus = [
     { key: 'biodata', iconKey: 'santri', label: 'DATA SANTRI', enabled: true },
@@ -3417,39 +3472,39 @@ function renderDashboardWali(container) {
 
   container.innerHTML = `
     <div class="flex flex-col flex-1 min-h-0">
-      <div id="dashScrollArea" class="dash-scroll-area space-y-4">
+      <div id="dashScrollArea" class="dash-scroll-area space-y-3.5">
 
         <!-- KARTU SALDO UTAMA -->
-        <div class="balance-card rounded-[16px] p-5 text-white">
+        <div class="balance-card rounded-[16px] text-white">
           <div class="relative z-10">
-            <div class="flex items-start justify-end mb-11">
+            <div class="flex items-start justify-end mb-9">
               <div class="text-right min-w-0">
-                <button type="button" onclick="copyNisSantri('${escapeHtml(s.nis)}')" class="inline-flex items-center gap-1.5 text-[16px] font-medium tracking-wider text-white cursor-pointer">
+                <button type="button" onclick="copyNisSantri('${escapeHtml(s.nis)}')" class="inline-flex items-center gap-1.5 text-[clamp(13.5px,4vw,16px)] font-medium tracking-wider text-white cursor-pointer">
                   <span>${escapeHtml(s.nis)}</span>
-                  <i id="nisCopyIcon" data-lucide="copy" class="w-4 h-4 text-white/95"></i>
+                  <i id="nisCopyIcon" data-lucide="copy" class="w-4 h-4 text-white/95 shrink-0"></i>
                 </button>
-                <div class="text-[13.5px] font-light uppercase tracking-wider text-white/95 truncate mt-0.5">${escapeHtml(s.nama)}</div>
+                <div class="text-[clamp(11px,3.3vw,13.5px)] font-light uppercase tracking-wider text-white/95 truncate mt-0.5">${escapeHtml(s.nama)}</div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 items-start">
-              <div>
-                <div class="text-[12px] font-normal text-white/85 leading-tight mb-1.5">Saldo Santri</div>
-                <div class="flex items-baseline gap-1.5 min-h-[22px]">
-                  <span class="text-[17px] font-bold leading-none">Rp</span>
-                  <span id="saldoValueText" class="text-[17px] font-bold tracking-tight leading-none">${saldoNominalHtml}</span>
+            <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-2 items-start">
+              <div class="min-w-0">
+                <div class="text-[clamp(10.5px,3vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Saldo Santri</div>
+                <div class="flex items-center gap-1 min-h-[22px] min-w-0">
+                  <span class="saldo-amount-text shrink-0">Rp</span>
+                  <span id="saldoValueText" class="saldo-amount-text min-w-0 truncate">${saldoNominalHtml}</span>
                   ${!intipAktif ? `
-                    <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 flex items-center justify-center shrink-0 self-center ml-0.5">
-                      <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                    <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5">
+                      <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-[clamp(14px,4vw,16px)] h-[clamp(14px,4vw,16px)]"></i>
                     </button>
                   ` : ''}
                 </div>
               </div>
-              <div class="text-right">
-                <div class="text-[12px] font-normal text-white/85 leading-tight mb-1.5">Total Tunggakan</div>
-                <div class="inline-flex items-baseline gap-1.5 min-h-[22px] justify-end">
-                  <span class="text-[17px] font-bold leading-none">Rp</span>
-                  <span class="text-[17px] font-bold tracking-tight leading-none">${tunggakanNumber}</span>
+              <div class="text-right min-w-0">
+                <div class="text-[clamp(10.5px,3vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Total Tunggakan</div>
+                <div class="inline-flex items-baseline gap-1 min-h-[22px] justify-end max-w-full">
+                  <span class="saldo-amount-text shrink-0">Rp</span>
+                  <span class="saldo-amount-text truncate">${tunggakanNumber}</span>
                 </div>
               </div>
             </div>
@@ -3457,47 +3512,47 @@ function renderDashboardWali(container) {
         </div>
 
         <!-- 2 TOMBOL AKSI CEPAT -->
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="openDashboardSlideModule('saldo')" class="touch-press bg-white rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2">
-            <svg width="38" height="34" viewBox="0 0 28 24" fill="none">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openDashboardSlideModule('saldo')" class="touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
+            <svg width="34" height="30" viewBox="0 0 28 24" fill="none" class="shrink-0">
               <rect x="1" y="3" width="22" height="16" rx="3" fill="#00894C"/>
               <rect x="1" y="7" width="22" height="3" fill="#005E33"/>
               <circle cx="21" cy="17" r="5" fill="#006B3B"/>
               <path d="M21 14.8V19.2M18.8 17H23.2" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
-            <span class="text-[13px] font-normal text-brand-sage tracking-wide uppercase">MUTASI</span>
+            <span class="text-[clamp(11px,3.2vw,13px)] font-normal text-brand-sage tracking-wide uppercase truncate">MUTASI</span>
           </button>
-          <button type="button" onclick="openDashboardSlideModule('tagihan')" class="touch-press bg-white rounded-[12px] py-2.5 px-3.5 flex items-center justify-between gap-2">
-            <svg width="38" height="34" viewBox="0 0 28 24" fill="none">
+          <button type="button" onclick="openDashboardSlideModule('tagihan')" class="touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
+            <svg width="34" height="30" viewBox="0 0 28 24" fill="none" class="shrink-0">
               <rect x="1" y="3" width="22" height="16" rx="3" fill="#00894C"/>
               <rect x="1" y="7" width="22" height="3" fill="#005E33"/>
               <circle cx="21" cy="17" r="5" fill="#006B3B"/>
               <path d="M19 16H23M23 16L21.5 14.5M23 18H19M19 18L20.5 19.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span class="text-[13px] font-normal text-brand-sage tracking-wide uppercase">TAGIHAN</span>
+            <span class="text-[clamp(11px,3.2vw,13px)] font-normal text-brand-sage tracking-wide uppercase truncate">TAGIHAN</span>
           </button>
         </div>
 
         <!-- GRID MENU 4 KOLOM -->
-        <div class="bg-white rounded-[14px] px-2.5 py-4">
-          <div class="grid grid-cols-4 gap-y-5 gap-x-1">
+        <div class="bg-white rounded-[14px] px-2 py-3.5">
+          <div class="grid grid-cols-4 gap-y-4 gap-x-1">
             ${gridMenus.map(m => {
               if (!m.enabled) {
                 return `
-                  <div aria-disabled="true" class="flex flex-col items-center gap-2 rounded-[12px] py-0.5 opacity-45 cursor-not-allowed select-none">
-                    <div class="w-[74px] h-[74px] rounded-[14px] bg-slate-100 flex items-center justify-center">
+                  <div aria-disabled="true" class="flex flex-col items-center gap-1.5 rounded-[12px] py-0.5 opacity-45 cursor-not-allowed select-none min-w-0">
+                    <div class="dash-menu-tile bg-slate-100">
                       ${getMenuSvgIcon(m.iconKey)}
                     </div>
-                    <span class="text-[9.5px] font-medium text-slate-400 text-center leading-tight tracking-wide">${m.label}</span>
+                    <span class="dash-menu-label font-medium text-slate-400 text-center tracking-wide truncate max-w-full">${m.label}</span>
                   </div>
                 `;
               }
               return `
-                <button type="button" onclick="openDashboardSlideModule('${m.key}')" class="touch-press flex flex-col items-center gap-2 rounded-[12px] py-0.5">
-                  <div class="w-[74px] h-[74px] rounded-[14px] bg-brand-light flex items-center justify-center">
+                <button type="button" onclick="openDashboardSlideModule('${m.key}')" class="touch-press flex flex-col items-center gap-1.5 rounded-[12px] py-0.5 min-w-0">
+                  <div class="dash-menu-tile bg-brand-light">
                     ${getMenuSvgIcon(m.iconKey)}
                   </div>
-                  <span class="text-[9.5px] font-medium text-slate-700 text-center leading-tight tracking-wide">${m.label}</span>
+                  <span class="dash-menu-label font-medium text-slate-700 text-center tracking-wide truncate max-w-full">${m.label}</span>
                 </button>
               `;
             }).join('')}
@@ -3505,19 +3560,19 @@ function renderDashboardWali(container) {
         </div>
 
         <!-- BANNER WASPADA PENIPUAN (POP-UP DARI BAWAH KE ATAS HALUS) -->
-        <div onclick="openModal('modalWaspadaPenipuan')" class="touch-press bg-white rounded-[14px] p-3.5 flex items-center gap-3">
+        <div onclick="openModal('modalWaspadaPenipuan')" class="touch-press bg-white rounded-[14px] p-3 flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-[12px] bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
             <i data-lucide="shield-alert" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-[11.5px] font-semibold text-rose-600">Waspada Penipuan</div>
-            <div class="text-[10.5px] font-normal text-rose-600/90 leading-snug">Konfirmasi ke nomor resmi pengurus <span class="font-medium">081230072879</span>.</div>
+            <div class="text-[clamp(11px,3vw,11.5px)] font-semibold text-rose-600">Waspada Penipuan</div>
+            <div class="text-[clamp(10px,2.7vw,10.5px)] font-normal text-rose-600/90 leading-snug">Konfirmasi ke nomor resmi pengurus <span class="font-medium">081230072879</span>.</div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
 
         <!-- PAPAN INFORMASI -->
-        <div class="space-y-2.5 pt-1">
+        <div class="space-y-2.5 pt-0.5">
           <div class="flex items-center justify-between px-0.5">
             <h3 class="text-[13px] font-semibold text-slate-800">Papan Informasi</h3>
             <button type="button" onclick="openNotifikasiSlidePage()" class="touch-press text-[12px] font-medium text-brand px-1 py-0.5">Lihat Semua</button>
@@ -3859,23 +3914,22 @@ function renderDashboardMutasiContent(container) {
 
   container.innerHTML = `
     <div class="bg-white min-h-full">
-      <!-- Baris hijau minimalis tanpa judul Mutasi; 3 kotak putih ukuran sama dipusatkan -->
       <div class="bg-brand px-3 py-2.5 flex items-center justify-center">
         <div class="grid grid-cols-3 gap-2 w-full">
           <button type="button" onclick="selectDashMutasiSemua()"
-            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[10.5px] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
+            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[clamp(9.5px,2.8vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
               isSemuaActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
             }">
             Tampilkan Semua
           </button>
           <button type="button" onclick="openPopupPilihBulan()"
-            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[10.5px] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
+            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[clamp(9.5px,2.8vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
               isBulanActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
             }">
             Sortir per Bulan
           </button>
           <button type="button" onclick="openPopupPilihTanggal()"
-            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[10.5px] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
+            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[clamp(9.5px,2.8vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
               isTanggalActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
             }">
             Sortir per Tanggal
@@ -4062,19 +4116,19 @@ function renderDashboardBiodataContent(container) {
   ];
 
   container.innerHTML = `
-    <div class="p-3.5 space-y-3">
-      <div class="rounded-[14px] bg-gradient-to-br from-[#009B55] to-[#006B3B] p-3.5 text-white flex items-center gap-3">
+    <div class="bg-white min-h-full px-4 pt-3 pb-4">
+      <div class="rounded-[12px] bg-gradient-to-br from-[#009B55] to-[#006B3B] p-3 text-white flex items-center gap-3">
         ${s.foto
-          ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-12 h-12 rounded-[10px] object-cover border border-white/25 shrink-0" />`
-          : `<div class="w-12 h-12 rounded-[10px] bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-6 h-6"></i></div>`}
+          ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-11 h-11 rounded-[10px] object-cover border border-white/25 shrink-0" />`
+          : `<div class="w-11 h-11 rounded-[10px] bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-5 h-5"></i></div>`}
         <div class="min-w-0 flex-1">
-          <div class="text-[10px] uppercase tracking-wider text-white/80">Profil Santri</div>
-          <div class="text-[13.5px] font-bold uppercase break-words leading-snug">${escapeHtml(s.nama || '-')}</div>
+          <div class="text-[9.5px] uppercase tracking-wider text-white/80">Profil Santri</div>
+          <div class="text-[13px] font-bold uppercase break-words leading-snug">${escapeHtml(s.nama || '-')}</div>
         </div>
       </div>
 
       ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : `
-        <div class="bg-white rounded-[14px] px-3.5 py-1.5 border border-slate-200/80 gentle-reveal">
+        <div class="mt-2.5 gentle-reveal">
           ${biodataItems.map(([label, val]) => `
             <div class="dash-biodata-row">
               <div class="dash-biodata-label">
