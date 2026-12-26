@@ -64,6 +64,7 @@ tailwind.config = {
   --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --slider-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --flutter-curve: cubic-bezier(0.2, 0.9, 0.25, 1.02);
   --page-trans-dur: 0.50s;
   --skeleton-fade-dur: 0.30s;
   --shimmer-cycle-dur: 1.45s;
@@ -664,31 +665,71 @@ body.is-login-mode #smoothScrollRoot {
   will-change: transform, opacity;
 }
 
-.info-carousel-viewport {
+/* ==================== UI INTERAKTIF SWIPE KARTU PAPAN INFORMASI (ALA FLUTTER) ==================== */
+.flutter-card-deck {
   position: relative;
   width: 100%;
-  overflow: hidden;
+  height: 116px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
 }
-.info-carousel-track {
+
+.flutter-swipe-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  padding: 15px 16px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #009B55 0%, #006B3B 100%);
+  box-shadow: 0 8px 20px -8px rgba(0, 75, 42, 0.32);
   display: flex;
-  transition: transform var(--page-trans-dur) var(--smooth-ease);
-  will-change: transform;
-}
-.info-slide {
-  flex: 0 0 88%;
-  padding: 0 5px;
-  transition: transform var(--page-trans-dur) var(--smooth-ease), opacity var(--page-trans-dur) var(--smooth-ease);
-  transform: scale(0.93);
-  opacity: 0.75;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  cursor: grab;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  opacity: 1;
+  transition: transform 0.44s var(--flutter-curve), opacity 0.34s var(--smooth-ease);
   will-change: transform, opacity;
 }
-.info-slide.is-center {
-  transform: scale(1);
+
+.flutter-swipe-card.is-back-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(135deg, #00894C 0%, #005A31 100%);
+  transform: translate3d(10px, 7px, 0) scale(0.955);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.flutter-swipe-card.is-front-card {
+  position: relative;
+  z-index: 2;
+}
+
+.flutter-swipe-card.is-swiping {
+  transition: none !important;
+  cursor: grabbing;
+}
+
+.flutter-swipe-card.is-fly-left {
+  transform: translate3d(-118%, 8px, 0) rotate(-9deg);
+  opacity: 0;
+}
+
+.flutter-swipe-card.is-fly-right {
+  transform: translate3d(118%, 8px, 0) rotate(9deg);
+  opacity: 0;
+}
+
+.flutter-swipe-card.is-spring-back {
+  transform: translate3d(0, 0, 0) rotate(0deg);
   opacity: 1;
 }
-.info-slide-single {
-  width: 100%;
-}
+
 .info-card-green {
   background: linear-gradient(135deg, #009B55 0%, #006B3B 100%);
 }
@@ -910,7 +951,7 @@ body.is-login-mode #smoothScrollRoot {
   <header id="dashboardTopHeader" class="hidden shrink-0 px-[clamp(16px,4.8vw,24px)] h-[60px] flex items-center justify-between">
     <div class="flex items-center gap-2 min-w-0">
       <div class="min-w-0">
-        <div class="text-[17px] font-semibold text-brand tracking-tight leading-none truncate">Al-Inaroh</div>
+        <div class="text-[17px] font-semibold text-brand tracking-tight leading-none truncate">Smart Al-Inaroh</div>
         <div class="font-arabic text-[11px] font-normal text-slate-600 leading-tight truncate mt-0.5">المعهد الإنارة الإسلامي للبنات</div>
       </div>
     </div>
@@ -1839,6 +1880,64 @@ function getIntipSaldoIllustrationSvg() {
   `;
 }
 
+function get3dNiqabCsSvg() {
+  return `
+    <svg width="188" height="210" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto shrink-0 select-none" aria-label="Ilustrasi 3D Perempuan Bercadar CS Data">
+      <defs>
+        <linearGradient id="hijab3dGrad" x1="40" y1="20" x2="160" y2="170" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10B981"/>
+          <stop offset="55%" stop-color="#00894C"/>
+          <stop offset="100%" stop-color="#005E33"/>
+        </linearGradient>
+        <linearGradient id="niqab3dGrad" x1="65" y1="95" x2="135" y2="135" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#065F46"/>
+          <stop offset="100%" stop-color="#022C22"/>
+        </linearGradient>
+        <linearGradient id="baju3dGrad" x1="45" y1="135" x2="155" y2="215" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F8FAFC"/>
+          <stop offset="100%" stop-color="#CBD5E1"/>
+        </linearGradient>
+        <radialGradient id="eyeSlotGrad" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#FFE4D6"/>
+          <stop offset="100%" stop-color="#FDBA74"/>
+        </radialGradient>
+        <filter id="cs3dShadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.14"/>
+        </filter>
+      </defs>
+
+      <g filter="url(#cs3dShadow)">
+        <path d="M44 214C46 172 68 148 100 148C132 148 154 172 156 214H44Z" fill="url(#baju3dGrad)"/>
+        <path d="M76 149L100 176L124 149" fill="#007A43"/>
+
+        <path d="M100 22C58 22 36 52 34 102C32 136 42 162 56 176C66 164 76 156 100 156C124 156 134 164 144 176C158 162 168 136 166 102C164 52 142 22 100 22Z" fill="url(#hijab3dGrad)"/>
+        <path d="M100 22C72 22 55 46 52 92C50 116 56 138 66 152C76 146 88 143 100 143C112 143 124 146 134 152C144 138 150 116 148 92C145 46 128 22 100 22Z" fill="#009B55"/>
+
+        <rect x="64" y="76" width="72" height="24" rx="12" fill="url(#eyeSlotGrad)"/>
+        <ellipse cx="82" cy="88" rx="7.5" ry="8.5" fill="#1E293B"/>
+        <circle cx="84.5" cy="85.2" r="2.6" fill="#FFFFFF"/>
+        <circle cx="80" cy="90.5" r="1.2" fill="#FFFFFF"/>
+        <ellipse cx="118" cy="88" rx="7.5" ry="8.5" fill="#1E293B"/>
+        <circle cx="120.5" cy="85.2" r="2.6" fill="#FFFFFF"/>
+        <circle cx="116" cy="90.5" r="1.2" fill="#FFFFFF"/>
+        <path d="M74 79.5C77 77 83 77 87 79" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M113 79C117 77 123 77 126 79.5" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>
+
+        <path d="M62 96H138L134 136C122 144 111 147 100 147C89 147 78 144 66 136L62 96Z" fill="url(#niqab3dGrad)"/>
+        <path d="M63 97H137" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+
+        <path d="M46 95C46 62 70 38 100 38C130 38 154 62 154 95" stroke="#1E293B" stroke-width="5.5" stroke-linecap="round"/>
+        <rect x="37" y="84" width="15" height="28" rx="7.5" fill="#0F172A"/>
+        <circle cx="44.5" cy="98" r="4" fill="#22C55E"/>
+        <rect x="148" y="84" width="15" height="28" rx="7.5" fill="#0F172A"/>
+        <circle cx="155.5" cy="98" r="4" fill="#22C55E"/>
+        <path d="M153 108C151 124 136 132 118 132" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="115" cy="132" r="4.2" fill="#22C55E"/>
+      </g>
+    </svg>
+  `;
+}
+
 function formatRupiah(num) {
   return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 }
@@ -2445,7 +2544,7 @@ function closeDashboardSlideModuleImmediate() {
   state.slideModuleKey = null;
 }
 
-/* ==================== KONTROL SLIDE SERAGAM (SAYA & NOTIFIKASI) ==================== */
+/* ==================== KONTROL SLIDE SERAGAM (SAYA, PUSAT BANTUAN & NOTIFIKASI) ==================== */
 function openSubSlideLayer(layerId, htmlContent, onAfterOpen = null) {
   const layer = document.getElementById(layerId);
   if (!layer) return;
@@ -2541,7 +2640,84 @@ function openSayaProfileSlide() {
   openSubSlideLayer('layerSayaLevel1', html);
 }
 
-/* ==================== 2. KEAMANAN AKUN (DARI SAYA) ==================== */
+/* ==================== 2. PUSAT BANTUAN (DARI SAYA - SLIDE CS DATA) ==================== */
+function handleSosmedPlaceholderClick(platform) {
+  void platform;
+}
+
+function openPusatBantuanSlide() {
+  if (!state.activeSantri) return;
+
+  const html = `
+    <div class="h-[58px] px-[clamp(14px,4vw,20px)] bg-white flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="closeSubSlideLayer('layerSayaLevel1')" aria-label="Kembali"
+          class="touch-press p-1.5 text-slate-800 flex items-center justify-center shrink-0">
+          <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+        <span class="text-[14px] font-bold text-slate-800 tracking-tight truncate">CS Data</span>
+      </div>
+
+      <div class="flex items-center gap-3.5 shrink-0">
+        <!-- WhatsApp (Hitam, ganti YouTube) -->
+        <button type="button" onclick="handleSosmedPlaceholderClick('whatsapp')" aria-label="WhatsApp Al-Inaroh Banat"
+          class="touch-press p-1 text-slate-900 flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.5 2 2 6.45 2 11.94c0 1.76.46 3.48 1.34 5L2 22l5.23-1.37a10.07 10.07 0 0 0 4.81 1.22h.01c5.53 0 10.04-4.46 10.04-9.95 0-2.66-1.04-5.16-2.94-7.04A10.02 10.02 0 0 0 12.04 2Zm5.87 14.1c-.25.7-1.44 1.34-2.01 1.42-.54.08-1.22.11-1.97-.13-.45-.14-1.03-.33-1.78-.65-3.13-1.35-5.18-4.5-5.34-4.71-.16-.21-1.27-1.69-1.27-3.22s.8-2.28 1.09-2.59c.28-.31.62-.39.83-.39.21 0 .42 0 .61.01.2.01.46-.07.72.55.27.64.91 2.22.99 2.38.08.16.13.35.02.56-.1.21-.16.34-.31.52-.16.18-.33.4-.47.54-.16.16-.32.33-.14.64.18.31.81 1.33 1.74 2.15 1.19 1.06 2.2 1.39 2.51 1.55.31.16.5.13.68-.08.18-.21.78-.91.99-1.22.21-.31.42-.26.7-.16.29.1 1.82.86 2.13 1.01.31.16.52.23.6.36.08.13.08.76-.17 1.46Z"/>
+          </svg>
+        </button>
+
+        <!-- Instagram (Hitam) -->
+        <button type="button" onclick="handleSosmedPlaceholderClick('instagram')" aria-label="Instagram Al-Inaroh Banat"
+          class="touch-press p-1 text-slate-900 flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+
+        <!-- Facebook (Hitam) -->
+        <button type="button" onclick="handleSosmedPlaceholderClick('facebook')" aria-label="Facebook Al-Inaroh Banat"
+          class="touch-press p-1 text-slate-900 flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.29-.04-1.3-.13-2.48-.13-2.45 0-4.13 1.5-4.13 4.25v2.34H7.4v3.2h2.78V21h3.32Z"/>
+          </svg>
+        </button>
+
+        <!-- Browser (Hitam, ganti TikTok) -->
+        <button type="button" onclick="handleSosmedPlaceholderClick('browser')" aria-label="Website / Browser Al-Inaroh Banat"
+          class="touch-press p-1 text-slate-900 flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18"/>
+            <path d="M12 3a14.5 14.5 0 0 1 0 18"/>
+            <path d="M12 3a14.5 14.5 0 0 0 0 18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 bg-white px-6 flex flex-col items-center justify-center text-center select-none">
+      <div class="mb-4">
+        ${get3dNiqabCsSvg()}
+      </div>
+      <h3 class="text-[20px] font-bold text-slate-900 tracking-tight leading-snug">Admin Care</h3>
+      <p class="text-[12.5px] font-normal text-slate-500 mt-1 leading-relaxed">
+        Siap Melayani Sobat Smart Al-Inaroh
+      </p>
+
+      <!-- Tombol bundar berbayangan di kanan bawah (gambar dikosongkan sementara) -->
+      <div aria-hidden="true"
+        class="fixed right-5 bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom,0px)+18px)] w-12 h-12 rounded-full bg-white shadow-[0_8px_20px_rgba(15,23,42,0.16)] flex items-center justify-center pointer-events-none">
+      </div>
+    </div>
+  `;
+
+  openSubSlideLayer('layerSayaLevel1', html);
+}
+
+/* ==================== 3. KEAMANAN AKUN (DARI SAYA) ==================== */
 function openKeamananAkunSlide() {
   if (!state.activeSantri) return;
   const html = `
@@ -3481,7 +3657,7 @@ function renderLoginPage(container) {
     <section class="min-h-[100dvh] flex flex-col justify-between bg-gradient-to-b from-[#00894C] via-[#00A859] to-[#C2E2CF]">
       <div class="px-[clamp(16px,4.8vw,22px)] pt-6 flex items-center justify-between">
         <div class="bg-white rounded-full px-3.5 py-1.5 flex items-center gap-1.5">
-          <span class="text-sm font-bold text-brand tracking-tight">Al-Inaroh</span>
+          <span class="text-sm font-bold text-brand tracking-tight">Smart Al-Inaroh</span>
         </div>
         <button type="button" onclick="openModal('modalKomplain')" class="touch-press flex items-center gap-1.5 text-white text-right">
           <i data-lucide="headphones" class="w-4 h-4"></i>
@@ -3524,13 +3700,23 @@ function renderLoginPage(container) {
   `;
 }
 
-/* ==================== 2. BERANDA / DASHBOARD ==================== */
+/* ==================== 2. BERANDA / DASHBOARD (SWIPE KARTU PAPAN INFORMASI) ==================== */
+function renderInfoCardFaceHtml(item) {
+  return `
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold truncate">${escapeHtml(item.judul || 'Informasi')}</span>
+      <span class="text-[10px] font-normal text-white/80 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
+    </div>
+    <p class="text-[11.5px] font-light text-white/90 leading-relaxed line-clamp-2">${escapeHtml(item.isi || '-')}</p>
+  `;
+}
+
 function renderInfoCarouselHtml(infoItems) {
   if (!infoItems.length) {
     return `
-      <div class="info-slide-single">
-        <div class="info-card-green rounded-[14px] p-5 text-white text-center space-y-1">
-          <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center mx-auto mb-1">
+      <div class="flutter-card-deck">
+        <div class="flutter-swipe-card is-front-card text-center items-center">
+          <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
             <i data-lucide="megaphone" class="w-4 h-4 text-white"></i>
           </div>
           <div class="text-xs font-semibold">Belum Ada Informasi</div>
@@ -3540,89 +3726,176 @@ function renderInfoCarouselHtml(infoItems) {
     `;
   }
 
-  if (infoItems.length === 1) {
-    const item = infoItems[0];
-    return `
-      <div class="info-slide-single">
-        <div onclick="openNotifikasiSlidePage()" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold truncate">${escapeHtml(item.judul || 'Informasi')}</span>
-            <span class="text-[10px] font-normal text-white/80 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
-          </div>
-          <p class="text-[11.5px] font-light text-white/90 leading-relaxed line-clamp-2">${escapeHtml(item.isi || '-')}</p>
-        </div>
-      </div>
-    `;
-  }
+  const total = infoItems.length;
+  const activeIdx = ((state.infoSlideIndex % total) + total) % total;
+  state.infoSlideIndex = activeIdx;
+  const frontItem = infoItems[activeIdx];
+  const nextItem = infoItems[(activeIdx + 1) % total];
 
-  const activeIdx = state.infoSlideIndex % infoItems.length;
   return `
-    <div id="infoCarouselViewport" class="info-carousel-viewport">
-      <div id="infoCarouselTrack" class="info-carousel-track" style="transform: translate3d(calc(6% - ${activeIdx * 88}%), 0, 0);">
-        ${infoItems.map((item, i) => `
-          <div class="info-slide ${i === activeIdx ? 'is-center' : ''}" data-info-idx="${i}">
-            <div onclick="openNotifikasiSlidePage()" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5 h-full">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold truncate">${escapeHtml(item.judul || 'Informasi')}</span>
-                <span class="text-[10px] font-normal text-white/80 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
-              </div>
-              <p class="text-[11.5px] font-light text-white/90 leading-relaxed line-clamp-2">${escapeHtml(item.isi || '-')}</p>
-            </div>
-          </div>
-        `).join('')}
+    <div id="infoCardDeck" class="flutter-card-deck">
+      <div id="infoBackCard" aria-hidden="true" class="flutter-swipe-card is-back-card">
+        ${renderInfoCardFaceHtml(nextItem)}
+      </div>
+      <div id="infoFrontCard" role="button" tabindex="0" aria-label="Geser kartu informasi"
+        class="flutter-swipe-card is-front-card">
+        ${renderInfoCardFaceHtml(frontItem)}
       </div>
     </div>
   `;
 }
 
-function updateInfoCarouselPosition(newIndex, total) {
-  if (total <= 1) return;
-  const wrapped = ((newIndex % total) + total) % total;
-  state.infoSlideIndex = wrapped;
-  const track = document.getElementById('infoCarouselTrack');
-  if (!track) return;
-  track.style.transform = `translate3d(calc(6% - ${wrapped * 88}%), 0, 0)`;
-  track.querySelectorAll('.info-slide').forEach((el, i) => {
-    el.classList.toggle('is-center', i === wrapped);
-  });
+function syncFlutterInfoDeckCards(infoItems) {
+  const frontCard = document.getElementById('infoFrontCard');
+  const backCard = document.getElementById('infoBackCard');
+  if (!frontCard || !infoItems.length) return;
+
+  const total = infoItems.length;
+  const activeIdx = ((state.infoSlideIndex % total) + total) % total;
+  state.infoSlideIndex = activeIdx;
+  const nextIdx = (activeIdx + 1) % total;
+
+  frontCard.classList.remove('is-swiping', 'is-fly-left', 'is-fly-right', 'is-spring-back');
+  frontCard.style.transform = '';
+  frontCard.style.opacity = '';
+  frontCard.innerHTML = renderInfoCardFaceHtml(infoItems[activeIdx]);
+
+  if (backCard) {
+    backCard.classList.remove('is-swiping', 'is-fly-left', 'is-fly-right', 'is-spring-back');
+    backCard.style.transform = '';
+    backCard.style.opacity = '';
+    backCard.innerHTML = renderInfoCardFaceHtml(infoItems[nextIdx]);
+  }
 }
 
 function bindInfoCarouselSwipe() {
-  const viewport = document.getElementById('infoCarouselViewport');
+  const frontCard = document.getElementById('infoFrontCard');
+  const backCard = document.getElementById('infoBackCard');
   const s = state.activeSantri;
-  if (!viewport || !s) return;
-  const total = getFilteredInformasiForSantri(s).length;
-  if (total <= 1) return;
+  if (!frontCard || !s) return;
 
-  let startX = 0, startY = 0, dx = 0, tracking = false, horizontal = false;
+  const infoItems = getFilteredInformasiForSantri(s);
+  const total = infoItems.length;
+  if (!total) return;
 
-  viewport.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    dx = 0;
-    tracking = true;
-    horizontal = false;
-  }, { passive: true });
+  let startX = 0;
+  let startY = 0;
+  let currentDx = 0;
+  let tracking = false;
+  let isHorizontal = false;
+  let animTimer = null;
 
-  viewport.addEventListener('touchmove', (e) => {
-    if (!tracking) return;
-    dx = e.touches[0].clientX - startX;
-    const dy = e.touches[0].clientY - startY;
-    if (!horizontal) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) horizontal = true;
-      else if (Math.abs(dy) > 10) tracking = false;
+  const clearTimers = () => {
+    if (animTimer) {
+      clearTimeout(animTimer);
+      animTimer = null;
     }
-    if (horizontal) e.stopPropagation();
-  }, { passive: true });
+  };
 
-  viewport.addEventListener('touchend', () => {
+  frontCard.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    clearTimers();
+    startX = e.clientX;
+    startY = e.clientY;
+    currentDx = 0;
+    tracking = true;
+    isHorizontal = false;
+  });
+
+  const handleMove = (clientX, clientY, rawEvent = null) => {
+    if (!tracking) return;
+    const dx = clientX - startX;
+    const dy = clientY - startY;
+
+    if (!isHorizontal) {
+      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        isHorizontal = true;
+        frontCard.classList.remove('is-spring-back', 'is-fly-left', 'is-fly-right');
+        frontCard.classList.add('is-swiping');
+      } else if (Math.abs(dy) > 12) {
+        tracking = false;
+        return;
+      }
+    }
+
+    if (isHorizontal) {
+      if (rawEvent && rawEvent.cancelable) rawEvent.preventDefault();
+      currentDx = total === 1 ? dx * 0.36 : dx;
+      const deg = Math.max(-11, Math.min(11, currentDx * 0.055));
+      const fade = total === 1 ? 1 : Math.max(0.45, 1 - Math.abs(currentDx) / 260);
+      frontCard.style.transform = `translate3d(${currentDx}px, ${Math.min(10, Math.abs(currentDx) * 0.04)}px, 0) rotate(${deg}deg)`;
+      frontCard.style.opacity = String(fade);
+
+      if (backCard && total > 1) {
+        const progress = Math.min(1, Math.abs(currentDx) / 95);
+        const scale = 0.955 + progress * 0.045;
+        const offsetX = 10 * (1 - progress);
+        const offsetY = 7 * (1 - progress);
+        const bOpacity = 0.72 + progress * 0.28;
+        backCard.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
+        backCard.style.opacity = String(bOpacity);
+      }
+    }
+  };
+
+  frontCard.addEventListener('pointermove', (e) => {
+    handleMove(e.clientX, e.clientY, e);
+  });
+
+  const finishSwipe = () => {
     if (!tracking) return;
     tracking = false;
-    if (!horizontal || Math.abs(dx) < 38) return;
-    if (dx < 0) updateInfoCarouselPosition(state.infoSlideIndex + 1, total);
-    else updateInfoCarouselPosition(state.infoSlideIndex - 1, total);
-  }, { passive: true });
+
+    const dx = currentDx;
+    currentDx = 0;
+
+    if (!isHorizontal) {
+      return;
+    }
+
+    isHorizontal = false;
+    frontCard.classList.remove('is-swiping');
+
+    const threshold = 52;
+    const shouldAdvance = total > 1 && Math.abs(dx) >= threshold;
+
+    if (!shouldAdvance) {
+      frontCard.classList.add('is-spring-back');
+      frontCard.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+      frontCard.style.opacity = '1';
+      if (backCard) {
+        backCard.style.transform = '';
+        backCard.style.opacity = '';
+      }
+      animTimer = setTimeout(() => {
+        frontCard.classList.remove('is-spring-back');
+        frontCard.style.transform = '';
+        frontCard.style.opacity = '';
+        animTimer = null;
+      }, 440);
+      return;
+    }
+
+    const flyClass = dx < 0 ? 'is-fly-left' : 'is-fly-right';
+    frontCard.style.transform = '';
+    frontCard.style.opacity = '';
+    frontCard.classList.add(flyClass);
+
+    if (backCard) {
+      backCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      backCard.style.opacity = '1';
+    }
+
+    animTimer = setTimeout(() => {
+      state.infoSlideIndex = (state.infoSlideIndex + 1) % total;
+      const latestItems = getFilteredInformasiForSantri(state.activeSantri);
+      syncFlutterInfoDeckCards(latestItems);
+      animTimer = null;
+    }, 280);
+  };
+
+  frontCard.addEventListener('pointerup', finishSwipe);
+  frontCard.addEventListener('pointercancel', finishSwipe);
 }
 
 function renderDashboardWali(container) {
@@ -4341,214 +4614,175 @@ function renderDashboardSlideModuleContent(moduleKey, container) {
     renderDashboardBiodataContent(container);
     return;
   }
-
-  if (state.dashModuleSweeping) {
-    container.innerHTML = `<div class="px-[clamp(16px,4.8vw,22px)] pt-2">${renderGenericModuleSweepHtml()}</div>`;
-    return;
-  }
-
   if (moduleKey === 'riwayat') {
-    const totalBayar = state.pembayaran.reduce((acc, p) => acc + Number(p.nominal || 0), 0);
     container.innerHTML = `
-      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-3 gentle-reveal">
-        <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 flex items-center justify-between">
-          <div>
-            <div class="text-[10.5px] text-slate-500">Total Pembayaran Tercatat</div>
-            <div class="text-[16px] font-bold text-brand mt-0.5">${formatRupiah(totalBayar)}</div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-brand-light text-brand">${state.pembayaran.length} Transaksi</span>
-        </div>
-
-        <div class="space-y-2.5">
-          ${state.pembayaran.length ? state.pembayaran.map(p => `
-            <div class="bg-white rounded-[14px] p-3.5 border border-slate-200/80 flex items-center justify-between gap-3">
+      <div class="p-[clamp(16px,4.8vw,22px)] space-y-2.5 bg-white min-h-full">
+        ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : (
+          state.pembayaran.length ? `<div class="space-y-2.5 gentle-reveal">${state.pembayaran.map(p => `
+            <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[14px] p-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(p.periode || p.keterangan || 'Pembayaran Santri')}</div>
-                <div class="text-[10.5px] text-slate-500 mt-0.5">${escapeHtml(p.metode || 'Resmi')} • ${escapeHtml(p.tanggal || '-')}</div>
+                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(p.keterangan || 'Pembayaran Santri')}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.tanggal || '-')} • ${escapeHtml(p.metode || 'Tunai')}</div>
               </div>
               <div class="text-xs font-bold text-brand shrink-0">${formatRupiah(p.nominal)}</div>
             </div>
-          `).join('') : `
-            <div class="bg-white rounded-[14px] p-6 text-center text-xs text-slate-500">Belum ada data pembayaran tercatat.</div>
-          `}
-        </div>
+          `).join('')}</div>`
+          : `<div class="py-10 text-center text-xs text-slate-400">Belum ada riwayat pembayaran.</div>`
+        )}
       </div>
     `;
     return;
   }
-
   if (moduleKey === 'raport') {
-    const kls = s.kelas || 'Umum';
-    const daftarMapel = state.mapelKelas[kls] || [];
+    const mapelList = state.mapelKelas[s.kelas] || state.mapelKelas[s.tingkat] || state.mapelKelas['Umum'] || [];
     container.innerHTML = `
-      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-3 gentle-reveal">
-        <div class="bg-brand-light border border-brand/20 rounded-[14px] px-4 py-3 flex items-center justify-between">
-          <span class="text-xs font-bold text-brand">Rekap Nilai Akademik</span>
-          <span class="text-[11px] font-semibold text-slate-700">Kelas ${escapeHtml(kls)}</span>
-        </div>
-
-        ${state.raport.length ? state.raport.map(r => {
-          let detail = {};
-          if (r.detail_nilai && typeof r.detail_nilai === 'object') detail = r.detail_nilai;
-          else if (typeof r.detail_nilai === 'string') { try { detail = JSON.parse(r.detail_nilai); } catch (e) {} }
-          const keys = daftarMapel.length ? daftarMapel : Object.keys(detail);
-          return `
-            <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 space-y-2.5">
-              <div class="text-xs font-bold text-slate-800">${escapeHtml(r.tahun_ajaran || r.semester || 'Periode Raport')}</div>
-              ${keys.length ? `
-                <div class="divide-y divide-slate-100">
-                  ${keys.map(mp => `
-                    <div class="py-2 flex items-center justify-between text-xs">
-                      <span class="text-slate-600">${escapeHtml(mp)}</span>
-                      <span class="font-bold text-brand">${escapeHtml(detail[mp] ?? '-')}</span>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : `<div class="text-xs text-slate-400">Rincian nilai belum tersedia.</div>`}
+      <div class="p-[clamp(16px,4.8vw,22px)] space-y-3 bg-white min-h-full">
+        ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : `
+          <div class="space-y-3 gentle-reveal">
+            <div class="bg-brand-light rounded-[14px] p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-medium text-brand">Kelas &amp; Tingkat</div>
+                <div class="text-xs font-bold text-slate-800 mt-0.5">${escapeHtml(s.kelas || '-')} (${escapeHtml(s.tingkat || '-')})</div>
+              </div>
+              <span class="text-xs font-bold text-brand">${state.raport.length} Semester</span>
             </div>
-          `;
-        }).join('') : `
-          <div class="bg-white rounded-[14px] p-6 text-center text-xs text-slate-500">Data raport belum tersedia.</div>
+            ${state.raport.length ? state.raport.map(r => `
+              <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[14px] p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">${escapeHtml(r.semester || 'Semester')}</span>
+                  <span class="text-xs font-bold text-brand">Rata-rata: ${escapeHtml(r.rataRata ?? r.rata_rata ?? '-')}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">Catatan: ${escapeHtml(r.catatan || '-')}</div>
+              </div>
+            `).join('') : `<div class="py-6 text-center text-xs text-slate-400">Belum ada data raport.</div>`}
+            ${mapelList.length ? `
+              <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[14px] p-3.5">
+                <div class="text-xs font-bold text-slate-800 mb-2">Mata Pelajaran Kelas</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${mapelList.map(mp => `<span class="px-2.5 py-1 rounded-[10px] bg-white border border-slate-200 text-[11px] font-medium text-slate-700">${escapeHtml(mp)}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
         `}
       </div>
     `;
     return;
   }
-
   if (moduleKey === 'catatan') {
     container.innerHTML = `
-      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-2.5 gentle-reveal">
-        ${state.riwayatSantri.length ? state.riwayatSantri.map(rw => `
-          <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-light text-brand">${escapeHtml(rw.kategori || rw.jenis || 'Catatan')}</span>
-              <span class="text-[10px] text-slate-400">${escapeHtml(rw.tanggal || rw.created_at || '-')}</span>
+      <div class="p-[clamp(16px,4.8vw,22px)] space-y-2.5 bg-white min-h-full">
+        ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : (
+          state.riwayatSantri.length ? `<div class="space-y-2.5 gentle-reveal">${state.riwayatSantri.map(rw => `
+            <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[14px] p-3.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800">${escapeHtml(rw.judul || rw.kategori || 'Catatan Santri')}</span>
+                <span class="text-[10.5px] font-medium text-slate-400 shrink-0">${escapeHtml(rw.tanggal || '-')}</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(rw.keterangan || rw.catatan || '-')}</p>
             </div>
-            <div class="text-xs font-bold text-slate-800">${escapeHtml(rw.judul || rw.status || 'Catatan Santri')}</div>
-            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(rw.keterangan || rw.catatan || rw.deskripsi || '-')}</p>
-          </div>
-        `).join('') : `
-          <div class="bg-white rounded-[14px] p-6 text-center text-xs text-slate-500">Belum ada catatan santri.</div>
-        `}
+          `).join('')}</div>`
+          : `<div class="py-10 text-center text-xs text-slate-400">Belum ada catatan atau riwayat santri.</div>`
+        )}
       </div>
     `;
     return;
   }
-
   if (moduleKey === 'info') {
     const infoItems = getFilteredInformasiForSantri(s);
     container.innerHTML = `
-      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-2.5 gentle-reveal">
-        ${infoItems.length ? infoItems.map(item => `
-          <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 space-y-1">
-            <div class="flex items-start justify-between gap-2">
-              <div class="text-xs font-bold text-slate-800 leading-snug">${escapeHtml(item.judul || 'Informasi')}</div>
-              <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
+      <div class="p-[clamp(16px,4.8vw,22px)] space-y-2.5 bg-white min-h-full">
+        ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : (
+          infoItems.length ? `<div class="space-y-2.5 gentle-reveal">${infoItems.map(item => `
+            <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[14px] p-3.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800">${escapeHtml(item.judul || 'Informasi')}</span>
+                <span class="text-[10.5px] font-medium text-slate-400 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
-          </div>
-        `).join('') : `
-          <div class="bg-white rounded-[14px] p-6 text-center text-xs text-slate-500">Belum ada informasi terbaru.</div>
-        `}
+          `).join('')}</div>`
+          : `<div class="py-10 text-center text-xs text-slate-400">Belum ada informasi pesantren.</div>`
+        )}
       </div>
     `;
   }
 }
 
-function renderBiodataSantri(container) {
-  const s = state.activeSantri;
-  if (!s) return;
-  const fields = [
-    ['Nama Lengkap', s.nama], ['NIS', s.nis], ['Kelas', s.kelas], ['Kamar', s.kamar],
-    ['Status Kamar', s.statusKamar], ['Tempat / Tgl. Lahir', s.tempatTglLahir],
-    ['Tingkat', s.tingkat], ['Ruang Kelas', s.ruangKelas],
-    ['Nama Wali', s.namaWali], ['Kontak Wali', s.kontakWali],
-    ['Alamat', [s.desa, s.kecamatan, s.kabupaten, s.provinsi].filter(Boolean).join(', ')],
-    ['Ket. Update Kamar', s.ketUpdateKamar]
+/* ==================== 7. SAYA ==================== */
+function renderSayaSweepSkeletonHtml() {
+  const rows = [
+    'w-[62%]',
+    'w-[54%]',
+    'w-[60%]',
+    'w-[72%]',
+    'w-[58%]',
+    'w-[42%]'
   ];
-  container.innerHTML = `
-    <section class="min-h-full bg-brand-bg">
-      ${renderSubHeader('DATA SANTRI', `${s.nama} (${s.nis})`)}
-      <div class="px-[clamp(16px,4.8vw,22px)] py-4">
-        <div class="bg-white rounded-[14px] divide-y divide-slate-100 overflow-hidden">
-          ${fields.map(([k, v]) => `
-            <div class="px-4 py-3 flex items-center justify-between gap-4 text-xs">
-              <span class="text-slate-500 font-normal shrink-0">${escapeHtml(k)}</span>
-              <span class="font-medium text-slate-800 text-right">${escapeHtml(v || '-')}</span>
-            </div>
-          `).join('')}
+
+  return `
+    <div class="bg-white/90 px-[clamp(16px,4.8vw,22px)] pt-3 pb-7 divide-y divide-slate-200/70 skeleton-fade-wrap">
+      ${rows.map((w, idx) => `
+        <div class="py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 flex-1 min-w-0">
+            <div class="w-5 h-5 rounded-full sweep-once-saya-line shrink-0"></div>
+            <div class="sweep-once-saya-line ${w}"></div>
+          </div>
+          ${idx < 5 ? `<div class="w-4 h-4 rounded-full sweep-once-saya-line shrink-0"></div>` : ''}
         </div>
-      </div>
-    </section>
+      `).join('')}
+    </div>
   `;
 }
 
 function renderProfilSaya(container) {
   const s = state.activeSantri;
   if (!s) return;
+  const nisDisplay = String(s.nis || '').trim() || '-';
+  const namaDisplay = String(s.nama || '').trim() || 'WALI SANTRI';
 
-  const menuRows = [
-    { iconType: 'profil', action: 'openSayaProfileSlide()', label: 'Profil', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+  const menuItems = [
+    { iconType: 'profil', action: 'openSayaProfileSlide()', label: 'Profile', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
     { iconType: 'keamanan', action: 'openKeamananAkunSlide()', label: 'Keamanan Akun', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'bantuan', action: "openModal('modalKomplain')", label: 'Pusat Bantuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'syarat', action: 'openSyaratKetentuanSlide()', label: 'Syarat & Ketentuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+    { iconType: 'bantuan', action: 'openPusatBantuanSlide()', label: 'Pusat Bantuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+    { iconType: 'syarat', action: 'openSyaratKetentuanSlide()', label: 'Syarat dan Ketentuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
     { iconType: 'tentang', action: 'openPopupTentang()', label: 'Tentang Aplikasi', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'logout', action: 'openPopupLogout()', label: 'Logout', textClass: 'text-rose-600', chevronClass: 'text-rose-300' }
+    { iconType: 'logout', action: 'openPopupLogout()', label: 'Logout', textClass: 'text-rose-600', chevronClass: 'hidden' }
   ];
 
-  const fotoHtml = s.foto
-    ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-16 h-16 rounded-[12px] object-cover border border-white/25 shrink-0 bg-white/10" />`
-    : `<div class="w-16 h-16 rounded-[12px] bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
-         <i data-lucide="user" class="w-7 h-7"></i>
-       </div>`;
-
   container.innerHTML = `
-    <section class="min-h-full bg-[#F5F6F8]">
-      <div class="bg-[#00894C] px-[clamp(16px,4.8vw,22px)] min-h-[212px] py-7 text-white flex flex-col items-center justify-center">
-        <div class="saya-santri-card rounded-[14px] px-3 py-2 border border-white/15 flex items-center justify-between gap-2">
-          <div class="relative z-10 flex flex-col justify-between min-w-0 gap-1.5">
-            <div class="text-[9.5px] font-light text-white/85 leading-none truncate">Kartu Santri Digital</div>
-            <div>
-              <div class="text-[13px] font-bold tracking-wide leading-tight truncate">Al-Inaroh Banat</div>
-              <div class="text-[10px] text-white/90 font-light leading-tight mt-0.5 truncate">
-                Pondok Pesantren Al-Inaroh
-              </div>
-            </div>
-          </div>
-          <div class="relative z-10 flex items-center shrink-0">
-            ${fotoHtml}
-          </div>
+    <section class="min-h-full bg-white/90">
+      <div class="bg-brand px-[clamp(16px,4.8vw,22px)] pt-5 pb-6 text-white">
+        <div class="text-center mb-4">
+          <h1 class="text-[17px] font-bold tracking-tight uppercase text-white">SAYA</h1>
         </div>
 
-        <div class="mt-3 px-2 py-1 flex flex-col items-center justify-center text-center min-h-[48px]">
-          ${state.sayaSweeping ? `
-            <div class="w-36 sweep-once-saya-line mb-1.5"></div>
-            <div class="w-24 sweep-once-saya-line"></div>
-          ` : `
-            <div class="gentle-reveal flex flex-col items-center justify-center">
-              <div class="text-[13px] font-bold uppercase tracking-wide text-white truncate max-w-full leading-tight">
-                ${escapeHtml(s.nama)}
-              </div>
-              <div class="text-[10.5px] font-light text-white/90 mt-0.5 leading-tight">
-                NIS ${escapeHtml(s.nis)} • Kelas ${escapeHtml(s.kelas || '-')}
-              </div>
+        <div class="saya-santri-card rounded-[16px] px-4 py-4 text-white">
+          <div class="relative z-10 flex flex-col items-center text-center">
+            <div class="text-[13px] font-bold tracking-wider uppercase text-white">
+              ${escapeHtml(nisDisplay)}
             </div>
-          `}
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-white/90 mt-1 leading-snug">
+              ${escapeHtml(namaDisplay)}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-3 bg-[#F5F6F8]">
-        ${menuRows.map(r => `
-          <button type="button" onclick="${r.action}"
-            class="touch-press w-full bg-white rounded-[12px] px-4 py-3.5 flex items-center justify-between text-left">
-            <div class="flex items-center gap-3 min-w-0">
-              ${getSayaLineIconSvg(r.iconType)}
-              <span class="text-[12.5px] font-medium ${r.textClass} truncate">${r.label}</span>
-            </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 ${r.chevronClass} shrink-0"></i>
-          </button>
-        `).join('')}
-      </div>
+      ${state.sayaSweeping ? renderSayaSweepSkeletonHtml() : `
+        <div class="bg-white/90 px-[clamp(16px,4.8vw,22px)] pt-3 pb-7 divide-y divide-slate-200/70 gentle-reveal">
+          ${menuItems.map(item => `
+            <button type="button" onclick="${item.action}"
+              class="touch-press w-full py-3.5 flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3.5 min-w-0">
+                ${getSayaLineIconSvg(item.iconType)}
+                <span class="text-[12.5px] font-medium ${item.textClass} truncate">${escapeHtml(item.label)}</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 ${item.chevronClass} shrink-0"></i>
+            </button>
+          `).join('')}
+        </div>
+      `}
     </section>
   `;
 }
@@ -4563,62 +4797,35 @@ function renderCurrentModule() {
     return;
   }
 
-  if (state.currentPage === 'dashboard') renderDashboardWali(container);
-  else if (state.currentPage === 'biodata') renderBiodataSantri(container);
-  else if (state.currentPage === 'saldo') renderRiwayatMutasiSaldoWali(container);
-  else if (state.currentPage === 'tagihan') renderTagihanWali(container);
-  else if (state.currentPage === 'profil') renderProfilSaya(container);
+  switch (state.currentPage) {
+    case 'dashboard': renderDashboardWali(container); break;
+    case 'saldo': renderRiwayatMutasiSaldoWali(container); break;
+    case 'tagihan': renderTagihanWali(container); break;
+    case 'profil': renderProfilSaya(container); break;
+    default: renderDashboardWali(container); break;
+  }
 
   refreshIcons();
 }
 
 window.addEventListener('popstate', () => {
   if (!state.activeSantri) return;
-  const l3 = document.getElementById('layerSayaLevel3');
-  if (l3 && l3.classList.contains('is-open')) {
-    closeSubSlideLayer('layerSayaLevel3');
-    return;
-  }
-  const l2 = document.getElementById('layerSayaLevel2');
-  if (l2 && l2.classList.contains('is-open')) {
-    closeSubSlideLayer('layerSayaLevel2');
-    return;
-  }
-  const l1 = document.getElementById('layerSayaLevel1');
-  if (l1 && l1.classList.contains('is-open')) {
-    closeSubSlideLayer('layerSayaLevel1');
-    return;
-  }
-  const qrOverlay = document.getElementById('qrSliderPageOverlay');
-  if (qrOverlay && qrOverlay.classList.contains('is-open')) {
-    closeQrSliderPage();
-    return;
-  }
-  const openPopup = document.querySelector('.center-popup-backdrop.is-open');
-  if (openPopup) {
-    openPopup.classList.remove('is-open');
-    return;
-  }
-  const openClean = document.querySelector('.modal-backdrop-clean.is-open');
-  if (openClean) {
-    openClean.classList.remove('is-open');
-    return;
-  }
-  if (state.slideModuleKey) {
-    closeDashboardSlideModule();
-    return;
-  }
-  if (state.currentPage !== 'dashboard') {
-    const prevPage = state.navHistory.length > 1 ? state.navHistory[state.navHistory.length - 2] : 'dashboard';
-    navigateTo(prevPage, { direction: 'back' });
-  }
+  goBackPage();
 });
 
 document.addEventListener('DOMContentLoaded', () => {
   bindZoomLockGuards();
+
+  const tglInput = document.getElementById('loginTglLahir');
+  if (tglInput) {
+    tglInput.addEventListener('input', () => {
+      tglInput.value = tglInput.value.replace(/\D/g, '').slice(0, 8);
+    });
+  }
+
+  syncLoginFormSavedUserState();
   applySessionShell();
   renderCurrentModule();
-  refreshIcons();
 });
 </script>
 </body>
