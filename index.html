@@ -89,7 +89,7 @@ html, body {
   min-height: 100dvh;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   touch-action: pan-x pan-y;
   -ms-touch-action: pan-x pan-y;
 }
@@ -104,7 +104,8 @@ html, body {
   display: flex;
   flex-direction: column;
   z-index: 1;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   transform: translate3d(0, 0, 0);
 }
 
@@ -180,7 +181,7 @@ body.is-dashboard-mode #moduleContainer {
   overscroll-behavior-y: contain;
   touch-action: pan-y;
   background-color: transparent;
-  padding: clamp(10px, 2.8vw, 12px) clamp(14px, 4.5vw, 22px) clamp(20px, 5vw, 28px);
+  padding: clamp(10px, 2.8vw, 12px) clamp(16px, 4.8vw, 24px) clamp(20px, 5vw, 28px);
 }
 
 #smoothScrollRoot {
@@ -317,7 +318,7 @@ body.is-login-mode #smoothScrollRoot {
   display: none;
   flex-direction: column;
   overflow: hidden;
-  background-color: #F8FAFC;
+  background-color: #FFFFFF;
   box-shadow: -10px 0 32px rgba(15, 23, 42, 0.14);
   transition: transform var(--page-trans-dur) var(--slider-ease);
   will-change: transform;
@@ -531,7 +532,7 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 .saldo-amount-text {
-  font-size: clamp(13.5px, 4.2vw, 17px);
+  font-size: clamp(13px, 3.8vw, 16.5px);
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.15;
@@ -546,7 +547,7 @@ body.is-login-mode #smoothScrollRoot {
   white-space: nowrap;
 }
 .saldo-stars-text {
-  font-size: clamp(12.5px, 3.6vw, 15px);
+  font-size: clamp(12px, 3.4vw, 14.5px);
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 0.82;
@@ -556,8 +557,8 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 .dash-menu-tile {
-  width: clamp(56px, 16.5vw, 74px);
-  height: clamp(56px, 16.5vw, 74px);
+  width: clamp(52px, 15vw, 72px);
+  height: clamp(52px, 15vw, 72px);
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -569,7 +570,7 @@ body.is-login-mode #smoothScrollRoot {
   height: 72%;
 }
 .dash-menu-label {
-  font-size: clamp(8.5px, 2.5vw, 9.5px);
+  font-size: clamp(8.5px, 2.4vw, 9.5px);
   line-height: 1.2;
 }
 
@@ -596,7 +597,7 @@ body.is-login-mode #smoothScrollRoot {
 
 .month-pill-btn {
   flex: 0 0 auto;
-  padding: 7px 15px;
+  padding: 7px 14px;
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
@@ -618,8 +619,8 @@ body.is-login-mode #smoothScrollRoot {
 .tagihan-tab-btn {
   position: relative;
   flex: 1 1 0%;
-  padding: 11px 8px 0;
-  font-size: 12.5px;
+  padding: 11px 6px 0;
+  font-size: clamp(11.5px, 3.2vw, 12.5px);
   font-weight: 600;
   color: #94A3B8;
   background-color: transparent;
@@ -628,6 +629,7 @@ body.is-login-mode #smoothScrollRoot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
 }
 .tagihan-tab-btn.is-pressed-wash {
   background-color: #E2E8F0;
@@ -712,9 +714,9 @@ body.is-login-mode #smoothScrollRoot {
 .nav-slider-track {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  padding: 0 6px;
+  padding: 0 8px;
   height: 64px;
 }
 
@@ -728,7 +730,7 @@ body.is-login-mode #smoothScrollRoot {
   margin: 0 2px;
   border-radius: 14px;
   color: #334155;
-  font-size: clamp(8.5px, 2.5vw, 9.5px);
+  font-size: clamp(8.5px, 2.4vw, 9.5px);
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -739,6 +741,7 @@ body.is-login-mode #smoothScrollRoot {
   user-select: none;
   -webkit-user-select: none;
   will-change: transform;
+  min-width: 0;
 }
 .nav-item:active,
 .nav-item.is-pressing {
@@ -751,15 +754,15 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 .center-qr-btn {
-  width: 56px;
-  height: 56px;
+  width: clamp(48px, 13.5vw, 56px);
+  height: clamp(48px, 13.5vw, 56px);
   border-radius: 9999px;
   background: linear-gradient(145deg, #22C55E 0%, #00894C 100%);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: -22px;
+  margin-top: -20px;
   border: none;
   box-shadow: none;
   transition: transform 0.24s var(--spring-ease), filter 0.22s var(--smooth-ease);
@@ -771,7 +774,7 @@ body.is-login-mode #smoothScrollRoot {
   filter: brightness(0.94);
 }
 
-/* Bottom Sheet (Pop-up dari bawah ke atas animasi halus) */
+/* Bottom Sheet */
 .modal-backdrop-clean {
   position: fixed;
   inset: 0;
@@ -805,7 +808,7 @@ body.is-login-mode #smoothScrollRoot {
   transform: translate3d(0, 0, 0);
 }
 
-/* Pop-up Tengah Halus */
+/* Pop-up Tengah */
 .center-popup-backdrop {
   position: fixed;
   inset: 0;
@@ -841,15 +844,26 @@ body.is-login-mode #smoothScrollRoot {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Baris data santri dashboard tanpa kotak pembungkus luar, lebar sejajar kotak profil atas, garis rata ujung kotak */
+/* Container Data Santri: jarak kiri-kanan simetris, NIS & baris di bawahnya sejajar tepi kartu profil atas */
+.dash-biodata-sheet {
+  background-color: #FFFFFF;
+  min-height: 100%;
+  padding: 12px clamp(18px, 5.2vw, 26px) 24px;
+}
+
+.dash-biodata-list {
+  margin-top: 8px;
+  width: 100%;
+}
+
 .dash-biodata-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: clamp(6px, 2vw, 10px);
+  column-gap: clamp(8px, 2.2vw, 12px);
   align-items: baseline;
-  font-size: clamp(11px, 3.2vw, 12px);
+  font-size: clamp(11px, 3vw, 12px);
   line-height: 1.45;
-  padding: 9px 0;
+  padding: 9px clamp(4px, 1.2vw, 8px);
   border-bottom: 1px solid #E2E8F0;
 }
 .dash-biodata-row:last-child {
@@ -893,7 +907,7 @@ body.is-login-mode #smoothScrollRoot {
   </div>
 
   <!-- HEADER ATAS DASHBOARD -->
-  <header id="dashboardTopHeader" class="hidden shrink-0 px-[22px] h-[60px] flex items-center justify-between">
+  <header id="dashboardTopHeader" class="hidden shrink-0 px-[clamp(16px,4.8vw,24px)] h-[60px] flex items-center justify-between">
     <div class="flex items-center gap-2 min-w-0">
       <div class="min-w-0">
         <div class="text-[17px] font-semibold text-brand tracking-tight leading-none truncate">Al-Inaroh</div>
@@ -945,7 +959,7 @@ body.is-login-mode #smoothScrollRoot {
 <!-- CONTAINER STACK SLIDE (KHUSUS LOGIN -> DASHBOARD) -->
 <div id="stackSlideOverlay" aria-hidden="true">
   <div class="slide-mint-bg"></div>
-  <div id="stackSlideHeader" class="relative z-10 px-[22px] h-[60px] flex items-center justify-between bg-brand-mint"></div>
+  <div id="stackSlideHeader" class="relative z-10 px-[clamp(16px,4.8vw,24px)] h-[60px] flex items-center justify-between bg-brand-mint"></div>
   <div id="stackSlideBody" class="relative z-10 flex-1 overflow-hidden flex flex-col"></div>
 </div>
 
@@ -1500,14 +1514,12 @@ let state = {
   mutasiSelectedMonth: null,
   mutasiFilterMode: 'none',
   mutasiMonthBarScrollLeft: 0,
-  /* State khusus Mutasi yang dibuka lewat Dashboard */
   dashMutasiMode: 'none',
   dashMutasiMonth: '01',
   dashMutasiDraftMonth: '01',
   dashMutasiStart: '2026-01-01',
   dashMutasiEnd: '2026-12-31',
   dashMutasiSweeping: false,
-  /* State khusus Tagihan yang dibuka lewat Dashboard (3 slide: Semua, Belum Lunas, Lunas) */
   dashTagihanTab: 'Semua',
   dashTagihanSlideDir: 0,
   dashTagihanSweeping: false,
@@ -1762,7 +1774,7 @@ function isDeviceBiometricReady() {
 
 function getColoredCalendarSvg() {
   return `
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
       <rect x="3" y="5" width="18" height="16" rx="3.5" fill="#16A34A"/>
       <path d="M3 8.5C3 6.567 4.567 5 6.5 5H17.5C19.433 5 21 6.567 21 8.5V10H3V8.5Z" fill="#FACC15"/>
       <circle cx="8" cy="7.5" r="1" fill="#15803D"/>
@@ -2355,7 +2367,7 @@ function openDashboardSlideModule(moduleKey) {
   renderDashboardSlideModuleContent(moduleKey, tempBody);
 
   layer.innerHTML = `
-    <div class="sticky top-0 z-20 bg-white px-4 h-[58px] flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+    <div class="sticky top-0 z-20 bg-white px-[clamp(14px,4vw,20px)] h-[58px] flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
       <button type="button" onclick="closeDashboardSlideModule()" aria-label="Kembali ke Dashboard"
         class="touch-press p-1.5 text-slate-800 flex items-center justify-center shrink-0">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
@@ -2491,7 +2503,7 @@ function closeAllSubSlideLayersImmediate() {
 
 function renderSlideHeaderClean(title, onBackCall) {
   return `
-    <div class="h-[58px] px-4 bg-white flex items-center justify-between shrink-0">
+    <div class="h-[58px] px-[clamp(14px,4vw,20px)] bg-white flex items-center justify-between shrink-0">
       <button type="button" onclick="${onBackCall}" aria-label="Kembali" class="touch-press p-1.5 text-slate-800 flex items-center justify-center">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
       </button>
@@ -2509,7 +2521,7 @@ function openSayaProfileSlide() {
 
   const html = `
     ${renderSlideHeaderClean('PROFILE', "closeSubSlideLayer('layerSayaLevel1')")}
-    <div class="flex-1 overflow-y-auto bg-white px-5 pt-3 pb-8 space-y-3.5">
+    <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-3 pb-8 space-y-3.5">
       <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
         <div class="text-[13px] font-bold text-slate-800">Nama</div>
         <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-snug">${escapeHtml(s.nama || '-')}</div>
@@ -2534,7 +2546,7 @@ function openKeamananAkunSlide() {
   if (!state.activeSantri) return;
   const html = `
     ${renderSlideHeaderClean('KEAMANAN AKUN', "closeSubSlideLayer('layerSayaLevel1')")}
-    <div class="flex-1 overflow-y-auto bg-white px-5 pt-3 pb-8 space-y-3.5">
+    <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-3 pb-8 space-y-3.5">
       <button type="button" onclick="openPengaturanLoginBiometrikSlide()"
         class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-4 flex items-center justify-between text-left">
         <span class="text-[13px] font-bold text-slate-800">Pengaturan Login &amp; Biometrik</span>
@@ -2555,7 +2567,7 @@ function buildPengaturanLoginBiometrikHtml() {
   const prefs = state.sayaPrefs;
   return `
     ${renderSlideHeaderClean('PENGATURAN LOGIN & BIOMETRIK', "closeSubSlideLayer('layerSayaLevel2')")}
-    <div class="flex-1 overflow-y-auto bg-white px-5 pt-3 pb-8">
+    <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-3 pb-8">
       <div class="text-center mb-6">
         <h3 class="text-[20px] font-bold text-slate-800 leading-snug">Pengaturan Login &amp; Biometrik</h3>
         <p class="text-[12px] font-normal text-slate-500 mt-1">Login dan transaksi lebih cepat dan praktis!</p>
@@ -2649,7 +2661,7 @@ function buildIntipSaldoPageHtml() {
   const aktif = Boolean(state.sayaPrefs.intipSaldoAktif);
   return `
     ${renderSlideHeaderClean('INTIP SALDO', "closeSubSlideLayer('layerSayaLevel2')")}
-    <div class="flex-1 overflow-y-auto bg-white px-5 pt-2 pb-7 flex flex-col justify-between">
+    <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-2 pb-7 flex flex-col justify-between">
       <div>
         <div class="text-center">
           <h3 class="text-[20px] font-bold text-slate-800 leading-snug">Intip Saldo</h3>
@@ -2721,7 +2733,7 @@ function buildIntipSaldoSkSlideHtml() {
 
   return `
     ${renderSlideHeaderClean('INTIP SALDO', "closeSubSlideLayer('layerSayaLevel3')")}
-    <div class="flex-1 min-h-0 bg-white px-5 pt-1 pb-5 flex flex-col gap-3">
+    <div class="flex-1 min-h-0 bg-white px-[clamp(16px,4.8vw,22px)] pt-1 pb-5 flex flex-col gap-3">
       <div class="text-center shrink-0">
         <div class="inline-flex items-center justify-center gap-1.5">
           <h3 class="text-[19px] font-bold text-slate-800 leading-tight">Intip Saldo</h3>
@@ -2806,7 +2818,7 @@ function openSyaratKetentuanSlide() {
   if (!state.activeSantri) return;
   const html = `
     ${renderSlideHeaderClean('SYARAT & KETENTUAN', "closeSubSlideLayer('layerSayaLevel1')")}
-    <div class="flex-1 overflow-y-auto bg-white px-4 pt-2 pb-8">
+    <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-2 pb-8">
       <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[16px] p-4 space-y-3">
         <div class="text-center pb-2 border-b border-slate-200">
           <div class="text-base font-bold text-[#1E3A8A] tracking-wide">KEBIJAKAN PRIVASI</div>
@@ -2848,7 +2860,7 @@ function openNotifikasiSlidePage() {
 
   const html = `
     ${renderSlideHeaderClean('NOTIFIKASI & INFO', "closeSubSlideLayer('layerSayaLevel1')")}
-    <div class="flex-1 overflow-y-auto bg-white px-4 pt-2 pb-8">
+    <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-2 pb-8">
       ${itemsHtml}
     </div>
   `;
@@ -3001,7 +3013,7 @@ function renderMutasiSweepSkeletonHtml() {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1.5 skeleton-fade-wrap">${rows}</div>`;
+  return `<div class="bg-white px-[clamp(16px,4.8vw,22px)] py-1.5 skeleton-fade-wrap">${rows}</div>`;
 }
 
 function renderTagihanSweepSkeletonHtml(compact = false) {
@@ -3022,17 +3034,17 @@ function renderTagihanSweepSkeletonHtml(compact = false) {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1 skeleton-fade-wrap">${rows}</div>`;
+  return `<div class="bg-white px-[clamp(16px,4.8vw,22px)] py-1 skeleton-fade-wrap">${rows}</div>`;
 }
 
 function renderGenericModuleSweepHtml() {
   const rows = Array.from({ length: 6 }, (_, idx) => `
-    <div class="bg-white rounded-[14px] p-3.5 border border-slate-200/70 space-y-2">
-      <div class="sweep-once-board-bar ${idx % 2 === 0 ? 'w-[72%]' : 'w-[60%]'}"></div>
-      <div class="sweep-once-board-bar ${idx % 2 === 0 ? 'w-[90%]' : 'w-[80%]'}"></div>
+    <div class="py-2.5 border-b border-slate-100 space-y-2">
+      <div class="sweep-once-board-bar ${idx % 2 === 0 ? 'w-[68%]' : 'w-[56%]'}"></div>
+      <div class="sweep-once-board-bar ${idx % 2 === 0 ? 'w-[86%]' : 'w-[76%]'}"></div>
     </div>
   `).join('');
-  return `<div class="p-4 space-y-2.5 skeleton-fade-wrap">${rows}</div>`;
+  return `<div class="mt-2 skeleton-fade-wrap">${rows}</div>`;
 }
 
 function startPageSweep(targetKey) {
@@ -3292,7 +3304,7 @@ function renderBottomNav() {
 
     <div class="flex items-center justify-center">
       <button type="button" onclick="openQrSantriFullPage()" aria-label="QR NIS Santri" class="center-qr-btn">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
           <path d="M4 8V6C4 4.9 4.9 4 6 4H8M16 4H18C19.1 4 20 4.9 20 6V8M20 16V18C20 19.1 19.1 20 18 20H16M8 20H6C4.9 20 4 19.1 4 18V16" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
           <rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.7" fill="#FFFFFF"/>
           <rect x="13" y="7.5" width="3.5" height="3.5" rx="0.7" fill="#FFFFFF"/>
@@ -3467,7 +3479,7 @@ function getMenuSvgIcon(name) {
 function renderLoginPage(container) {
   container.innerHTML = `
     <section class="min-h-[100dvh] flex flex-col justify-between bg-gradient-to-b from-[#00894C] via-[#00A859] to-[#C2E2CF]">
-      <div class="px-5 pt-6 flex items-center justify-between">
+      <div class="px-[clamp(16px,4.8vw,22px)] pt-6 flex items-center justify-between">
         <div class="bg-white rounded-full px-3.5 py-1.5 flex items-center gap-1.5">
           <span class="text-sm font-bold text-brand tracking-tight">Al-Inaroh</span>
         </div>
@@ -3488,14 +3500,14 @@ function renderLoginPage(container) {
         </p>
       </div>
 
-      <div class="bg-white rounded-t-[22px] px-5 pt-6 pb-8 space-y-5">
+      <div class="bg-white rounded-t-[22px] px-[clamp(16px,4.8vw,22px)] pt-6 pb-8 space-y-5">
         <div class="flex items-center gap-3">
           <button type="button" onclick="openLoginFormSheet()"
             class="touch-press flex-1 h-[52px] rounded-[14px] text-sm font-semibold bg-brand hover:bg-brand-dark text-white flex items-center justify-center">
             MASUK
           </button>
           <button type="button" onclick="handleLoginBiometrikButton()" aria-label="Login dengan Biometrik"
-            class="touch-press w-[52px] h-[52px] rounded-[14px] bg-brand hover:bg-brand-dark text-white flex items-center justify-center">
+            class="touch-press w-[52px] h-[52px] rounded-[14px] bg-brand hover:bg-brand-dark text-white flex items-center justify-center shrink-0">
             <i data-lucide="scan-face" class="w-6 h-6"></i>
           </button>
         </div>
@@ -3647,17 +3659,17 @@ function renderDashboardWali(container) {
           <div class="relative z-10">
             <div class="flex items-start justify-end mb-9">
               <div class="text-right min-w-0">
-                <button type="button" onclick="copyNisSantri('${escapeHtml(s.nis)}')" class="inline-flex items-center gap-1.5 text-[clamp(13.5px,4vw,16px)] font-medium tracking-wider text-white cursor-pointer">
+                <button type="button" onclick="copyNisSantri('${escapeHtml(s.nis)}')" class="inline-flex items-center gap-1.5 text-[clamp(13px,3.8vw,15.5px)] font-medium tracking-wider text-white cursor-pointer">
                   <span>${escapeHtml(s.nis)}</span>
                   <i id="nisCopyIcon" data-lucide="copy" class="w-4 h-4 text-white/95 shrink-0"></i>
                 </button>
-                <div class="text-[clamp(11px,3.3vw,13.5px)] font-light uppercase tracking-wider text-white/95 truncate mt-0.5">${escapeHtml(s.nama)}</div>
+                <div class="text-[clamp(10.5px,3.1vw,13px)] font-light uppercase tracking-wider text-white/95 truncate mt-0.5">${escapeHtml(s.nama)}</div>
               </div>
             </div>
 
             <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-2 items-start">
               <div class="min-w-0">
-                <div class="text-[clamp(10.5px,3vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Saldo Santri</div>
+                <div class="text-[clamp(10px,2.9vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Saldo Santri</div>
                 <div class="flex items-baseline gap-1 min-h-[22px] min-w-0">
                   <span class="saldo-amount-text shrink-0">Rp</span>
                   <span id="saldoValueText" class="saldo-amount-text min-w-0 truncate">${saldoNominalHtml}</span>
@@ -3669,7 +3681,7 @@ function renderDashboardWali(container) {
                 </div>
               </div>
               <div class="text-right min-w-0">
-                <div class="text-[clamp(10.5px,3vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Total Tunggakan</div>
+                <div class="text-[clamp(10px,2.9vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Total Tunggakan</div>
                 <div class="inline-flex items-baseline gap-1 min-h-[22px] justify-end max-w-full">
                   <span class="saldo-amount-text shrink-0">Rp</span>
                   <span class="saldo-amount-text truncate">${tunggakanNumber}</span>
@@ -3682,27 +3694,27 @@ function renderDashboardWali(container) {
         <!-- 2 TOMBOL AKSI CEPAT -->
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="openDashboardSlideModule('saldo')" class="touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
-            <svg width="34" height="30" viewBox="0 0 28 24" fill="none" class="shrink-0">
+            <svg width="32" height="28" viewBox="0 0 28 24" fill="none" class="shrink-0">
               <rect x="1" y="3" width="22" height="16" rx="3" fill="#00894C"/>
               <rect x="1" y="7" width="22" height="3" fill="#005E33"/>
               <circle cx="21" cy="17" r="5" fill="#006B3B"/>
               <path d="M21 14.8V19.2M18.8 17H23.2" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
-            <span class="text-[clamp(11px,3.2vw,13px)] font-normal text-brand-sage tracking-wide uppercase truncate">MUTASI</span>
+            <span class="text-[clamp(10.5px,3vw,12.5px)] font-normal text-brand-sage tracking-wide uppercase truncate">MUTASI</span>
           </button>
           <button type="button" onclick="openDashboardSlideModule('tagihan')" class="touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
-            <svg width="34" height="30" viewBox="0 0 28 24" fill="none" class="shrink-0">
+            <svg width="32" height="28" viewBox="0 0 28 24" fill="none" class="shrink-0">
               <rect x="1" y="3" width="22" height="16" rx="3" fill="#00894C"/>
               <rect x="1" y="7" width="22" height="3" fill="#005E33"/>
               <circle cx="21" cy="17" r="5" fill="#006B3B"/>
               <path d="M19 16H23M23 16L21.5 14.5M23 18H19M19 18L20.5 19.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span class="text-[clamp(11px,3.2vw,13px)] font-normal text-brand-sage tracking-wide uppercase truncate">TAGIHAN</span>
+            <span class="text-[clamp(10.5px,3vw,12.5px)] font-normal text-brand-sage tracking-wide uppercase truncate">TAGIHAN</span>
           </button>
         </div>
 
         <!-- GRID MENU 4 KOLOM -->
-        <div class="bg-white rounded-[14px] px-2 py-3.5">
+        <div class="bg-white rounded-[14px] px-2.5 py-3.5">
           <div class="grid grid-cols-4 gap-y-4 gap-x-1">
             ${gridMenus.map(m => {
               if (!m.enabled) {
@@ -3727,14 +3739,14 @@ function renderDashboardWali(container) {
           </div>
         </div>
 
-        <!-- BANNER WASPADA PENIPUAN (POP-UP DARI BAWAH KE ATAS HALUS) -->
+        <!-- BANNER WASPADA PENIPUAN -->
         <div onclick="openModal('modalWaspadaPenipuan')" class="touch-press bg-white rounded-[14px] p-3 flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-[12px] bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
             <i data-lucide="shield-alert" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-[clamp(11px,3vw,11.5px)] font-semibold text-rose-600">Waspada Penipuan</div>
-            <div class="text-[clamp(10px,2.7vw,10.5px)] font-normal text-rose-600/90 leading-snug">Konfirmasi ke nomor resmi pengurus <span class="font-medium">081230072879</span>.</div>
+            <div class="text-[clamp(10.5px,2.9vw,11.5px)] font-semibold text-rose-600">Waspada Penipuan</div>
+            <div class="text-[clamp(9.5px,2.6vw,10.5px)] font-normal text-rose-600/90 leading-snug">Konfirmasi ke nomor resmi pengurus <span class="font-medium">081230072879</span>.</div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
@@ -3758,7 +3770,7 @@ function renderDashboardWali(container) {
 
 function renderSubHeader(title, subtitle = '') {
   return `
-    <div class="sticky top-0 z-30 bg-white px-4 h-[58px] flex items-center gap-3">
+    <div class="sticky top-0 z-30 bg-white px-[clamp(16px,4.8vw,22px)] h-[58px] flex items-center gap-3">
       <button type="button" onclick="goBackPage()" class="touch-press w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
       </button>
@@ -3839,38 +3851,38 @@ function renderRiwayatMutasiSaldoWali(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-white/90">
-      <div class="bg-brand px-3.5 pt-5 pb-6 text-white">
+      <div class="bg-brand px-[clamp(14px,4vw,20px)] pt-5 pb-6 text-white">
         <div class="text-center">
           <h1 class="text-[17px] font-bold tracking-tight uppercase leading-snug text-white">MUTASI</h1>
         </div>
 
-        <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 items-stretch">
-          <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1.5 mt-4 items-stretch">
+          <label class="bg-white rounded-[10px] px-2 py-2 flex items-center gap-1.5 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
             <div class="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
-              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Awal</span>
+              <span class="text-[9.5px] font-semibold text-slate-700 leading-tight truncate w-full">Tanggal Awal</span>
               <input type="date" value="${escapeHtml(state.mutasiStartDate)}" onchange="updateMutasiStartDate(this.value)"
-                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
+                class="w-full text-[10.5px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
             </div>
           </label>
 
-          <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
+          <label class="bg-white rounded-[10px] px-2 py-2 flex items-center gap-1.5 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
             <div class="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
-              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Akhir</span>
+              <span class="text-[9.5px] font-semibold text-slate-700 leading-tight truncate w-full">Tanggal Akhir</span>
               <input type="date" value="${escapeHtml(state.mutasiEndDate)}" onchange="updateMutasiEndDate(this.value)"
-                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
+                class="w-full text-[10.5px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
             </div>
           </label>
 
           <button type="button" onclick="searchMutasiByDateRange()"
-            class="touch-press px-4 rounded-[10px] bg-[#FACC15] hover:bg-[#EAB308] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
+            class="touch-press px-3.5 rounded-[10px] bg-[#FACC15] hover:bg-[#EAB308] text-white text-[11.5px] font-bold flex items-center justify-center shrink-0">
             Cari
           </button>
         </div>
       </div>
 
-      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-3.5 py-3 bg-white/90 flex items-center gap-2 overflow-x-auto">
+      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-[clamp(14px,4vw,20px)] py-3 bg-white/90 flex items-center gap-2 overflow-x-auto">
         ${BULAN_LIST.map(b => {
           const isYellow = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
           return `
@@ -3885,7 +3897,7 @@ function renderRiwayatMutasiSaldoWali(container) {
       <div id="mutasiBoardArea" class="bg-white/90">
         ${state.mutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
           rowsWithSaldo.length ? `
-            <div class="px-4 gentle-reveal">
+            <div class="px-[clamp(16px,4.8vw,22px)] gentle-reveal">
               ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
                 <div class="py-2 flex items-start justify-between gap-3">
                   <div class="min-w-0 flex-1 pr-2">
@@ -3976,11 +3988,11 @@ function renderTagihanWali(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-white/90">
-      <div class="bg-brand pt-4 pb-4 px-4 text-center text-white">
+      <div class="bg-brand pt-4 pb-4 px-[clamp(16px,4.8vw,22px)] text-center text-white">
         <h1 class="text-[17px] font-bold text-white uppercase tracking-tight leading-snug">TAGIHAN SANTRI</h1>
       </div>
 
-      <div class="bg-white/90 flex mt-0.5">
+      <div class="bg-white/90 px-[clamp(16px,4.8vw,22px)] flex mt-0.5">
         <button type="button" data-tab="Belum Lunas" onclick="selectTagihanTab('Belum Lunas')"
           class="tagihan-tab-btn ${isBelumLunasActive ? 'is-active-tab' : ''}">
           <span class="tagihan-tab-label-wrap">Belum Lunas</span>
@@ -3992,7 +4004,7 @@ function renderTagihanWali(container) {
         </button>
       </div>
 
-      <div class="px-4 pt-3 pb-2 bg-white/90">
+      <div class="px-[clamp(16px,4.8vw,22px)] pt-3 pb-2 bg-white/90">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 left-3.5 top-1/2 -translate-y-1/2 absolute"></i>
           <input type="text" value="${escapeHtml(state.tagihanSearch)}" oninput="updateTagihanSearch(this.value)" placeholder="Cari periode atau keterangan..."
@@ -4003,7 +4015,7 @@ function renderTagihanWali(container) {
       <div class="bg-white/90">
         ${state.tagihanSweeping ? renderTagihanSweepSkeletonHtml() : (
           filtered.length ? `
-            <div class="px-4 gentle-reveal">
+            <div class="px-[clamp(16px,4.8vw,22px)] gentle-reveal">
               ${filtered.map(t => {
                 const nom = Number(t.nominal || 0);
                 const bay = Number(t.terbayar || 0);
@@ -4082,22 +4094,22 @@ function renderDashboardMutasiContent(container) {
 
   container.innerHTML = `
     <div class="bg-white min-h-full">
-      <div class="bg-brand px-3 py-2.5 flex items-center justify-center">
-        <div class="grid grid-cols-3 gap-2 w-full">
+      <div class="bg-brand px-[clamp(12px,3.6vw,18px)] py-2.5 flex items-center justify-center">
+        <div class="grid grid-cols-3 gap-1.5 w-full">
           <button type="button" onclick="selectDashMutasiSemua()"
-            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[clamp(9.5px,2.8vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
+            class="touch-press h-[34px] px-1 rounded-[8px] text-[clamp(9px,2.5vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
               isSemuaActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
             }">
             Tampilkan Semua
           </button>
           <button type="button" onclick="openPopupPilihBulan()"
-            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[clamp(9.5px,2.8vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
+            class="touch-press h-[34px] px-1 rounded-[8px] text-[clamp(9px,2.5vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
               isBulanActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
             }">
             Sortir per Bulan
           </button>
           <button type="button" onclick="openPopupPilihTanggal()"
-            class="touch-press h-[34px] px-1.5 rounded-[8px] text-[clamp(9.5px,2.8vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
+            class="touch-press h-[34px] px-1 rounded-[8px] text-[clamp(9px,2.5vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
               isTanggalActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
             }">
             Sortir per Tanggal
@@ -4106,7 +4118,7 @@ function renderDashboardMutasiContent(container) {
       </div>
 
       ${activeFilterCaption ? `
-        <div class="px-4 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[10.5px] text-slate-600">
+        <div class="px-[clamp(16px,4.8vw,22px)] py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[10.5px] text-slate-600">
           <span class="font-medium truncate">${escapeHtml(activeFilterCaption)}</span>
           <span class="text-brand font-semibold shrink-0 ml-2">${rowsWithSaldo.length} data</span>
         </div>
@@ -4117,7 +4129,7 @@ function renderDashboardMutasiContent(container) {
           mode === 'none'
             ? ``
             : (rowsWithSaldo.length
-                ? `<div class="px-4 py-1 divide-y divide-slate-100 gentle-reveal">
+                ? `<div class="px-[clamp(16px,4.8vw,22px)] py-1 divide-y divide-slate-100 gentle-reveal">
                     ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
                       <div class="py-2 flex items-start justify-between gap-3">
                         <div class="min-w-0 flex-1 pr-2">
@@ -4203,7 +4215,7 @@ function renderDashboardTagihanContent(container) {
 
   container.innerHTML = `
     <div class="bg-white min-h-full">
-      <div class="bg-white border-b border-slate-100 flex">
+      <div class="bg-white border-b border-slate-100 px-[clamp(12px,3.6vw,18px)] flex">
         ${DASH_TAGIHAN_TABS.map(tab => {
           const isAct = activeTab === tab;
           return `
@@ -4218,7 +4230,7 @@ function renderDashboardTagihanContent(container) {
       <div id="dashTagihanSlideViewport" style="--tab-slide-dir:${state.dashTagihanSlideDir || 14}px;" class="dash-tagihan-panel-anim">
         ${state.dashTagihanSweeping ? renderTagihanSweepSkeletonHtml(true) : (
           filtered.length
-            ? `<div class="px-4 py-1 divide-y divide-slate-100 gentle-reveal">
+            ? `<div class="px-[clamp(16px,4.8vw,22px)] py-1 divide-y divide-slate-100 gentle-reveal">
                 ${filtered.map(t => {
                   const nom = Number(t.nominal || 0);
                   const bay = Number(t.terbayar || 0);
@@ -4284,7 +4296,7 @@ function renderDashboardBiodataContent(container) {
   ];
 
   container.innerHTML = `
-    <div class="bg-white min-h-full px-3 pt-2.5 pb-4">
+    <div class="dash-biodata-sheet">
       <div class="rounded-[12px] bg-gradient-to-br from-[#009B55] to-[#006B3B] p-3 text-white flex items-center gap-3">
         ${s.foto
           ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-11 h-11 rounded-[10px] object-cover border border-white/25 shrink-0" />`
@@ -4296,7 +4308,7 @@ function renderDashboardBiodataContent(container) {
       </div>
 
       ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : `
-        <div class="mt-2 gentle-reveal">
+        <div class="dash-biodata-list gentle-reveal">
           ${biodataItems.map(([label, val]) => `
             <div class="dash-biodata-row">
               <div class="dash-biodata-label">
@@ -4331,14 +4343,14 @@ function renderDashboardSlideModuleContent(moduleKey, container) {
   }
 
   if (state.dashModuleSweeping) {
-    container.innerHTML = renderGenericModuleSweepHtml();
+    container.innerHTML = `<div class="px-[clamp(16px,4.8vw,22px)] pt-2">${renderGenericModuleSweepHtml()}</div>`;
     return;
   }
 
   if (moduleKey === 'riwayat') {
     const totalBayar = state.pembayaran.reduce((acc, p) => acc + Number(p.nominal || 0), 0);
     container.innerHTML = `
-      <div class="p-4 space-y-3 gentle-reveal">
+      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-3 gentle-reveal">
         <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 flex items-center justify-between">
           <div>
             <div class="text-[10.5px] text-slate-500">Total Pembayaran Tercatat</div>
@@ -4369,7 +4381,7 @@ function renderDashboardSlideModuleContent(moduleKey, container) {
     const kls = s.kelas || 'Umum';
     const daftarMapel = state.mapelKelas[kls] || [];
     container.innerHTML = `
-      <div class="p-4 space-y-3 gentle-reveal">
+      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-3 gentle-reveal">
         <div class="bg-brand-light border border-brand/20 rounded-[14px] px-4 py-3 flex items-center justify-between">
           <span class="text-xs font-bold text-brand">Rekap Nilai Akademik</span>
           <span class="text-[11px] font-semibold text-slate-700">Kelas ${escapeHtml(kls)}</span>
@@ -4405,7 +4417,7 @@ function renderDashboardSlideModuleContent(moduleKey, container) {
 
   if (moduleKey === 'catatan') {
     container.innerHTML = `
-      <div class="p-4 space-y-2.5 gentle-reveal">
+      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-2.5 gentle-reveal">
         ${state.riwayatSantri.length ? state.riwayatSantri.map(rw => `
           <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
@@ -4426,7 +4438,7 @@ function renderDashboardSlideModuleContent(moduleKey, container) {
   if (moduleKey === 'info') {
     const infoItems = getFilteredInformasiForSantri(s);
     container.innerHTML = `
-      <div class="p-4 space-y-2.5 gentle-reveal">
+      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-2.5 gentle-reveal">
         ${infoItems.length ? infoItems.map(item => `
           <div class="bg-white rounded-[14px] p-4 border border-slate-200/80 space-y-1">
             <div class="flex items-start justify-between gap-2">
@@ -4457,7 +4469,7 @@ function renderBiodataSantri(container) {
   container.innerHTML = `
     <section class="min-h-full bg-brand-bg">
       ${renderSubHeader('DATA SANTRI', `${s.nama} (${s.nis})`)}
-      <div class="p-4">
+      <div class="px-[clamp(16px,4.8vw,22px)] py-4">
         <div class="bg-white rounded-[14px] divide-y divide-slate-100 overflow-hidden">
           ${fields.map(([k, v]) => `
             <div class="px-4 py-3 flex items-center justify-between gap-4 text-xs">
@@ -4492,7 +4504,7 @@ function renderProfilSaya(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-[#F5F6F8]">
-      <div class="bg-[#00894C] px-4 min-h-[212px] py-7 text-white flex flex-col items-center justify-center">
+      <div class="bg-[#00894C] px-[clamp(16px,4.8vw,22px)] min-h-[212px] py-7 text-white flex flex-col items-center justify-center">
         <div class="saya-santri-card rounded-[14px] px-3 py-2 border border-white/15 flex items-center justify-between gap-2">
           <div class="relative z-10 flex flex-col justify-between min-w-0 gap-1.5">
             <div class="text-[9.5px] font-light text-white/85 leading-none truncate">Kartu Santri Digital</div>
@@ -4525,7 +4537,7 @@ function renderProfilSaya(container) {
         </div>
       </div>
 
-      <div class="px-4 py-4 space-y-3 bg-[#F5F6F8]">
+      <div class="px-[clamp(16px,4.8vw,22px)] py-4 space-y-3 bg-[#F5F6F8]">
         ${menuRows.map(r => `
           <button type="button" onclick="${r.action}"
             class="touch-press w-full bg-white rounded-[12px] px-4 py-3.5 flex items-center justify-between text-left">
