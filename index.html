@@ -3201,12 +3201,6 @@ let loginIntipCloseTimer = null;
 function hasSavedIntipSaldoEnabled() {
   return Boolean(state.sayaPrefs?.intipSaldoAktif);
 }
-  const saved = getSavedGlobalLogin();
-  if (saved?.nis) {
-    return Boolean(loadSantriLocalPrefs(saved.nis).intipSaldoAktif);
-  }
-  return false;
-}
 
 function getIntipSantriFallback() {
   const santri = state.activeSantri || {};
@@ -3224,45 +3218,48 @@ function getIntipFourCardData() {
   const { santri, saldo } = getIntipSantriFallback();
   const mutasi = Array.isArray(state.mutasiSaldo) ? state.mutasiSaldo : [];
 
+  const sumMasukMutasi = mutasi
+    .filter(m => isMutasiMasuk(m))
+    .reduce((acc, m) => acc + Number(m.nominal || 0), 0);
+
+  const sumKeluarMutasi = mutasi
+    .filter(m => !isMutasiMasuk(m))
+    .reduce((acc, m) => acc + Number(m.nominal || 0), 0);
+
+  const totalTopUpVal = Number(state.dompet?.totalTopUp || 0) || sumMasukMutasi;
+  const totalKeluarVal = Number(state.dompet?.totalKeluar || 0) || sumKeluarMutasi;
+  const saldoTerkiniVal = Number(saldo || 0);
+  const infoWaktu = state.dompet?.updated_at
+    ? formatMutasiDate(state.dompet.updated_at)
+    : 'Supabase';
+
   const firstCard = {
     kartuLabel: `Nama santri: ${santri.nama || '-'}`,
     nomorLabel: `NIS santri: ${santri.nis || '-'}`,
     saldoLabel: 'Saldo',
-    nominalText: `RP ${formatPlainNumber(saldo)}`
+    nominalText: `RP ${formatPlainNumber(saldoTerkiniVal)}`
   };
 
-  const defaults = [
-  {
-    judul: 'Total Top Up',
-    waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Supabase',
-    nominal: `+${formatRupiah(state.dompet?.totalTopUp || 0)}`,
-    warna: 'text-emerald-600'
-  },
-  {
-    judul: 'Sisa Saldo',
-    waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Supabase',
-    nominal: formatRupiah(state.dompet?.saldo || 0),
-    warna: 'text-emerald-700'
-  },
-  {
-    judul: 'Total Uang Keluar',
-    waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Supabase',
-    nominal: `-${formatRupiah(state.dompet?.totalKeluar || 0)}`,
-    warna: 'text-rose-600'
-  }
-];
-
-  const nextThreeCards = [0, 1, 2].map((idx) => {
-    const m = mutasi[idx];
-    if (!m) return defaults[idx];
-    const masuk = isMutasiMasuk(m);
-    return {
-      judul: m.keterangan || (masuk ? 'TOP UP SALDO' : 'TRANSAKSI KELUAR'),
-      waktu: formatMutasiDate(m.created_at),
-      nominal: `${masuk ? '+' : '-'}${formatRupiah(m.nominal)}`,
-      warna: masuk ? 'text-emerald-600' : 'text-rose-600'
-    };
-  });
+  const nextThreeCards = [
+    {
+      judul: 'Saldo Terkini',
+      waktu: infoWaktu,
+      nominal: formatRupiah(saldoTerkiniVal),
+      warna: 'text-emerald-700'
+    },
+    {
+      judul: 'Total Top Up',
+      waktu: infoWaktu,
+      nominal: `+${formatRupiah(totalTopUpVal)}`,
+      warna: 'text-emerald-600'
+    },
+    {
+      judul: 'Total Uang Keluar',
+      waktu: infoWaktu,
+      nominal: `-${formatRupiah(totalKeluarVal)}`,
+      warna: 'text-rose-600'
+    }
+  ];
 
   return { firstCard, nextThreeCards };
 }
