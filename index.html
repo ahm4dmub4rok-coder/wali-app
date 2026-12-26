@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Aplikasi Wali Santri Al-Inaroh Banat - المعهد الإنارة الإسلامي للبنات</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Aplikasi Wali Santri Al-Inaroh Banat - معهد الإنارة الإسلامي للبنات</title>
 
 <!-- Google Fonts: Plus Jakarta Sans & Amiri (Arabic) -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,8 +61,8 @@ tailwind.config = {
   --bg-app: #F5F6F8;
   --text-ink: #1E293B;
   --bottom-nav-h: 64px;
-  --spring-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --smooth-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after {
@@ -86,6 +86,7 @@ html, body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  touch-action: manipulation;
 }
 
 #appShell {
@@ -144,7 +145,7 @@ body.is-dashboard-mode #appShell {
   position: relative;
   z-index: 40;
   background-color: var(--brand-mint);
-  transition: background-color 0.22s ease;
+  transition: background-color 0.28s var(--smooth-ease);
 }
 
 #dashboardTopHeader.is-scrolled {
@@ -201,6 +202,22 @@ body.is-login-mode #smoothScrollRoot {
 
 .font-arabic { font-family: 'Amiri', serif; }
 
+/* Transisi masuk halus satu kali untuk modul */
+@keyframes softModuleFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.module-soft-enter {
+  animation: softModuleFadeIn 0.48s var(--smooth-ease) both;
+}
+
 /* Backdrop Hitam + 3 Titik Hijau Memantul */
 #loadingBackdropOverlay {
   position: fixed;
@@ -213,7 +230,7 @@ body.is-login-mode #smoothScrollRoot {
   opacity: 0;
   visibility: hidden;
   background-color: rgba(0, 0, 0, 0.45);
-  transition: opacity 0.2s var(--smooth-ease), visibility 0.2s ease;
+  transition: opacity 0.3s var(--smooth-ease), visibility 0.3s ease;
 }
 #loadingBackdropOverlay.is-active {
   opacity: 1;
@@ -231,26 +248,26 @@ body.is-login-mode #smoothScrollRoot {
   height: 11px;
   border-radius: 9999px;
   background-color: #22C55E;
-  animation: dotBounceGreen 1.1s infinite var(--smooth-ease);
+  animation: dotBounceGreen 1.25s infinite var(--smooth-ease);
 }
 .typing-dots-green span:nth-child(2) {
-  animation-delay: 0.16s;
+  animation-delay: 0.18s;
 }
 .typing-dots-green span:nth-child(3) {
-  animation-delay: 0.32s;
+  animation-delay: 0.36s;
 }
 @keyframes dotBounceGreen {
   0%, 80%, 100% {
-    transform: translateY(0) scale(0.88);
+    transform: translateY(0) scale(0.9);
     opacity: 0.65;
   }
   40% {
-    transform: translateY(-8px) scale(1.08);
+    transform: translateY(-7px) scale(1.06);
     opacity: 1;
   }
 }
 
-/* Stack Slide Khusus dari Login -> Dashboard */
+/* Stack Slide Khusus dari Login -> Dashboard (lebih halus & tidak terburu-buru) */
 #stackSlideOverlay {
   position: fixed;
   top: 0;
@@ -261,7 +278,8 @@ body.is-login-mode #smoothScrollRoot {
   z-index: 100;
   background-color: var(--bg-app);
   transform: translateX(calc(-50% + 100%));
-  transition: transform 0.38s var(--smooth-ease);
+  transition: transform 0.62s var(--smooth-ease);
+  will-change: transform;
   overflow: hidden;
   display: none;
   flex-direction: column;
@@ -299,7 +317,8 @@ body.is-login-mode #smoothScrollRoot {
   z-index: 95;
   background-color: #FFFFFF;
   transform: translateX(calc(-50% + 100%));
-  transition: transform 0.36s var(--smooth-ease);
+  transition: transform 0.58s var(--smooth-ease);
+  will-change: transform;
   display: none;
   flex-direction: column;
   overflow: hidden;
@@ -318,22 +337,22 @@ body.is-login-mode #smoothScrollRoot {
 
 /* Efek Sentuh Membal */
 .touch-press {
-  transition: transform 0.16s var(--spring-ease), filter 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.22s var(--spring-ease), filter 0.2s var(--smooth-ease), background-color 0.2s var(--smooth-ease);
   cursor: pointer;
 }
 .touch-press:active {
-  transform: scale(0.92) translateY(1px);
-  filter: brightness(0.94);
+  transform: scale(0.95) translateY(1px);
+  filter: brightness(0.96);
 }
 
 /* Animasi Ikon Salin NIS */
 @keyframes copyPop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.38); }
+  45% { transform: scale(1.3); }
   100% { transform: scale(1); }
 }
 .nis-copy-pop {
-  animation: copyPop 0.34s var(--spring-ease);
+  animation: copyPop 0.4s var(--spring-ease);
 }
 
 /* Kartu Saldo Hijau Gradien: Lebar Lurus dengan Tagihan & Mutasi */
@@ -374,15 +393,6 @@ body.is-login-mode #smoothScrollRoot {
   pointer-events: none;
 }
 
-/* Skeleton Bilah di Area Nama, NIS, Kelas (Halaman SAYA) */
-.saya-meta-skeleton-bar {
-  height: 11px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 25%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0.25) 75%);
-  background-size: 220% 100%;
-  animation: shimmerSlide 1s linear infinite;
-}
-
 /* Bintang Masking Saldo Sejajar Atas Huruf R */
 .saldo-masked-wrap {
   display: inline-flex;
@@ -399,67 +409,50 @@ body.is-login-mode #smoothScrollRoot {
   color: #FFFFFF;
 }
 
-/* Skeleton Shimmer Khusus Nominal Saldo */
-.saldo-shimmer {
-  display: inline-block;
-  width: 118px;
-  height: 20px;
-  border-radius: 6px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.22) 25%,
-    rgba(255, 255, 255, 0.62) 50%,
-    rgba(255, 255, 255, 0.22) 75%
-  );
-  background-size: 220% 100%;
-  animation: shimmerSlide 0.85s linear infinite;
-  vertical-align: middle;
+/* Transisi lembut satu kali untuk nominal saldo */
+.saldo-value-smooth {
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.45s var(--smooth-ease), transform 0.45s var(--smooth-ease);
+  will-change: opacity, transform;
+}
+.saldo-value-smooth.is-fading {
+  opacity: 0.25;
+  transform: translateY(2px);
 }
 
-/* Skeleton Satu Papan Penuh (Mutasi & Tagihan) */
-.board-skeleton-bar {
-  height: 13px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
-  background-size: 220% 100%;
-  animation: shimmerSlide 1.05s linear infinite;
-}
-
-@keyframes shimmerSlide {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Tombol Bulan Aktif: Kotak Kuning + Tulisan Putih */
+/* Tombol Bulan: Putih semua secara default, kuning saat ditekan */
 .month-pill-btn {
   flex: 0 0 auto;
-  padding: 8px 16px;
+  padding: 7px 15px;
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
-  background-color: #F1F5F9;
+  background-color: #FFFFFF;
   color: #334155;
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s var(--spring-ease);
+  border: 1px solid #E2E8F0;
+  transition: background-color 0.22s var(--smooth-ease), color 0.22s var(--smooth-ease), border-color 0.22s var(--smooth-ease), transform 0.2s var(--spring-ease);
   cursor: pointer;
 }
 .month-pill-btn.is-active-yellow {
   background-color: var(--accent-yellow);
+  border-color: var(--accent-yellow);
   color: #FFFFFF;
 }
 .month-pill-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 
-/* Tab Tagihan: Abu-Abu Hanya Saat Ditekan, Lalu Hilang Setelah Dilepas */
+/* Tab Tagihan: Abu-Abu saat ditekan lebih lama & konsisten tiap klik */
 .tagihan-tab-btn {
   position: relative;
   flex: 1 1 0%;
-  padding: 12px 10px 0;
+  padding: 10px 10px 0;
   font-size: 13px;
   font-weight: 600;
   color: #94A3B8;
   background-color: transparent;
-  transition: color 0.16s ease, background-color 0.12s ease;
+  transition: color 0.2s var(--smooth-ease), background-color 0.28s var(--smooth-ease);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -467,15 +460,15 @@ body.is-login-mode #smoothScrollRoot {
 }
 .tagihan-tab-btn.is-pressed-wash {
   background-color: #E2E8F0;
+  transition: none;
 }
 .tagihan-tab-btn.is-active-tab {
   color: #00894C;
-  background-color: transparent;
 }
 .tagihan-tab-label-wrap {
   position: relative;
   display: inline-block;
-  padding-bottom: 10px;
+  padding-bottom: 9px;
 }
 .tagihan-tab-btn.is-active-tab .tagihan-tab-label-wrap::after {
   content: '';
@@ -488,7 +481,7 @@ body.is-login-mode #smoothScrollRoot {
   background-color: #00894C;
 }
 
-/* Papan Informasi Carousel */
+/* Papan Informasi Carousel (geser lebih halus) */
 .info-carousel-viewport {
   position: relative;
   width: 100%;
@@ -496,15 +489,15 @@ body.is-login-mode #smoothScrollRoot {
 }
 .info-carousel-track {
   display: flex;
-  transition: transform 0.34s var(--smooth-ease);
+  transition: transform 0.56s var(--smooth-ease);
   will-change: transform;
 }
 .info-slide {
   flex: 0 0 88%;
   padding: 0 5px;
-  transition: transform 0.34s var(--smooth-ease), opacity 0.34s var(--smooth-ease);
-  transform: scale(0.92);
-  opacity: 0.72;
+  transition: transform 0.56s var(--smooth-ease), opacity 0.56s var(--smooth-ease);
+  transform: scale(0.93);
+  opacity: 0.75;
 }
 .info-slide.is-center {
   transform: scale(1);
@@ -564,7 +557,7 @@ body.is-login-mode #smoothScrollRoot {
   text-transform: uppercase;
   position: relative;
   background-color: transparent;
-  transition: color 0.18s ease, background-color 0.14s ease, transform 0.16s var(--spring-ease);
+  transition: color 0.22s var(--smooth-ease), background-color 0.22s var(--smooth-ease), transform 0.22s var(--spring-ease);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -572,7 +565,7 @@ body.is-login-mode #smoothScrollRoot {
 .nav-item:active,
 .nav-item.is-pressing {
   background-color: #E2E8F0;
-  transform: scale(0.92) translateY(1px);
+  transform: scale(0.94) translateY(1px);
 }
 .nav-item.is-active {
   color: var(--brand-primary);
@@ -592,12 +585,12 @@ body.is-login-mode #smoothScrollRoot {
   margin-top: -22px;
   border: none;
   box-shadow: none;
-  transition: transform 0.16s var(--spring-ease), filter 0.14s ease;
+  transition: transform 0.22s var(--spring-ease), filter 0.2s var(--smooth-ease);
   cursor: pointer;
 }
 .center-qr-btn:active {
-  transform: scale(0.9) translateY(1px);
-  filter: brightness(0.92);
+  transform: scale(0.92) translateY(1px);
+  filter: brightness(0.94);
 }
 
 /* Modal / Bottom Sheet dengan Backdrop Hitam Transparan */
@@ -611,7 +604,7 @@ body.is-login-mode #smoothScrollRoot {
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s var(--smooth-ease);
+  transition: opacity 0.34s var(--smooth-ease);
 }
 .modal-backdrop-clean.is-open {
   opacity: 1;
@@ -624,7 +617,8 @@ body.is-login-mode #smoothScrollRoot {
   border-radius: 22px 22px 0 0;
   padding: 12px 22px calc(28px + env(safe-area-inset-bottom, 0px));
   transform: translateY(100%);
-  transition: transform 0.28s var(--smooth-ease);
+  transition: transform 0.46s var(--smooth-ease);
+  will-change: transform;
 }
 @media (min-width: 768px) {
   .modal-sheet-panel {
@@ -736,22 +730,22 @@ body.is-login-mode #smoothScrollRoot {
 
 <!-- BOTTOM SHEET: FORM LOGIN (NIS & TANGGAL LAHIR) -->
 <div id="modalLoginForm" class="modal-backdrop-clean" onclick="if(event.target===this) closeModal('modalLoginForm')">
-  <div class="modal-sheet-panel space-y-5">
+  <div class="modal-sheet-panel space-y-4">
     <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
 
-    <form onsubmit="handleWaliLoginSubmit(event)" class="space-y-4">
+    <form onsubmit="handleWaliLoginSubmit(event)" class="space-y-3.5">
       <div>
         <div class="relative">
           <input type="text" id="loginNis" required placeholder="Masukkan NIS Santri"
-            class="w-full px-4 py-3.5 rounded-[14px] text-sm font-normal bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all" />
+            class="w-full px-4 py-3.5 rounded-[14px] text-[16px] font-normal bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors" />
         </div>
       </div>
 
       <div>
         <div class="relative">
           <input type="text" inputmode="numeric" maxlength="8" id="loginTglLahir" required placeholder="Tanggal Lahir (DDMMYYYY)"
-            class="w-full px-4 py-3.5 pr-11 rounded-[14px] text-sm font-normal tracking-wider bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all" />
-          <i data-lucide="calendar" class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            class="w-full px-4 py-3.5 pr-11 rounded-[14px] text-[16px] font-normal tracking-wider bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors" />
+          <i data-lucide="calendar" class="w-4 h-4 text-slate-400 right-4 top-1/2 -translate-y-1/2 pointer-events-none absolute"></i>
         </div>
       </div>
 
@@ -766,7 +760,7 @@ body.is-login-mode #smoothScrollRoot {
       </button>
     </form>
 
-    <div class="text-center text-xs text-slate-500 font-normal pt-1">
+    <div class="text-center text-xs text-slate-500 font-normal pt-0.5">
       Kesulitan Masuk? <button type="button" onclick="closeModal('modalLoginForm'); openModal('modalKomplain');" class="text-blue-600 font-medium hover:underline">Hubungi pengurus</button>
     </div>
   </div>
@@ -834,8 +828,7 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   : null;
 
 let saldoToggleTimer = null;
-let boardSkeletonTimer = null;
-let sayaMetaSkeletonTimer = null;
+let tagihanPressTimer = null;
 
 const BULAN_LIST = [
   { key: '01', label: 'Jan' },
@@ -885,10 +878,8 @@ let state = {
   mutasiSaldo: [],
   mutasiStartDate: '2026-06-01',
   mutasiEndDate: '2026-06-30',
-  mutasiSelectedMonth: '06',
-  mutasiFilterMode: 'month',
-  mutasiBoardLoading: false,
-  sayaMetaLoading: false,
+  mutasiSelectedMonth: null,
+  mutasiFilterMode: 'none',
   tagihan: [],
   pembayaran: [],
   raport: [],
@@ -897,13 +888,12 @@ let state = {
   mapelKelas: {},
   tagihanSearch: '',
   tagihanStatus: 'Belum Lunas',
-  tagihanBoardLoading: false,
   isLoading: false
 };
 
 function getColoredCalendarSvg() {
   return `
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
       <rect x="3" y="5" width="18" height="16" rx="3.5" fill="#16A34A"/>
       <path d="M3 8.5C3 6.567 4.567 5 6.5 5H17.5C19.433 5 21 6.567 21 8.5V10H3V8.5Z" fill="#FACC15"/>
       <circle cx="8" cy="7.5" r="1" fill="#15803D"/>
@@ -1335,8 +1325,11 @@ function openQrSantriFullPage() {
   }
 
   overlay.classList.add('is-visible');
-  void overlay.offsetWidth;
-  overlay.classList.add('is-open');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+    });
+  });
   refreshIcons();
 }
 
@@ -1348,7 +1341,7 @@ function closeQrSliderPage() {
     if (!overlay.classList.contains('is-open')) {
       overlay.classList.remove('is-visible');
     }
-  }, 370);
+  }, 600);
 }
 
 function copyNisSantri(nis) {
@@ -1371,6 +1364,7 @@ function getSaldoMarkup(hidden) {
   return `<span>${formatRupiah(state.dompet?.saldo || 0)}</span>`;
 }
 
+/* Toggle saldo: satu kali animasi lembut tanpa kedip/geser ganda */
 function toggleSaldoVisibility() {
   const valueEl = document.getElementById('saldoValueText');
   const eyeEl = document.getElementById('saldoEyeIcon');
@@ -1382,76 +1376,19 @@ function toggleSaldoVisibility() {
   }
 
   const nextHidden = !state.hideSaldo;
-  valueEl.innerHTML = '<span class="saldo-shimmer" aria-label="Memuat saldo"></span>';
+  state.hideSaldo = nextHidden;
+
+  valueEl.classList.add('is-fading');
+  eyeEl.setAttribute('data-lucide', nextHidden ? 'eye-off' : 'eye');
+  refreshIcons();
 
   saldoToggleTimer = setTimeout(() => {
-    state.hideSaldo = nextHidden;
     valueEl.innerHTML = getSaldoMarkup(nextHidden);
-    eyeEl.setAttribute('data-lucide', nextHidden ? 'eye-off' : 'eye');
-    refreshIcons();
-    saldoToggleTimer = null;
-  }, 600);
-}
-
-/* ==================== SKELETON SATU PAPAN PENUH (MUTASI & TAGIHAN) ==================== */
-function renderFullBoardSkeletonHtml() {
-  const rows = Array.from({ length: 7 }, (_, idx) => {
-    const w1 = idx % 2 === 0 ? 'w-[86%]' : 'w-[78%]';
-    const w2 = idx % 2 === 0 ? 'w-[68%]' : 'w-[74%]';
-    const w3 = idx % 2 === 0 ? 'w-[44%]' : 'w-[38%]';
-    return `
-      <div class="py-3.5 flex items-start justify-between gap-4">
-        <div class="flex-1 space-y-2">
-          <div class="board-skeleton-bar ${w1}"></div>
-          <div class="board-skeleton-bar ${w2}"></div>
-          <div class="board-skeleton-bar ${w3}"></div>
-        </div>
-        <div class="w-[74px] space-y-2 shrink-0">
-          <div class="board-skeleton-bar w-full"></div>
-          <div class="board-skeleton-bar w-full"></div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  return `<div class="bg-white px-4">${rows}</div>`;
-}
-
-function triggerBoardSkeleton(targetKey, duration = 450, preserveMonthScroll = false) {
-  const monthBar = preserveMonthScroll ? document.getElementById('mutasiMonthScrollBar') : null;
-  const savedScrollLeft = monthBar ? monthBar.scrollLeft : 0;
-
-  if (boardSkeletonTimer) {
-    clearTimeout(boardSkeletonTimer);
-    boardSkeletonTimer = null;
-  }
-  state.mutasiBoardLoading = targetKey === 'saldo';
-  state.tagihanBoardLoading = targetKey === 'tagihan';
-  renderCurrentModule();
-
-  if (preserveMonthScroll) {
     requestAnimationFrame(() => {
-      const barAfter = document.getElementById('mutasiMonthScrollBar');
-      if (barAfter) barAfter.scrollLeft = savedScrollLeft;
+      valueEl.classList.remove('is-fading');
     });
-  }
-
-  boardSkeletonTimer = setTimeout(() => {
-    const barMid = preserveMonthScroll ? document.getElementById('mutasiMonthScrollBar') : null;
-    const keepLeft = barMid ? barMid.scrollLeft : savedScrollLeft;
-
-    state.mutasiBoardLoading = false;
-    state.tagihanBoardLoading = false;
-    boardSkeletonTimer = null;
-    renderCurrentModule();
-
-    if (preserveMonthScroll) {
-      requestAnimationFrame(() => {
-        const barFinal = document.getElementById('mutasiMonthScrollBar');
-        if (barFinal) barFinal.scrollLeft = keepLeft;
-      });
-    }
-  }, duration);
+    saldoToggleTimer = null;
+  }, 150);
 }
 
 /* ==================== LOGIN -> DASHBOARD (STACK SLIDE DI ATAS BACKDROP GELAP) ==================== */
@@ -1476,8 +1413,11 @@ function playStackSlideToDashboard() {
   closeModal('modalLoginForm');
 
   slideOverlay.classList.add('is-visible');
-  void slideOverlay.offsetWidth;
-  slideOverlay.classList.add('is-slid-in');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      slideOverlay.classList.add('is-slid-in');
+    });
+  });
 
   setTimeout(() => {
     state.currentPage = 'dashboard';
@@ -1487,13 +1427,13 @@ function playStackSlideToDashboard() {
     try { history.replaceState({ page: 'dashboard' }, '', '#dashboard'); } catch (err) {}
 
     applySessionShell();
-    renderCurrentModule();
+    renderCurrentModule({ animate: false });
 
     if (loader) loader.classList.remove('is-active');
     slideOverlay.classList.remove('is-slid-in', 'is-visible');
     slideBody.innerHTML = '';
     slideHeader.innerHTML = '';
-  }, 400);
+  }, 640);
 }
 
 async function handleWaliLoginSubmit(e) {
@@ -1566,6 +1506,8 @@ function logoutWali() {
   state.activeSantri = null;
   state.dompet = { nis: '', saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
   state.mutasiSaldo = [];
+  state.mutasiSelectedMonth = null;
+  state.mutasiFilterMode = 'none';
   state.tagihan = [];
   state.pembayaran = [];
   state.raport = [];
@@ -1589,7 +1531,7 @@ async function refreshSantriData() {
   if (updated) state.activeSantri = updated;
   await loadSantriSubData(state.activeSantri);
   renderCurrentModule();
-  if (loader) setTimeout(() => loader.classList.remove('is-active'), 200);
+  if (loader) setTimeout(() => loader.classList.remove('is-active'), 240);
 }
 
 function applySessionShell() {
@@ -1707,34 +1649,15 @@ function navigateTo(page, options = {}) {
   }
 
   state.currentPage = page;
+
+  /* Setiap masuk tab Mutasi, pilihan bulan di-reset menjadi putih semua */
   if (page === 'saldo') {
-    state.mutasiBoardLoading = true;
-    if (boardSkeletonTimer) clearTimeout(boardSkeletonTimer);
-    boardSkeletonTimer = setTimeout(() => {
-      state.mutasiBoardLoading = false;
-      boardSkeletonTimer = null;
-      renderCurrentModule();
-    }, 450);
-  } else if (page === 'tagihan') {
-    state.tagihanBoardLoading = true;
-    if (boardSkeletonTimer) clearTimeout(boardSkeletonTimer);
-    boardSkeletonTimer = setTimeout(() => {
-      state.tagihanBoardLoading = false;
-      boardSkeletonTimer = null;
-      renderCurrentModule();
-    }, 450);
-  } else if (page === 'profil') {
-    state.sayaMetaLoading = true;
-    if (sayaMetaSkeletonTimer) clearTimeout(sayaMetaSkeletonTimer);
-    sayaMetaSkeletonTimer = setTimeout(() => {
-      state.sayaMetaLoading = false;
-      sayaMetaSkeletonTimer = null;
-      renderCurrentModule();
-    }, 450);
+    state.mutasiSelectedMonth = null;
+    state.mutasiFilterMode = 'none';
   }
 
   applySessionShell();
-  renderCurrentModule();
+  renderCurrentModule({ animate: true });
   restoreScrollPosition(page);
 }
 
@@ -2007,7 +1930,7 @@ function renderDashboardWali(container) {
               <div>
                 <div class="text-[12px] font-normal text-white/85 mb-1">Saldo Santri</div>
                 <div class="flex items-center gap-2 min-h-[26px]">
-                  <span id="saldoValueText" class="text-[17px] font-bold tracking-tight leading-none">${getSaldoMarkup(state.hideSaldo)}</span>
+                  <span id="saldoValueText" class="saldo-value-smooth text-[17px] font-bold tracking-tight leading-none">${getSaldoMarkup(state.hideSaldo)}</span>
                   <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 flex items-center justify-center shrink-0">
                     <i id="saldoEyeIcon" data-lucide="${state.hideSaldo ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
                   </button>
@@ -2117,7 +2040,7 @@ function renderSubHeader(title, subtitle = '') {
 function selectMutasiMonth(monthKey) {
   state.mutasiSelectedMonth = monthKey;
   state.mutasiFilterMode = 'month';
-  triggerBoardSkeleton('saldo', 420, true);
+  renderCurrentModule({ animate: false });
 }
 
 function updateMutasiStartDate(val) {
@@ -2129,8 +2052,9 @@ function updateMutasiEndDate(val) {
 }
 
 function searchMutasiByDateRange() {
+  state.mutasiSelectedMonth = null;
   state.mutasiFilterMode = 'range';
-  triggerBoardSkeleton('saldo', 420, true);
+  renderCurrentModule({ animate: false });
 }
 
 function renderRiwayatMutasiSaldoWali(container) {
@@ -2140,6 +2064,7 @@ function renderRiwayatMutasiSaldoWali(container) {
   const anakMutasi = (state.mutasiSaldo || []).filter(m => String(m.nis || nisAnak).trim().toLowerCase() === nisAnak.toLowerCase());
 
   const filteredMutasi = anakMutasi.filter(m => {
+    if (state.mutasiFilterMode === 'none') return false;
     if (state.mutasiFilterMode === 'range') {
       const dKey = getDateOnlyKey(m.created_at);
       if (!dKey) return false;
@@ -2162,40 +2087,38 @@ function renderRiwayatMutasiSaldoWali(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-white">
-      <div class="bg-brand px-4 pt-4 pb-4 text-white">
+      <div class="bg-brand px-3.5 pt-3 pb-3 text-white">
         <div class="text-center">
-          <div class="text-[11px] font-light text-white/85 tracking-wide">Mutasi Saldo</div>
-          <h1 class="text-[17px] font-bold tracking-tight leading-snug mt-0.5">Mutasi</h1>
-          <p class="text-[11px] font-light text-white/90 mt-0.5 truncate">${escapeHtml(s.nama)} • NIS ${escapeHtml(nisAnak)}</p>
+          <h1 class="text-[17px] font-bold tracking-tight leading-snug text-white">Mutasi</h1>
         </div>
 
-        <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 items-center">
-          <label class="bg-white rounded-[12px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 mt-2.5 items-center">
+          <label class="bg-white rounded-[10px] px-2 py-1.5 flex items-center gap-1.5 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Awal</div>
+              <div class="text-[9.5px] font-semibold text-slate-700 leading-none">Tanggal Awal</div>
               <input type="date" value="${escapeHtml(state.mutasiStartDate)}" onchange="updateMutasiStartDate(this.value)"
-                class="w-full text-[10.5px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 mt-0.5" />
+                class="w-full text-[10.5px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 mt-0.5 leading-tight" />
             </div>
           </label>
 
-          <label class="bg-white rounded-[12px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
+          <label class="bg-white rounded-[10px] px-2 py-1.5 flex items-center gap-1.5 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Akhir</div>
+              <div class="text-[9.5px] font-semibold text-slate-700 leading-none">Tanggal Akhir</div>
               <input type="date" value="${escapeHtml(state.mutasiEndDate)}" onchange="updateMutasiEndDate(this.value)"
-                class="w-full text-[10.5px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 mt-0.5" />
+                class="w-full text-[10.5px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 mt-0.5 leading-tight" />
             </div>
           </label>
 
           <button type="button" onclick="searchMutasiByDateRange()"
-            class="touch-press h-[48px] px-4 rounded-[12px] bg-[#FACC15] hover:bg-[#EAB308] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
+            class="touch-press h-[40px] px-3 rounded-[10px] bg-[#FACC15] hover:bg-[#EAB308] text-white text-[11.5px] font-bold flex items-center justify-center shrink-0">
             Cari
           </button>
         </div>
       </div>
 
-      <div id="mutasiMonthScrollBar" class="px-4 py-3 bg-white flex items-center gap-2 overflow-x-auto">
+      <div id="mutasiMonthScrollBar" class="px-3.5 py-2.5 bg-white flex items-center gap-2 overflow-x-auto">
         ${BULAN_LIST.map(b => {
           const isYellow = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
           return `
@@ -2208,32 +2131,30 @@ function renderRiwayatMutasiSaldoWali(container) {
       </div>
 
       <div id="mutasiBoardArea" class="bg-white">
-        ${state.mutasiBoardLoading ? renderFullBoardSkeletonHtml() : (
-          rowsWithSaldo.length ? `
-            <div class="px-4">
-              ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
-                <div class="py-3.5 flex items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-2">
-                    <div class="text-[12px] font-bold text-slate-800 leading-snug">
-                      ${escapeHtml(item.keterangan || (masuk ? 'TOP UP :: Penambahan saldo santri' : 'TRANSAKSI :: Pembelian kebutuhan santri'))}
-                    </div>
-                    <div class="text-[10.5px] font-light text-slate-400 mt-1">
-                      ${escapeHtml(formatMutasiDate(item.created_at))}
-                    </div>
+        ${rowsWithSaldo.length ? `
+          <div class="px-4">
+            ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
+              <div class="py-3.5 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1 pr-2">
+                  <div class="text-[12px] font-bold text-slate-800 leading-snug">
+                    ${escapeHtml(item.keterangan || (masuk ? 'TOP UP :: Penambahan saldo santri' : 'TRANSAKSI :: Pembelian kebutuhan santri'))}
                   </div>
-                  <div class="text-right shrink-0">
-                    <div class="text-[12px] font-bold leading-snug ${masuk ? 'text-brand' : 'text-rose-600'}">
-                      ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
-                    </div>
-                    <div class="text-[11px] font-light text-slate-700 mt-1">
-                      ${formatPlainNumber(sisaSetelah)}
-                    </div>
+                  <div class="text-[10.5px] font-light text-slate-400 mt-1">
+                    ${escapeHtml(formatMutasiDate(item.created_at))}
                   </div>
                 </div>
-              `).join('')}
-            </div>
-          ` : ``
-        )}
+                <div class="text-right shrink-0">
+                  <div class="text-[12px] font-bold leading-snug ${masuk ? 'text-brand' : 'text-rose-600'}">
+                    ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
+                  </div>
+                  <div class="text-[11px] font-light text-slate-700 mt-1">
+                    ${formatPlainNumber(sisaSetelah)}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ``}
       </div>
     </section>
   `;
@@ -2242,33 +2163,47 @@ function renderRiwayatMutasiSaldoWali(container) {
 /* ==================== 4. TAGIHAN & TUNGGAKAN ==================== */
 function updateTagihanSearch(val) {
   state.tagihanSearch = val || '';
-  renderCurrentModule();
+  renderCurrentModule({ animate: false });
 }
 
 function selectTagihanTab(tabName) {
   state.tagihanStatus = tabName === 'Lunas' ? 'Lunas' : 'Belum Lunas';
-  triggerBoardSkeleton('tagihan', 420, false);
+  renderCurrentModule({ animate: false });
+  requestAnimationFrame(() => {
+    const targetBtn = document.querySelector(`.tagihan-tab-btn[data-tab="${state.tagihanStatus}"]`);
+    if (targetBtn) {
+      targetBtn.classList.add('is-pressed-wash');
+      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
+      tagihanPressTimer = setTimeout(() => {
+        targetBtn.classList.remove('is-pressed-wash');
+        tagihanPressTimer = null;
+      }, 360);
+    }
+  });
 }
 
 function bindTagihanTabWash() {
   document.querySelectorAll('.tagihan-tab-btn').forEach(btn => {
-    const addWash = () => btn.classList.add('is-pressed-wash');
-    const remWash = () => btn.classList.remove('is-pressed-wash');
-    btn.addEventListener('touchstart', addWash, { passive: true });
-    btn.addEventListener('touchend', remWash, { passive: true });
-    btn.addEventListener('touchcancel', remWash, { passive: true });
-    btn.addEventListener('mousedown', addWash);
-    btn.addEventListener('mouseup', remWash);
-    btn.addEventListener('mouseleave', remWash);
+    const addWash = () => {
+      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
+      btn.classList.add('is-pressed-wash');
+    };
+    const remWashDelayed = () => {
+      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
+      tagihanPressTimer = setTimeout(() => {
+        btn.classList.remove('is-pressed-wash');
+        tagihanPressTimer = null;
+      }, 360);
+    };
+    btn.addEventListener('pointerdown', addWash);
+    btn.addEventListener('pointerup', remWashDelayed);
+    btn.addEventListener('pointercancel', remWashDelayed);
+    btn.addEventListener('pointerleave', remWashDelayed);
   });
 }
 
 function renderTagihanWali(container) {
   const s = state.activeSantri;
-  const totalTagihan = state.tagihan.reduce((sum, t) => sum + Number(t.nominal || 0), 0);
-  const totalTerbayar = state.tagihan.reduce((sum, t) => sum + Number(t.terbayar || 0), 0);
-  const sisa = Math.max(0, totalTagihan - totalTerbayar);
-
   const q = (state.tagihanSearch || '').trim().toLowerCase();
   const filtered = state.tagihan.filter(t => {
     const sT = Math.max(0, Number(t.nominal || 0) - Number(t.terbayar || 0));
@@ -2284,18 +2219,17 @@ function renderTagihanWali(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-white">
-      <div class="pt-5 pb-3 px-4 text-center bg-white">
-        <h1 class="text-[16px] font-bold text-brand tracking-tight">Tagihan Santri</h1>
-        <p class="text-[12px] font-light text-brand mt-0.5">Total Tunggakan: ${formatRupiah(sisa)}</p>
+      <div class="bg-brand pt-3.5 pb-4 px-4 text-center text-white">
+        <h1 class="text-[17px] font-bold text-white tracking-tight leading-snug">Tagihan Santri</h1>
       </div>
 
-      <div class="bg-white flex">
-        <button type="button" onclick="selectTagihanTab('Belum Lunas')"
+      <div class="bg-white flex mt-1">
+        <button type="button" data-tab="Belum Lunas" onclick="selectTagihanTab('Belum Lunas')"
           class="tagihan-tab-btn ${isBelumLunasActive ? 'is-active-tab' : ''}">
           <span class="tagihan-tab-label-wrap">Belum Lunas</span>
         </button>
 
-        <button type="button" onclick="selectTagihanTab('Lunas')"
+        <button type="button" data-tab="Lunas" onclick="selectTagihanTab('Lunas')"
           class="tagihan-tab-btn ${isLunasActive ? 'is-active-tab' : ''}">
           <span class="tagihan-tab-label-wrap">Lunas</span>
         </button>
@@ -2310,37 +2244,35 @@ function renderTagihanWali(container) {
       </div>
 
       <div class="bg-white">
-        ${state.tagihanBoardLoading ? renderFullBoardSkeletonHtml() : (
-          filtered.length ? `
-            <div class="px-4">
-              ${filtered.map(t => {
-                const nom = Number(t.nominal || 0);
-                const bay = Number(t.terbayar || 0);
-                const sT = Math.max(0, nom - bay);
-                const lunas = sT <= 0;
-                return `
-                  <div class="py-3.5 flex items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <div class="text-[12.5px] font-bold text-slate-800 truncate">${escapeHtml(t.keterangan || 'Syahriah Bulan Desember')}</div>
-                      <div class="text-[11px] font-light text-slate-500 mt-0.5 truncate">Periode ${escapeHtml(t.periode || '-')}</div>
-                      <div class="text-[11.5px] font-bold text-brand mt-1">${formatRupiah(lunas ? nom : sT)}</div>
-                    </div>
-                    <div class="shrink-0">
-                      ${!lunas ? `
-                        <button type="button" onclick="openModal('modalKomplain')"
-                          class="touch-press px-3 py-1.5 rounded-[10px] bg-brand-light text-brand text-[11px] font-semibold">
-                          Bayar
-                        </button>
-                      ` : `
-                        <span class="text-[11px] font-semibold text-brand">Lunas</span>
-                      `}
-                    </div>
+        ${filtered.length ? `
+          <div class="px-4">
+            ${filtered.map(t => {
+              const nom = Number(t.nominal || 0);
+              const bay = Number(t.terbayar || 0);
+              const sT = Math.max(0, nom - bay);
+              const lunas = sT <= 0;
+              return `
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[12.5px] font-bold text-slate-800 truncate">${escapeHtml(t.keterangan || 'Syahriah Bulan Desember')}</div>
+                    <div class="text-[11px] font-light text-slate-500 mt-0.5 truncate">Periode ${escapeHtml(t.periode || '-')}</div>
+                    <div class="text-[11.5px] font-bold text-brand mt-1">${formatRupiah(lunas ? nom : sT)}</div>
                   </div>
-                `;
-              }).join('')}
-            </div>
-          ` : ``
-        )}
+                  <div class="shrink-0">
+                    ${!lunas ? `
+                      <button type="button" onclick="openModal('modalKomplain')"
+                        class="touch-press px-3 py-1.5 rounded-[10px] bg-brand-light text-brand text-[11px] font-semibold">
+                        Bayar
+                      </button>
+                    ` : `
+                      <span class="text-[11px] font-semibold text-brand">Lunas</span>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ``}
       </div>
     </section>
   `;
@@ -2502,41 +2434,31 @@ function renderProfilSaya(container) {
 
   container.innerHTML = `
     <section class="bg-white">
-      <div class="bg-[#00894C] px-5 pt-6 pb-7 text-white">
-        <div class="saya-santri-card rounded-[16px] p-4 border border-white/15 flex items-stretch justify-between gap-3">
-          <div class="relative z-10 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="text-[11px] font-light text-white/80">Kartu Santri Digital</div>
-              <div class="text-[15px] font-bold tracking-wide mt-0.5">Al-Inaroh Banat</div>
-            </div>
-            <div class="text-[11.5px] text-white/90 font-light mt-6">
+      <div class="bg-[#00894C] px-4 pt-3.5 pb-3.5 text-white">
+        <div class="saya-santri-card rounded-[14px] px-3.5 py-2.5 border border-white/15 flex items-center justify-between gap-2.5">
+          <div class="relative z-10 flex flex-col justify-center gap-0.5 min-w-0">
+            <div class="text-[10.5px] font-light text-white/80 leading-tight">Kartu Santri Digital</div>
+            <div class="text-[14.5px] font-bold tracking-wide leading-tight">Al-Inaroh Banat</div>
+            <div class="text-[11px] text-white/90 font-light leading-tight">
               Pondok Pesantren Al-Inaroh
             </div>
           </div>
-          <div class="relative z-10 flex items-end shrink-0">
+          <div class="relative z-10 flex items-center shrink-0">
             ${fotoHtml}
           </div>
         </div>
 
-        <div class="mt-4 flex flex-col items-center text-center min-h-[54px] justify-center">
-          ${state.sayaMetaLoading ? `
-            <div class="w-44 saya-meta-skeleton-bar mb-2"></div>
-            <div class="flex items-center justify-center gap-2.5">
-              <div class="w-20 saya-meta-skeleton-bar"></div>
-              <div class="w-24 saya-meta-skeleton-bar"></div>
-            </div>
-          ` : `
-            <div class="text-[14px] font-bold uppercase tracking-wide text-white truncate max-w-full">
-              ${escapeHtml(s.nama)}
-            </div>
-            <div class="text-[11.5px] font-light text-white/90 mt-1">
-              NIS ${escapeHtml(s.nis)} • Kelas ${escapeHtml(s.kelas || '-')}
-            </div>
-          `}
+        <div class="mt-2 flex flex-col items-center text-center justify-center">
+          <div class="text-[13.5px] font-bold uppercase tracking-wide text-white truncate max-w-full leading-tight">
+            ${escapeHtml(s.nama)}
+          </div>
+          <div class="text-[11px] font-light text-white/90 mt-0.5 leading-tight">
+            NIS ${escapeHtml(s.nis)} • Kelas ${escapeHtml(s.kelas || '-')}
+          </div>
         </div>
       </div>
 
-      <div class="px-4 py-4 space-y-2.5 bg-[#F5F6F8]">
+      <div class="px-4 py-3.5 space-y-2.5 bg-[#F5F6F8]">
         ${menuRows.map(r => `
           <button type="button" onclick="${r.action}"
             class="touch-press w-full bg-white rounded-[12px] px-4 py-3.5 flex items-center justify-between text-left">
@@ -2552,11 +2474,12 @@ function renderProfilSaya(container) {
   `;
 }
 
-function renderCurrentModule() {
+function renderCurrentModule(options = {}) {
   const container = document.getElementById('moduleContainer');
   if (!container) return;
 
   if (!state.activeSantri) {
+    container.classList.remove('module-soft-enter');
     renderLoginPage(container);
     refreshIcons();
     return;
@@ -2571,6 +2494,12 @@ function renderCurrentModule() {
   else if (state.currentPage === 'catatan') renderCatatanRiwayatWali(container);
   else if (state.currentPage === 'informasi') renderInformasiPage(container);
   else if (state.currentPage === 'profil') renderProfilSaya(container);
+
+  if (options.animate) {
+    container.classList.remove('module-soft-enter');
+    void container.offsetWidth;
+    container.classList.add('module-soft-enter');
+  }
 
   refreshIcons();
 }
@@ -2595,7 +2524,7 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
   applySessionShell();
-  renderCurrentModule();
+  renderCurrentModule({ animate: false });
   refreshIcons();
 });
 </script>
