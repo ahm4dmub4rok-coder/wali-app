@@ -334,7 +334,7 @@ body.is-login-mode #smoothScrollRoot {
   }
 }
 
-/* Stack Slide Khusus dari Login -> Dashboard (lebih halus & tidak terlalu cepat) */
+/* Stack Slide Khusus dari Login -> Dashboard */
 #stackSlideOverlay {
   position: fixed;
   top: 0;
@@ -540,7 +540,7 @@ body.is-login-mode #smoothScrollRoot {
   background-color: #00894C;
 }
 
-/* Papan Informasi Carousel (geser lebih halus) */
+/* Papan Informasi Carousel */
 .info-carousel-viewport {
   position: relative;
   width: 100%;
@@ -946,6 +946,7 @@ let state = {
   mutasiEndDate: '2026-12-31',
   mutasiSelectedMonth: null,
   mutasiFilterMode: 'none',
+  mutasiMonthBarScrollLeft: 0,
   tagihan: [],
   pembayaran: [],
   raport: [],
@@ -1434,7 +1435,6 @@ function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
   return `<span class="${revClass}"><span>${formatRupiah(state.dompet?.saldo || 0)}</span></span>`;
 }
 
-/* Unhide / hide saldo: satu kali lewat lembut selama 2 detik, lalu muncul lembut */
 function toggleSaldoVisibility() {
   const valueEl = document.getElementById('saldoValueText');
   const eyeEl = document.getElementById('saldoEyeIcon');
@@ -1648,6 +1648,7 @@ function logoutWali() {
   state.mutasiSaldo = [];
   state.mutasiSelectedMonth = null;
   state.mutasiFilterMode = 'none';
+  state.mutasiMonthBarScrollLeft = 0;
   state.tagihan = [];
   state.pembayaran = [];
   state.raport = [];
@@ -1797,6 +1798,7 @@ function navigateTo(page, options = {}) {
   if (page === 'saldo') {
     state.mutasiSelectedMonth = null;
     state.mutasiFilterMode = 'none';
+    state.mutasiMonthBarScrollLeft = 0;
     startPageSweep('mutasi');
   } else if (page === 'tagihan') {
     startPageSweep('tagihan');
@@ -2043,7 +2045,6 @@ function renderDashboardWali(container) {
   const totalTerbayar = state.tagihan.reduce((sum, t) => sum + Number(t.terbayar || 0), 0);
   const sisaTunggakan = Math.max(0, totalTagihan - totalTerbayar);
   const infoItems = getFilteredInformasiForSantri(s);
-
   const tunggakanDisplay = formatRupiah(sisaTunggakan);
 
   const gridMenus = [
@@ -2061,7 +2062,7 @@ function renderDashboardWali(container) {
     <div class="flex flex-col flex-1 min-h-0">
       <div id="dashScrollArea" class="dash-scroll-area space-y-4">
 
-        <!-- KARTU SALDO UTAMA: LEBAR LURUS DENGAN MUTASI & TAGIHAN -->
+        <!-- KARTU SALDO UTAMA -->
         <div class="balance-card rounded-[16px] p-5 text-white">
           <div class="relative z-10">
             <div class="flex items-start justify-end mb-11">
@@ -2185,11 +2186,25 @@ function renderSubHeader(title, subtitle = '') {
 }
 
 /* ==================== 3. RIWAYAT & MUTASI SALDO ==================== */
+function captureMutasiMonthBarScroll() {
+  const bar = document.getElementById('mutasiMonthScrollBar');
+  if (bar) state.mutasiMonthBarScrollLeft = bar.scrollLeft || 0;
+}
+
+function restoreMutasiMonthBarScroll() {
+  requestAnimationFrame(() => {
+    const bar = document.getElementById('mutasiMonthScrollBar');
+    if (bar) bar.scrollLeft = state.mutasiMonthBarScrollLeft || 0;
+  });
+}
+
 function selectMutasiMonth(monthKey) {
+  captureMutasiMonthBarScroll();
   state.mutasiSelectedMonth = monthKey;
   state.mutasiFilterMode = 'month';
   startPageSweep('mutasi');
   renderCurrentModule();
+  restoreMutasiMonthBarScroll();
 }
 
 function updateMutasiStartDate(val) {
@@ -2201,10 +2216,12 @@ function updateMutasiEndDate(val) {
 }
 
 function searchMutasiByDateRange() {
+  captureMutasiMonthBarScroll();
   state.mutasiSelectedMonth = null;
   state.mutasiFilterMode = 'range';
   startPageSweep('mutasi');
   renderCurrentModule();
+  restoreMutasiMonthBarScroll();
 }
 
 function renderRiwayatMutasiSaldoWali(container) {
@@ -2245,19 +2262,19 @@ function renderRiwayatMutasiSaldoWali(container) {
         <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 items-stretch">
           <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
-            <div class="min-w-0 flex-1 text-left">
-              <div class="text-[10px] font-semibold text-slate-700 leading-none">Tanggal Awal</div>
+            <div class="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
+              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Awal</span>
               <input type="date" value="${escapeHtml(state.mutasiStartDate)}" onchange="updateMutasiStartDate(this.value)"
-                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 mt-1 leading-tight text-left" />
+                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
             </div>
           </label>
 
           <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
-            <div class="min-w-0 flex-1 text-left">
-              <div class="text-[10px] font-semibold text-slate-700 leading-none">Tanggal Akhir</div>
+            <div class="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
+              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Akhir</span>
               <input type="date" value="${escapeHtml(state.mutasiEndDate)}" onchange="updateMutasiEndDate(this.value)"
-                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 mt-1 leading-tight text-left" />
+                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
             </div>
           </label>
 
@@ -2268,7 +2285,7 @@ function renderRiwayatMutasiSaldoWali(container) {
         </div>
       </div>
 
-      <div id="mutasiMonthScrollBar" class="px-3.5 py-3 bg-white flex items-center gap-2 overflow-x-auto">
+      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-3.5 py-3 bg-white flex items-center gap-2 overflow-x-auto">
         ${BULAN_LIST.map(b => {
           const isYellow = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
           return `
@@ -2310,6 +2327,8 @@ function renderRiwayatMutasiSaldoWali(container) {
       </div>
     </section>
   `;
+
+  restoreMutasiMonthBarScroll();
 }
 
 /* ==================== 4. TAGIHAN & TUNGGAKAN ==================== */
@@ -2589,7 +2608,7 @@ function renderProfilSaya(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-[#F5F6F8]">
-      <div class="bg-[#00894C] px-4 py-6 text-white flex flex-col items-center justify-center">
+      <div class="bg-[#00894C] px-4 min-h-[212px] py-7 text-white flex flex-col items-center justify-center">
         <div class="saya-santri-card rounded-[14px] px-3 py-2 border border-white/15 flex items-center justify-between gap-2">
           <div class="relative z-10 flex flex-col justify-between min-w-0 gap-1.5">
             <div class="text-[9.5px] font-light text-white/85 leading-none truncate">Kartu Santri Digital</div>
