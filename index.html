@@ -63,6 +63,8 @@ tailwind.config = {
   --bottom-nav-h: 64px;
   --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --smooth-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --slider-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --slider-dur: 0.76s;
 }
 
 *, *::before, *::after {
@@ -108,7 +110,6 @@ html, body {
   }
 }
 
-/* Latar Hijau Mint Fixed (~50% tinggi layar atas, solid tanpa blur tembus) */
 #fixedMintBg {
   display: none;
   position: fixed;
@@ -140,7 +141,6 @@ body.is-dashboard-mode #appShell {
   background-color: transparent;
 }
 
-/* Header Dashboard: solid di atas, padding horizontal 22px */
 #dashboardTopHeader {
   position: relative;
   z-index: 40;
@@ -202,25 +202,14 @@ body.is-login-mode #smoothScrollRoot {
 
 .font-arabic { font-family: 'Amiri', serif; }
 
-/* Animasi satu kali lewat lembut (durasi 2 detik) + kemunculan konten lembut */
 @keyframes singleSweepLight {
-  0% {
-    background-position: 140% 0;
-  }
-  100% {
-    background-position: -140% 0;
-  }
+  0% { background-position: 140% 0; }
+  100% { background-position: -140% 0; }
 }
 
 @keyframes gentleContentReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .gentle-reveal {
@@ -232,12 +221,7 @@ body.is-login-mode #smoothScrollRoot {
   width: 128px;
   height: 18px;
   border-radius: 6px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.78) 50%,
-    rgba(255, 255, 255, 0.22) 100%
-  );
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0.22) 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
   animation: singleSweepLight 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
@@ -246,46 +230,22 @@ body.is-login-mode #smoothScrollRoot {
 .sweep-once-saya-line {
   height: 12px;
   border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.8) 50%,
-    rgba(255, 255, 255, 0.24) 100%
-  );
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.24) 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
   animation: singleSweepLight 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
 }
 
-.sweep-once-board-bar {
-  height: 13px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    #E2E8F0 0%,
-    #F8FAFC 50%,
-    #E2E8F0 100%
-  );
-  background-size: 220% 100%;
-  background-repeat: no-repeat;
-  animation: singleSweepLight 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
-}
-
+.sweep-once-board-bar,
 .sweep-once-tagihan-bar {
   height: 13px;
   border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    #E2E8F0 0%,
-    #F8FAFC 50%,
-    #E2E8F0 100%
-  );
+  background: linear-gradient(90deg, #E2E8F0 0%, #F8FAFC 50%, #E2E8F0 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
   animation: singleSweepLight 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
 }
 
-/* Backdrop Hitam + 3 Titik Hijau Memantul */
 #loadingBackdropOverlay {
   position: fixed;
   inset: 0;
@@ -317,21 +277,11 @@ body.is-login-mode #smoothScrollRoot {
   background-color: #22C55E;
   animation: dotBounceGreen 1.3s infinite var(--smooth-ease);
 }
-.typing-dots-green span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.typing-dots-green span:nth-child(3) {
-  animation-delay: 0.4s;
-}
+.typing-dots-green span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots-green span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes dotBounceGreen {
-  0%, 80%, 100% {
-    transform: translateY(0) scale(0.9);
-    opacity: 0.65;
-  }
-  40% {
-    transform: translateY(-7px) scale(1.06);
-    opacity: 1;
-  }
+  0%, 80%, 100% { transform: translateY(0) scale(0.9); opacity: 0.65; }
+  40% { transform: translateY(-7px) scale(1.06); opacity: 1; }
 }
 
 /* Stack Slide Khusus dari Login -> Dashboard */
@@ -352,16 +302,10 @@ body.is-login-mode #smoothScrollRoot {
   flex-direction: column;
 }
 @media (min-width: 768px) {
-  #stackSlideOverlay {
-    max-width: 540px;
-  }
+  #stackSlideOverlay { max-width: 540px; }
 }
-#stackSlideOverlay.is-visible {
-  display: flex;
-}
-#stackSlideOverlay.is-slid-in {
-  transform: translateX(-50%);
-}
+#stackSlideOverlay.is-visible { display: flex; }
+#stackSlideOverlay.is-slid-in { transform: translateX(-50%); }
 #stackSlideOverlay .slide-mint-bg {
   position: absolute;
   top: 0;
@@ -373,7 +317,7 @@ body.is-login-mode #smoothScrollRoot {
   pointer-events: none;
 }
 
-/* Halaman Penuh Slide Slider untuk QR NIS Santri (Satu Lembar) */
+/* Halaman Penuh Slide Slider untuk QR NIS Santri */
 #qrSliderPageOverlay {
   position: fixed;
   top: 0;
@@ -384,22 +328,98 @@ body.is-login-mode #smoothScrollRoot {
   z-index: 95;
   background-color: #FFFFFF;
   transform: translateX(calc(-50% + 100%));
-  transition: transform 0.64s var(--smooth-ease);
+  transition: transform var(--slider-dur) var(--slider-ease);
   will-change: transform;
   display: none;
   flex-direction: column;
   overflow: hidden;
 }
 @media (min-width: 768px) {
-  #qrSliderPageOverlay {
-    max-width: 540px;
-  }
+  #qrSliderPageOverlay { max-width: 540px; }
 }
-#qrSliderPageOverlay.is-visible {
-  display: flex;
+#qrSliderPageOverlay.is-visible { display: flex; }
+#qrSliderPageOverlay.is-open { transform: translateX(-50%); }
+
+/* Layer Slide Seragam untuk Semua Halaman SAYA & Notifikasi/Info */
+.sub-slide-layer {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  background-color: #FFFFFF;
+  transform: translateX(calc(-50% + 100%));
+  transition: transform var(--slider-dur) var(--slider-ease);
+  will-change: transform;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
 }
-#qrSliderPageOverlay.is-open {
-  transform: translateX(-50%);
+@media (min-width: 768px) {
+  .sub-slide-layer { max-width: 540px; }
+}
+.sub-slide-layer.is-visible { display: flex; }
+.sub-slide-layer.is-open { transform: translateX(-50%); }
+
+#layerSayaLevel1 { z-index: 62; }
+#layerSayaLevel2 { z-index: 64; }
+#layerSayaLevel3 { z-index: 66; }
+
+/* Scrollbar Abu-Abu Terlihat di Kotak Konten S&K Intip Saldo */
+.intip-sk-scrollbox {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94A3B8 #CBD5E1;
+  background-color: #F3F4F6;
+  border-radius: 14px;
+  padding: 16px;
+}
+.intip-sk-scrollbox::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 6px;
+}
+.intip-sk-scrollbox::-webkit-scrollbar-track {
+  background: #E2E8F0;
+  border-radius: 9999px;
+}
+.intip-sk-scrollbox::-webkit-scrollbar-thumb {
+  background: #94A3B8;
+  border-radius: 9999px;
+}
+
+/* Toggle Switch Pill */
+.ui-switch-btn {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background-color: #CBD5E1;
+  transition: background-color 0.28s var(--smooth-ease);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ui-switch-btn.is-on {
+  background-color: #68B992;
+}
+.ui-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+  transition: transform 0.28s var(--spring-ease);
+}
+.ui-switch-btn.is-on .ui-switch-knob {
+  transform: translateX(22px);
 }
 
 /* Efek Sentuh Membal */
@@ -412,7 +432,6 @@ body.is-login-mode #smoothScrollRoot {
   filter: brightness(0.96);
 }
 
-/* Animasi Ikon Salin NIS */
 @keyframes copyPop {
   0% { transform: scale(1); }
   45% { transform: scale(1.3); }
@@ -422,7 +441,6 @@ body.is-login-mode #smoothScrollRoot {
   animation: copyPop 0.4s var(--spring-ease);
 }
 
-/* Kartu Saldo Hijau Gradien: Lebar Lurus dengan Tagihan & Mutasi */
 .balance-card {
   width: 100%;
   background: linear-gradient(135deg, #00A156 0%, #00894C 55%, #005E33 100%);
@@ -442,7 +460,6 @@ body.is-login-mode #smoothScrollRoot {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-/* Kartu Identitas Halaman SAYA (diperkecil, dipaskan ke tengah, ber-shadow lembut) */
 .saya-santri-card {
   width: 100%;
   max-width: 320px;
@@ -464,7 +481,6 @@ body.is-login-mode #smoothScrollRoot {
   pointer-events: none;
 }
 
-/* Bintang Masking Saldo Sejajar Atas Huruf R */
 .saldo-masked-wrap {
   display: inline-flex;
   align-items: flex-start;
@@ -480,7 +496,6 @@ body.is-login-mode #smoothScrollRoot {
   color: #FFFFFF;
 }
 
-/* Tombol Bulan: Putih semua secara default, kuning saat ditekan */
 .month-pill-btn {
   flex: 0 0 auto;
   padding: 7px 15px;
@@ -502,7 +517,6 @@ body.is-login-mode #smoothScrollRoot {
   transform: scale(0.95);
 }
 
-/* Tab Tagihan: Abu-Abu saat ditekan lebih lama & konsisten tiap klik */
 .tagihan-tab-btn {
   position: relative;
   flex: 1 1 0%;
@@ -540,7 +554,6 @@ body.is-login-mode #smoothScrollRoot {
   background-color: #00894C;
 }
 
-/* Papan Informasi Carousel */
 .info-carousel-viewport {
   position: relative;
   width: 100%;
@@ -569,7 +582,6 @@ body.is-login-mode #smoothScrollRoot {
   background: linear-gradient(135deg, #009B55 0%, #006B3B 100%);
 }
 
-/* Bottom Navigation dengan Shadow Super Tipis */
 .app-bottom-nav {
   position: fixed;
   bottom: 0;
@@ -585,9 +597,7 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 @media (min-width: 768px) {
-  .app-bottom-nav {
-    max-width: 540px;
-  }
+  .app-bottom-nav { max-width: 540px; }
 }
 
 .nav-slider-track {
@@ -599,7 +609,6 @@ body.is-login-mode #smoothScrollRoot {
   height: 64px;
 }
 
-/* Tab Navigasi Bawah */
 .nav-item {
   display: flex;
   flex-direction: column;
@@ -631,7 +640,6 @@ body.is-login-mode #smoothScrollRoot {
   font-weight: 500;
 }
 
-/* Tombol QR Tengah */
 .center-qr-btn {
   width: 56px;
   height: 56px;
@@ -652,7 +660,7 @@ body.is-login-mode #smoothScrollRoot {
   filter: brightness(0.94);
 }
 
-/* Modal / Bottom Sheet dengan Backdrop Hitam Transparan */
+/* Bottom Sheet */
 .modal-backdrop-clean {
   position: fixed;
   inset: 0;
@@ -663,7 +671,7 @@ body.is-login-mode #smoothScrollRoot {
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.36s var(--smooth-ease);
+  transition: opacity 0.38s var(--smooth-ease);
 }
 .modal-backdrop-clean.is-open {
   opacity: 1;
@@ -676,16 +684,50 @@ body.is-login-mode #smoothScrollRoot {
   border-radius: 22px 22px 0 0;
   padding: 12px 22px calc(28px + env(safe-area-inset-bottom, 0px));
   transform: translateY(100%);
-  transition: transform 0.5s var(--smooth-ease);
+  transition: transform 0.52s var(--smooth-ease);
   will-change: transform;
 }
 @media (min-width: 768px) {
-  .modal-sheet-panel {
-    max-width: 540px;
-  }
+  .modal-sheet-panel { max-width: 540px; }
 }
 .modal-backdrop-clean.is-open .modal-sheet-panel {
   transform: translateY(0);
+}
+
+/* Pop-up Tengah Halus (Tentang Aplikasi & Konfirmasi Logout) */
+.center-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(15, 23, 42, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--smooth-ease);
+}
+.center-popup-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.center-popup-card {
+  width: 100%;
+  max-width: 340px;
+  background: #F8FAFC;
+  border-radius: 22px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+  opacity: 0;
+  transform: translateY(14px) scale(0.95);
+  transition: transform 0.45s var(--smooth-ease), opacity 0.38s var(--smooth-ease);
+  will-change: transform, opacity;
+}
+.center-popup-backdrop.is-open .center-popup-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 </style>
 </head>
@@ -724,7 +766,7 @@ body.is-login-mode #smoothScrollRoot {
         </svg>
       </button>
 
-      <button type="button" onclick="navigateTo('informasi')" title="Notifikasi & Informasi" class="touch-press relative p-1 flex items-center justify-center">
+      <button type="button" onclick="openNotifikasiSlidePage()" title="Notifikasi & Informasi" class="touch-press relative p-1 flex items-center justify-center">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="bellGradTop" x1="12" y1="2" x2="12" y2="21" gradientUnits="userSpaceOnUse">
@@ -745,7 +787,7 @@ body.is-login-mode #smoothScrollRoot {
     <div id="moduleContainer" class="flex flex-col min-w-0"></div>
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR (SHADOW SUPER TIPIS) -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav id="androidBottomNav" aria-label="Navigasi Wali Santri" class="hidden app-bottom-nav">
     <div id="bottomNavGrid" class="nav-slider-track"></div>
   </nav>
@@ -787,17 +829,31 @@ body.is-login-mode #smoothScrollRoot {
   </div>
 </div>
 
-<!-- BOTTOM SHEET: FORM LOGIN (NIS & TANGGAL LAHIR) -->
+<!-- LAYER SLIDE LEVEL 1 (PROFILE, KEAMANAN AKUN, SYARAT & KETENTUAN, NOTIFIKASI & INFO) -->
+<div id="layerSayaLevel1" class="sub-slide-layer" aria-hidden="true"></div>
+
+<!-- LAYER SLIDE LEVEL 2 (PENGATURAN LOGIN & BIOMETRIK, INTIP SALDO) -->
+<div id="layerSayaLevel2" class="sub-slide-layer" aria-hidden="true"></div>
+
+<!-- LAYER SLIDE LEVEL 3 (SYARAT & KETENTUAN INTIP SALDO) -->
+<div id="layerSayaLevel3" class="sub-slide-layer" aria-hidden="true"></div>
+
+<!-- BOTTOM SHEET: FORM LOGIN -->
 <div id="modalLoginForm" class="modal-backdrop-clean" onclick="if(event.target===this) closeModal('modalLoginForm')">
   <div class="modal-sheet-panel space-y-4">
     <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
 
     <form onsubmit="handleWaliLoginSubmit(event)" class="space-y-3.5">
-      <div>
+      <div id="loginNisFieldWrap">
         <div class="relative">
           <input type="text" id="loginNis" required placeholder="Masukkan NIS Santri"
             class="w-full px-4 py-3.5 rounded-[14px] text-[16px] font-normal bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors" />
         </div>
+      </div>
+
+      <div id="loginSavedNisHint" class="hidden items-center justify-between px-3.5 py-2 rounded-[12px] bg-brand-light text-brand text-xs">
+        <span>NIS tersimpan: <strong id="loginSavedNisText">-</strong></span>
+        <button type="button" onclick="clearSavedLoginNis()" class="underline font-semibold ml-2">Ganti</button>
       </div>
 
       <div>
@@ -822,6 +878,28 @@ body.is-login-mode #smoothScrollRoot {
     <div class="text-center text-xs text-slate-500 font-normal pt-0.5">
       Kesulitan Masuk? <button type="button" onclick="closeModal('modalLoginForm'); openModal('modalKomplain');" class="text-blue-600 font-medium hover:underline">Hubungi pengurus</button>
     </div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET: BIOMETRIK BELUM AKTIF -->
+<div id="modalBiometricNotice" class="modal-backdrop-clean" onclick="if(event.target===this) closeModal('modalBiometricNotice')">
+  <div class="modal-sheet-panel space-y-4">
+    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-full bg-brand-light text-brand flex items-center justify-center shrink-0 mt-0.5">
+        <i data-lucide="fingerprint" class="w-5 h-5"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="text-sm font-bold text-slate-800">Login Biometrik</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mt-1">
+          Harap aktifkan Login dengan Biometrik Perangkat Anda
+        </p>
+      </div>
+    </div>
+    <button type="button" onclick="closeModal('modalBiometricNotice')"
+      class="touch-press w-full py-3 rounded-[14px] text-xs font-semibold bg-brand text-white">
+      Mengerti
+    </button>
   </div>
 </div>
 
@@ -864,17 +942,48 @@ body.is-login-mode #smoothScrollRoot {
   </div>
 </div>
 
-<!-- BOTTOM SHEET: KEAMANAN AKUN / SYARAT & KETENTUAN / TENTANG APLIKASI -->
-<div id="modalInfoSaya" class="modal-backdrop-clean" onclick="if(event.target===this) closeModal('modalInfoSaya')">
-  <div class="modal-sheet-panel space-y-4">
-    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
-    <div class="flex items-center justify-between">
-      <h3 id="modalInfoSayaTitle" class="text-base font-semibold text-slate-800">Informasi</h3>
-      <button type="button" onclick="closeModal('modalInfoSaya')" class="touch-press w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
-        <i data-lucide="x" class="w-4 h-4"></i>
+<!-- POP-UP TENGAH: TENTANG APLIKASI -->
+<div id="popupTentangAplikasi" class="center-popup-backdrop" onclick="if(event.target===this) closePopupTentang()">
+  <div class="center-popup-card space-y-4">
+    <div class="w-14 h-14 rounded-full bg-[#E6F5EE] text-brand flex items-center justify-center mx-auto">
+      <i data-lucide="shield-check" class="w-7 h-7"></i>
+    </div>
+    <div class="space-y-1.5">
+      <h3 class="text-base font-bold text-slate-800">Tentang Aplikasi</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Aplikasi Wali Santri Al-Inaroh Banat (<span class="font-arabic text-sm text-brand">المعهد الإنارة الإسلامي للبنات</span>) memudahkan pemantauan saldo, mutasi, tagihan, dan data putri Anda secara resmi.
+      </p>
+      <div id="tentangSantriMeta" class="text-[11px] font-medium text-slate-500 pt-0.5"></div>
+      <div class="text-[11.5px] font-semibold text-slate-700 pt-1">Versi: 1.2.2</div>
+      <div class="text-[10.5px] text-slate-400">Pondok Pesantren Al-Inaroh Banat</div>
+    </div>
+    <button type="button" onclick="closePopupTentang()"
+      class="touch-press w-full py-3 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+      OK
+    </button>
+  </div>
+</div>
+
+<!-- POP-UP TENGAH: KONFIRMASI LOGOUT -->
+<div id="popupKonfirmasiLogout" class="center-popup-backdrop" onclick="if(event.target===this) closePopupLogout()">
+  <div class="center-popup-card space-y-4">
+    <div class="w-14 h-14 rounded-full bg-[#E6F5EE] text-brand flex items-center justify-center mx-auto">
+      <span class="text-2xl font-bold leading-none">?</span>
+    </div>
+    <div class="space-y-1">
+      <h3 class="text-base font-bold text-slate-800">Konfirmasi Logout</h3>
+      <p class="text-xs text-slate-600">Apakah Anda yakin ingin logout?</p>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5 pt-1">
+      <button type="button" onclick="closePopupLogout()"
+        class="touch-press py-3 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+        Batal
+      </button>
+      <button type="button" onclick="confirmLogoutAction()"
+        class="touch-press py-3 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+        Logout
       </button>
     </div>
-    <div id="modalInfoSayaBody" class="text-xs text-slate-600 leading-relaxed space-y-2.5"></div>
   </div>
 </div>
 
@@ -886,11 +995,203 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+const SLIDER_ANIM_MS = 780;
+const LOCAL_PREF_PREFIX = 'alin_wali_pref_v1_';
+const GLOBAL_LOGIN_KEY = 'alin_wali_saved_login_v1';
+
+const TEKS_SK_INTIP_SALDO = `Syarat dan Ketentuan Penggunaan Fitur Intip Saldo
+Aplikasi Wali Santri Al-Inaroh Banat
+Terakhir diperbarui: 26 Desember 2026
+Fitur Intip Saldo merupakan fasilitas yang memungkinkan wali santri melihat atau menyembunyikan informasi saldo santri pada halaman utama (Dashboard) Aplikasi Wali Santri Al-Inaroh Banat.
+Fitur ini disediakan untuk memberikan kemudahan kepada wali santri dalam memantau informasi keuangan santri secara praktis dan menjaga privasi nominal saldo ketika aplikasi sedang digunakan.
+Dengan menggunakan fitur ini, Pengguna dianggap telah membaca, memahami, dan menyetujui seluruh Syarat dan Ketentuan berikut.
+1. Definisi
+- Aplikasi adalah Aplikasi Wali Santri Al-Inaroh Banat, yaitu layanan digital resmi yang digunakan untuk memperoleh informasi administrasi dan keuangan santri.
+- Pengguna adalah wali santri atau pihak yang memiliki kewenangan untuk mengakses informasi santri melalui aplikasi.
+- Santri adalah peserta didik Pondok Pesantren Al-Inaroh Banat yang memiliki Nomor Induk Santri (NIS).
+- Fitur Intip Saldo adalah fasilitas untuk menampilkan atau menyembunyikan nominal saldo santri melalui tombol ikon mata pada kartu saldo di halaman Dashboard.
+- Saldo Santri adalah informasi jumlah saldo yang tercatat dalam sistem administrasi keuangan pesantren.
+- Data Keuangan adalah informasi yang mencakup saldo, total uang masuk, total uang keluar, dan riwayat mutasi saldo santri.
+2. Ruang Lingkup Layanan
+1. Fitur Intip Saldo hanya digunakan untuk menampilkan dan menyembunyikan nominal saldo santri pada halaman Dashboard.
+2. Pengguna dapat menampilkan saldo dengan menekan ikon mata pada kartu saldo.
+3. Pengguna dapat kembali menyembunyikan saldo dengan menekan ikon yang sama.
+4. Ketika saldo disembunyikan, nominal akan digantikan dengan simbol bintang (*) sehingga tidak terlihat secara langsung.
+5. Ketika saldo ditampilkan, aplikasi akan memperlihatkan nominal saldo berdasarkan data yang tersedia dalam sistem.
+6. Fitur ini dilengkapi dengan animasi transisi untuk memberikan pengalaman penggunaan yang lebih nyaman.
+7. Fitur Intip Saldo tidak mengubah, menambah, mengurangi, ataupun memengaruhi jumlah saldo santri.
+8. Informasi detail transaksi dan riwayat mutasi tersedia melalui menu tersendiri dalam aplikasi.
+Pihak pengelola aplikasi berhak melakukan pemeliharaan, pembaruan, atau penyesuaian fitur apabila diperlukan untuk kepentingan teknis dan keamanan layanan.
+3. Persetujuan Pengguna
+Dengan menggunakan Fitur Intip Saldo, Pengguna memahami dan menyetujui bahwa:
+1. Informasi saldo dapat ditampilkan secara langsung tanpa memasukkan PIN atau kata sandi tambahan setiap kali tombol Intip Saldo digunakan.
+2. Akses awal aplikasi dilakukan melalui verifikasi menggunakan NIS dan tanggal lahir santri.
+3. Setelah berhasil masuk, Pengguna dapat menampilkan atau menyembunyikan saldo melalui tombol yang tersedia.
+4. Pengguna memahami bahwa nominal saldo yang ditampilkan merupakan informasi berdasarkan pencatatan dalam sistem administrasi pesantren.
+5. Pengguna bertanggung jawab atas penggunaan aplikasi dan perangkat yang digunakan untuk mengakses informasi saldo.
+6. Pengguna memahami bahwa pihak lain yang memperoleh akses ke aplikasi dalam keadaan saldo ditampilkan dapat melihat nominal tersebut.
+7. Pengelola aplikasi dapat melakukan pembatasan akses apabila ditemukan indikasi penyalahgunaan atau gangguan keamanan.
+4. Keamanan dan Perlindungan Informasi Saldo
+1. Pengguna wajib menjaga kerahasiaan NIS dan tanggal lahir yang digunakan untuk mengakses aplikasi.
+2. Pengguna dianjurkan menggunakan perangkat pribadi yang memiliki pengamanan layar.
+3. Pengguna tidak diperkenankan memberikan akses aplikasi kepada pihak yang tidak memiliki kepentingan terhadap informasi santri.
+4. Pengguna disarankan menyembunyikan saldo setelah selesai melihat nominalnya, terutama ketika menggunakan perangkat di tempat umum.
+5. Pengguna wajib memastikan bahwa informasi saldo tidak terlihat oleh pihak yang tidak berkepentingan.
+6. Apabila perangkat digunakan bersama orang lain, Pengguna dianjurkan melakukan logout setelah selesai menggunakan aplikasi.
+Pengelola aplikasi berupaya menjaga keamanan informasi, tetapi tidak dapat menjamin bahwa seluruh risiko akses tidak sah dapat dihilangkan sepenuhnya.
+5. Penggunaan Fitur pada Perangkat
+1. Fitur Intip Saldo dapat digunakan selama Pengguna memiliki akses yang sah ke Aplikasi Wali Santri Al-Inaroh Banat.
+2. Fitur ini tidak memerlukan pendaftaran perangkat khusus atau aktivasi perangkat terpisah berdasarkan mekanisme aplikasi saat ini.
+3. Pengguna bertanggung jawab menjaga keamanan perangkat yang digunakan untuk mengakses aplikasi.
+4. Apabila Pengguna berganti perangkat, Pengguna perlu melakukan proses login kembali menggunakan data verifikasi yang sesuai.
+5. Apabila perangkat hilang, dipinjamkan, atau digunakan oleh pihak lain tanpa izin, Pengguna dianjurkan segera menghubungi pengurus pesantren untuk memperoleh bantuan terkait akses akun.
+6. Pengelola aplikasi berhak melakukan pembatasan akses apabila diperlukan untuk menjaga keamanan informasi santri.
+6. Pembatasan Tanggung Jawab
+1. Pengelola aplikasi tidak bertanggung jawab atas penyalahgunaan informasi saldo yang terjadi akibat kelalaian Pengguna dalam menjaga keamanan perangkat atau data akses.
+2. Informasi saldo yang ditampilkan mengikuti data yang tersedia dan berhasil diterima dari sistem administrasi keuangan pesantren.
+3. Pengelola aplikasi tidak menjamin bahwa informasi saldo selalu diperbarui secara real-time apabila terjadi keterlambatan sinkronisasi atau gangguan pada server dan jaringan internet.
+4. Perbedaan informasi saldo akibat keterlambatan pencatatan, kesalahan administrasi, atau gangguan teknis akan ditindaklanjuti melalui proses pemeriksaan oleh bagian keuangan pesantren.
+5. Pengelola aplikasi tidak bertanggung jawab atas gangguan layanan yang disebabkan oleh jaringan internet, pemeliharaan sistem, gangguan penyedia layanan teknologi, atau keadaan lain di luar kendali pengelola.
+6. Fitur Intip Saldo hanya merupakan sarana untuk melihat informasi saldo dan bukan merupakan fasilitas untuk melakukan transaksi keuangan.
+​7. Hak Pengguna
+Pengguna memiliki hak sebagai berikut:
+1. Menampilkan nominal saldo santri melalui tombol Intip Saldo.
+2. Menyembunyikan kembali nominal saldo untuk menjaga privasi.
+3. Mengakses informasi saldo sesuai dengan kewenangan dan hak akses yang diberikan.
+4. Meminta klarifikasi apabila terdapat perbedaan antara saldo yang ditampilkan dengan pencatatan yang dimiliki.
+5. Menghubungi bagian keuangan atau pengurus resmi Pondok Pesantren Al-Inaroh Banat apabila ditemukan ketidaksesuaian informasi.
+6. Memperoleh informasi apabila terdapat perubahan penting terhadap fitur atau mekanisme layanan.
+8. Perubahan Syarat dan Ketentuan
+Pihak pengelola Aplikasi Wali Santri Al-Inaroh Banat berhak mengubah, menambah, memperbarui, atau menyempurnakan Syarat dan Ketentuan ini sewaktu-waktu sesuai dengan kebutuhan pengembangan aplikasi, perubahan sistem, serta kebijakan pengelolaan pesantren.
+Setiap perubahan akan diinformasikan melalui aplikasi atau media komunikasi resmi pesantren apabila diperlukan.
+Pengguna diharapkan membaca kembali Kebijakan Privasi ini secara berkala agar mengetahui perubahan yang berlaku.
+9. Pernyataan Persetujuan
+Dengan menggunakan Fitur Intip Saldo, Pengguna menyatakan bahwa:
+- Telah membaca dan memahami seluruh Syarat dan Ketentuan Penggunaan Fitur Intip Saldo.
+- Memahami fungsi fitur untuk menampilkan dan menyembunyikan nominal saldo santri.
+- Memahami bahwa saldo dapat ditampilkan tanpa verifikasi tambahan setiap kali tombol digunakan.
+- Bersedia menjaga keamanan perangkat dan informasi akses aplikasi.
+- Memahami risiko yang mungkin timbul akibat penggunaan perangkat oleh pihak yang tidak berkepentingan.
+- Bersedia menggunakan fitur sesuai dengan ketentuan dan kebijakan yang berlaku di Pondok Pesantren Al-Inaroh Banat.
+Pondok Pesantren Al-Inaroh Banat
+المعهد الإنارة الإسلامي للبنات
+Dengan adanya ketentuan ini, diharapkan penggunaan Fitur Intip Saldo dapat memberikan kemudahan, kenyamanan, serta tetap memperhatikan keamanan dan kerahasiaan informasi keuangan santri.`;
+
+const TEKS_SYARAT_KETENTUAN_SAYA = `1. Umum
+Aplikasi Wali Santri Al-Inaroh Banat merupakan layanan informasi digital yang dikembangkan untuk memudahkan wali santri dalam memperoleh informasi mengenai perkembangan administrasi dan data putri mereka selama berada di lingkungan Pondok Pesantren Al-Inaroh.
+Kebijakan Privasi ini berlaku bagi seluruh pengguna aplikasi, khususnya wali santri yang mengakses informasi melalui akun masing-masing.
+Pondok Pesantren Al-Inaroh berkomitmen untuk menjaga kerahasiaan dan keamanan data pribadi serta menggunakan informasi yang tersedia hanya untuk kepentingan pelayanan administrasi, pendidikan, dan komunikasi antara pihak pesantren dengan wali santri.
+2. Perolehan dan Pengumpulan Data Pribadi
+Dalam menjalankan layanan aplikasi, sistem dapat memperoleh dan mengelola beberapa jenis informasi, antara lain:
+A. Data Identitas Santri
+- Nama lengkap santri.
+- Nomor Induk Santri (NIS).
+- Tempat dan tanggal lahir.
+- Foto santri.
+- Kelas dan tingkat pendidikan.
+- Kamar atau domisili santri.
+- Status keaktifan dan informasi terkait penempatan santri.
+B. Data Wali Santri
+- Nama wali santri.
+- Nomor telepon atau kontak wali santri.
+- Informasi alamat yang tercatat dalam administrasi pesantren.
+C. Data Keuangan
+- Informasi saldo santri.
+- Total uang masuk atau top up.
+- Total uang keluar.
+- Riwayat mutasi saldo.
+- Informasi tagihan.
+- Riwayat pembayaran dan jumlah pembayaran.
+D. Data Pendidikan dan Administrasi
+- Informasi rapor santri.
+- Riwayat atau catatan perkembangan santri.
+- Informasi kelas dan mata pelajaran yang tersedia.
+- Pengumuman dan notifikasi dari pihak pesantren.
+E. Data Akses Aplikasi
+- Nomor Induk Santri yang digunakan untuk proses login.
+- Tanggal lahir sebagai data verifikasi identitas.
+- Informasi teknis yang diperlukan untuk menjalankan layanan aplikasi.
+Data tersebut diperoleh dari sistem administrasi dan basis data resmi Pondok Pesantren Al-Inaroh yang dikelola oleh pihak berwenang.
+3. Penggunaan Data Pribadi
+Data pribadi yang diperoleh digunakan untuk tujuan berikut:
+1. Memverifikasi identitas pengguna melalui kombinasi NIS dan tanggal lahir santri.
+2. Menampilkan informasi identitas dan biodata santri.
+3. Memberikan akses kepada wali santri untuk memantau informasi saldo dan riwayat mutasi keuangan.
+4. Menyampaikan informasi tagihan serta riwayat pembayaran.
+5. Memberikan akses terhadap informasi rapor dan perkembangan pendidikan santri.
+6. Menampilkan catatan dan riwayat administrasi santri.
+7. Menyampaikan pengumuman, pemberitahuan, dan informasi resmi pesantren.
+8. Menyediakan kode QR NIS sebagai identitas digital santri.
+9. Membantu pengurus dalam meningkatkan kualitas pelayanan administrasi dan komunikasi dengan wali santri.
+Data pribadi tidak dimaksudkan untuk digunakan bagi kepentingan komersial, pemasaran pihak luar, ataupun tujuan lain di luar kepentingan pelayanan pesantren tanpa dasar dan kewenangan yang sesuai.
+4. Pengungkapan Data Pribadi
+A. Pihak yang Dapat Menerima Data Pribadi
+Data pribadi dapat diakses atau diungkapkan kepada pihak-pihak berikut sepanjang diperlukan dan sesuai kewenangannya:
+1. Pengurus dan pengelola administrasi Pondok Pesantren Al-Inaroh yang memiliki tanggung jawab terhadap pengelolaan data santri.
+2. Bagian keuangan atau bendahara pesantren untuk kepentingan pencatatan saldo, mutasi, tagihan, dan pembayaran.
+3. Bagian pendidikan atau pengasuhan untuk kepentingan pengelolaan informasi pendidikan dan perkembangan santri.
+4. Wali santri yang telah berhasil melakukan verifikasi identitas dan memiliki kepentingan terhadap informasi santri yang bersangkutan.
+5. Penyedia layanan teknologi atau infrastruktur yang membantu pengoperasian aplikasi, apabila diperlukan untuk penyimpanan dan pemrosesan data.
+B. Tujuan Pengungkapan
+Pengungkapan data dilakukan secara terbatas untuk:
+1. Mendukung pelaksanaan administrasi dan pelayanan pesantren.
+2. Memastikan keakuratan informasi identitas, keuangan, dan pendidikan santri.
+3. Menyelesaikan permasalahan atau ketidaksesuaian data.
+4. Menjalankan pemeliharaan dan pengembangan sistem aplikasi.
+5. Memenuhi kewajiban hukum atau permintaan dari pihak berwenang sesuai ketentuan peraturan perundang-undangan.
+Pihak yang memperoleh akses terhadap data wajib menjaga kerahasiaan informasi tersebut dan tidak diperkenankan menggunakannya di luar tujuan yang telah ditentukan.
+5. Tindakan Keamanan dan Penyimpanan
+Pondok Pesantren Al-Inaroh berupaya menjaga keamanan data pribadi melalui pengelolaan akses dan penggunaan sistem informasi yang sesuai dengan kebutuhan operasional aplikasi.
+Beberapa langkah perlindungan yang diterapkan atau menjadi bagian dari pengelolaan keamanan aplikasi meliputi:
+1. Penggunaan NIS dan tanggal lahir sebagai mekanisme verifikasi akses wali santri.
+2. Pembatasan akses informasi berdasarkan kepentingan dan kewenangan pengguna.
+3. Pengelolaan data melalui basis data yang digunakan oleh aplikasi.
+4. Pemeliharaan sistem untuk menjaga ketersediaan dan keakuratan informasi.
+5. Pengelolaan akses oleh pihak yang bertanggung jawab terhadap administrasi pesantren.
+Data pribadi disimpan selama masih diperlukan untuk kepentingan administrasi, pendidikan, keuangan, pelayanan pesantren, atau pemenuhan kewajiban hukum.
+Meskipun berbagai upaya perlindungan dilakukan, tidak ada sistem elektronik yang dapat menjamin keamanan secara mutlak. Oleh karena itu, pengguna juga diharapkan turut menjaga keamanan informasi akses masing-masing.
+6. Layanan Pihak Ketiga dan Situs Web
+Dalam menjalankan aplikasi, beberapa layanan pihak ketiga dapat digunakan untuk mendukung penyimpanan data, pengoperasian sistem, dan penyediaan layanan teknologi.
+Penggunaan layanan tersebut dapat melibatkan penyedia infrastruktur basis data, hosting, maupun pustaka pendukung aplikasi.
+Setiap layanan pihak ketiga memiliki ketentuan dan kebijakan privasi masing-masing.
+Pondok Pesantren Al-Inaroh berupaya memastikan bahwa penggunaan layanan pihak ketiga dilakukan sebatas kebutuhan operasional aplikasi dan tetap memperhatikan perlindungan data pribadi pengguna.
+Pengguna disarankan untuk membaca kebijakan privasi dari layanan pihak ketiga apabila mengakses layanan atau tautan eksternal yang tersedia.
+7. Perubahan atas Kebijakan Privasi Ini
+Pondok Pesantren Al-Inaroh dapat melakukan perubahan, pembaruan, atau penyempurnaan terhadap Kebijakan Privasi ini sewaktu-waktu sesuai dengan perkembangan aplikasi, perubahan sistem administrasi, kebutuhan pelayanan, maupun ketentuan peraturan perundang-undangan.
+Setiap perubahan akan diinformasikan melalui aplikasi atau media komunikasi resmi pesantren apabila diperlukan.
+Pengguna diharapkan membaca kembali Kebijakan Privasi ini secara berkala agar mengetahui perubahan yang berlaku.
+8. Pernyataan
+Dengan menggunakan Aplikasi Wali Santri Al-Inaroh Banat, pengguna menyatakan bahwa:
+1. Informasi yang digunakan untuk proses verifikasi merupakan informasi yang benar dan sesuai data administrasi pesantren.
+2. Pengguna memiliki kewenangan dan kepentingan yang sah untuk mengakses informasi santri yang bersangkutan.
+3. Pengguna memahami bahwa informasi dalam aplikasi bersumber dari sistem administrasi pesantren.
+4. Pengguna tidak akan menyalahgunakan informasi yang diperoleh melalui aplikasi.
+5. Pengguna bersedia mematuhi ketentuan penggunaan aplikasi dan Kebijakan Privasi yang berlaku.
+Apabila ditemukan ketidaksesuaian informasi, pengguna dapat menghubungi pengurus resmi Pondok Pesantren Al-Inaroh untuk memperoleh klarifikasi dan penyelesaian.
+9. Menjaga Keamanan Data Anda
+Keamanan data bukan hanya menjadi tanggung jawab pengelola aplikasi, tetapi juga memerlukan perhatian dari setiap pengguna.
+Untuk menjaga keamanan informasi, wali santri diharapkan:
+1. Tidak membagikan NIS dan tanggal lahir santri kepada pihak yang tidak berkepentingan.
+2. Tidak memberikan akses akun kepada orang lain tanpa alasan yang sah.
+3. Menggunakan perangkat pribadi apabila memungkinkan.
+4. Selalu melakukan logout setelah menggunakan aplikasi melalui perangkat bersama.
+5. Tidak mengambil, menyebarkan, atau menggunakan informasi santri lain tanpa izin dan kewenangan.
+6. Segera menghubungi pengurus pesantren apabila menemukan dugaan penyalahgunaan akun atau akses informasi yang tidak semestinya.
+Apabila terdapat dugaan kebocoran, penyalahgunaan, atau kesalahan pengelolaan data, pengguna diharapkan segera menyampaikan laporan kepada pihak pengelola aplikasi atau pengurus pesantren.
+10. Penutup
+Pondok Pesantren Al-Inaroh berkomitmen untuk senantiasa meningkatkan kualitas pelayanan digital dengan tetap memperhatikan kerahasiaan, keamanan, dan perlindungan data pribadi seluruh santri dan wali santri.
+Kebijakan Privasi ini menjadi pedoman dalam pengelolaan informasi pada Aplikasi Wali Santri Al-Inaroh Banat.
+Dengan adanya kebijakan ini, diharapkan tercipta lingkungan pelayanan digital yang aman, transparan, bertanggung jawab, dan dapat dipercaya.
+Pondok Pesantren Al-Inaroh
+المعهد الإنارة الإسلامي للبنات
+Terakhir diperbarui: 26 Desember 2026.`;
+
 let saldoSweepTimer = null;
 let sayaSweepTimer = null;
 let mutasiSweepTimer = null;
 let tagihanSweepTimer = null;
 let tagihanPressTimer = null;
+let slideCloseTimers = {};
 
 const BULAN_LIST = [
   { key: '01', label: 'Jan' },
@@ -933,6 +1234,13 @@ let state = {
   mutasiSweeping: false,
   tagihanSweeping: false,
   infoSlideIndex: 0,
+  sayaPrefs: {
+    simpanNamaPengguna: false,
+    loginBiometrik: false,
+    intipSaldoAktif: false
+  },
+  intipSkScrolledBottom: false,
+  intipSkChecked: false,
   dompet: {
     nis: '',
     saldo: 0,
@@ -957,6 +1265,110 @@ let state = {
   tagihanStatus: 'Belum Lunas',
   isLoading: false
 };
+
+function getSantriPrefStorageKey(nis) {
+  return `${LOCAL_PREF_PREFIX}${String(nis || 'default').trim().toLowerCase()}`;
+}
+
+function loadSantriLocalPrefs(nis) {
+  const defaults = {
+    simpanNamaPengguna: false,
+    loginBiometrik: false,
+    intipSaldoAktif: false
+  };
+  try {
+    const raw = localStorage.getItem(getSantriPrefStorageKey(nis));
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    return {
+      simpanNamaPengguna: Boolean(parsed?.simpanNamaPengguna),
+      loginBiometrik: Boolean(parsed?.loginBiometrik),
+      intipSaldoAktif: Boolean(parsed?.intipSaldoAktif)
+    };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function saveSantriLocalPrefs(nis, prefs) {
+  const cleanPrefs = {
+    simpanNamaPengguna: Boolean(prefs?.simpanNamaPengguna),
+    loginBiometrik: Boolean(prefs?.loginBiometrik),
+    intipSaldoAktif: Boolean(prefs?.intipSaldoAktif)
+  };
+  state.sayaPrefs = cleanPrefs;
+  try {
+    localStorage.setItem(getSantriPrefStorageKey(nis), JSON.stringify(cleanPrefs));
+  } catch (e) {}
+
+  try {
+    if (cleanPrefs.simpanNamaPengguna && nis) {
+      localStorage.setItem(GLOBAL_LOGIN_KEY, JSON.stringify({ nis: String(nis).trim(), enabled: true }));
+    } else {
+      const saved = JSON.parse(localStorage.getItem(GLOBAL_LOGIN_KEY) || 'null');
+      if (saved && String(saved.nis || '').toLowerCase() === String(nis || '').toLowerCase()) {
+        localStorage.removeItem(GLOBAL_LOGIN_KEY);
+      }
+    }
+  } catch (e) {}
+}
+
+function getSavedGlobalLogin() {
+  try {
+    const raw = localStorage.getItem(GLOBAL_LOGIN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.enabled && parsed.nis) {
+      return { nis: String(parsed.nis).trim(), enabled: true };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function clearSavedLoginNis() {
+  try { localStorage.removeItem(GLOBAL_LOGIN_KEY); } catch (e) {}
+  if (state.activeSantri?.nis) {
+    saveSantriLocalPrefs(state.activeSantri.nis, {
+      ...state.sayaPrefs,
+      simpanNamaPengguna: false
+    });
+  }
+  syncLoginFormSavedUserState();
+}
+
+function syncLoginFormSavedUserState() {
+  const nisWrap = document.getElementById('loginNisFieldWrap');
+  const nisInput = document.getElementById('loginNis');
+  const hintBox = document.getElementById('loginSavedNisHint');
+  const hintText = document.getElementById('loginSavedNisText');
+  if (!nisWrap || !nisInput) return;
+
+  const saved = getSavedGlobalLogin();
+  if (saved && saved.nis) {
+    nisWrap.classList.add('hidden');
+    nisInput.required = false;
+    nisInput.value = saved.nis;
+    if (hintBox && hintText) {
+      hintText.textContent = saved.nis;
+      hintBox.classList.remove('hidden');
+      hintBox.classList.add('flex');
+    }
+  } else {
+    nisWrap.classList.remove('hidden');
+    nisInput.required = true;
+    if (hintBox) {
+      hintBox.classList.add('hidden');
+      hintBox.classList.remove('flex');
+    }
+  }
+}
+
+function isDeviceBiometricReady() {
+  return Boolean(
+    window.PublicKeyCredential &&
+    typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'
+  );
+}
 
 function getColoredCalendarSvg() {
   return `
@@ -1004,6 +1416,49 @@ function getSayaLineIconSvg(type) {
     </svg>`
   };
   return map[type] || map.profil;
+}
+
+function getHandPhoneIllustrationSvg() {
+  return `
+    <svg width="168" height="168" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto shrink-0">
+      <circle cx="110" cy="110" r="88" fill="#CBEBD8"/>
+      <circle cx="110" cy="110" r="68" fill="#A5D9BC" fill-opacity="0.45"/>
+      <rect x="72" y="28" width="76" height="142" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.6"/>
+      <rect x="78" y="36" width="64" height="122" rx="8" fill="#F8FAFC"/>
+      <rect x="85" y="45" width="50" height="32" rx="6" fill="#00894C"/>
+      <text x="90" y="56" fill="#D1FAE5" font-size="6.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Saldo Santri</text>
+      <text x="90" y="69" fill="#FFFFFF" font-size="8.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Rp ••••••</text>
+      <rect x="85" y="83" width="50" height="9" rx="3" fill="#E2E8F0"/>
+      <rect x="85" y="96" width="50" height="9" rx="3" fill="#E2E8F0"/>
+      <rect x="85" y="109" width="38" height="9" rx="3" fill="#E2E8F0"/>
+      <rect x="85" y="136" width="50" height="14" rx="5" fill="#00894C"/>
+      <text x="110" y="145.5" text-anchor="middle" fill="#FFFFFF" font-size="6.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">AL-INAROH</text>
+      <path d="M54 148C54 128 63 116 74 114L76 164C64 164 54 157 54 148Z" fill="#F4C29F" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M168 118C168 108 158 104 148 108L128 118C122 121 120 128 123 134L134 156L164 144C168 137 168 126 168 118Z" fill="#F4C29F" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M148 108C141 106 135 110 133 115" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function getIntipSaldoIllustrationSvg() {
+  return `
+    <svg width="192" height="192" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto shrink-0">
+      <circle cx="120" cy="120" r="96" fill="#68B992"/>
+      <circle cx="120" cy="120" r="76" fill="#95D0B3" fill-opacity="0.45"/>
+      <rect x="80" y="26" width="80" height="154" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.6"/>
+      <rect x="86" y="34" width="68" height="134" rx="8" fill="#F8FAFC"/>
+      <text x="120" y="54" text-anchor="middle" fill="#00894C" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Al-Inaroh</text>
+      <rect x="92" y="64" width="56" height="32" rx="6" fill="#00894C"/>
+      <text x="97" y="75" fill="#D1FAE5" font-size="6.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Intip Saldo</text>
+      <text x="97" y="88" fill="#FFFFFF" font-size="8.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Rp 150.000</text>
+      <rect x="92" y="102" width="56" height="7" rx="3" fill="#E2E8F0"/>
+      <rect x="92" y="113" width="44" height="7" rx="3" fill="#E2E8F0"/>
+      <rect x="92" y="124" width="50" height="7" rx="3" fill="#E2E8F0"/>
+      <rect x="92" y="146" width="56" height="14" rx="5" fill="#00894C"/>
+      <path d="M56 154C56 132 66 118 80 116L82 174C67 174 56 165 56 154Z" fill="#F4C29F" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M186 122C186 112 175 108 164 113L140 125C134 128 132 136 136 142L148 166L180 152C185 144 186 132 186 122Z" fill="#F4C29F" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
+  `;
 }
 
 function formatRupiah(num) {
@@ -1258,6 +1713,7 @@ async function loadSantriSubData(santri, rpcPayload = null) {
     mutasiData = fetched.mutasi;
   }
 
+  state.sayaPrefs = loadSantriLocalPrefs(nisStr);
   state.dompet = dompetData;
   state.mutasiSaldo = mutasiData;
   state.tagihan = tagihanList;
@@ -1307,6 +1763,9 @@ function restoreScrollPosition(page) {
 function openModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
+  if (id === 'modalLoginForm') {
+    syncLoginFormSavedUserState();
+  }
   el.classList.add('is-open');
   refreshIcons();
 }
@@ -1317,32 +1776,461 @@ function closeModal(id) {
   el.classList.remove('is-open');
 }
 
-function openSayaSheet(mode) {
-  const titleEl = document.getElementById('modalInfoSayaTitle');
-  const bodyEl = document.getElementById('modalInfoSayaBody');
-  const s = state.activeSantri;
-  if (!titleEl || !bodyEl) return;
-
-  if (mode === 'keamanan') {
-    titleEl.textContent = 'Keamanan Akun';
-    bodyEl.innerHTML = `
-      <p>Akses wali santri dilindungi menggunakan kombinasi <strong>NIS Santri</strong> dan <strong>Tanggal Lahir (DDMMYYYY)</strong>.</p>
-      <p>Jangan bagikan data login santri kepada pihak yang tidak berkepentingan dan pastikan selalu keluar dari perangkat bersama setelah selesai digunakan.</p>
-    `;
-  } else if (mode === 'syarat') {
-    titleEl.textContent = 'Syarat & Ketentuan';
-    bodyEl.innerHTML = `
-      <p>Aplikasi Wali Santri Al-Inaroh Banat digunakan untuk memantau informasi saldo, mutasi, tagihan, serta data santri secara resmi.</p>
-      <p>Apabila terdapat perbedaan pencatatan data atau transaksi, konfirmasi dilakukan melalui pengurus resmi pondok.</p>
-    `;
-  } else {
-    titleEl.textContent = 'Tentang Aplikasi';
-    bodyEl.innerHTML = `
-      <p><strong>Aplikasi Wali Santri Al-Inaroh Banat</strong><br/><span class="font-arabic text-sm text-brand">المعهد الإنارة الإسلامي للبنات</span></p>
-      <p>Versi 1.2.2 • Pondok Pesantren Al-Inaroh${s ? ` • Santri: ${escapeHtml(s.nama)}` : ''}.</p>
-    `;
+function openPopupTentang() {
+  const el = document.getElementById('popupTentangAplikasi');
+  const metaEl = document.getElementById('tentangSantriMeta');
+  if (!el) return;
+  if (metaEl && state.activeSantri) {
+    metaEl.textContent = `${state.activeSantri.nama} • NIS ${state.activeSantri.nis}`;
   }
-  openModal('modalInfoSaya');
+  el.classList.add('is-open');
+  refreshIcons();
+}
+
+function closePopupTentang() {
+  const el = document.getElementById('popupTentangAplikasi');
+  if (!el) return;
+  el.classList.remove('is-open');
+}
+
+function openPopupLogout() {
+  const el = document.getElementById('popupKonfirmasiLogout');
+  if (!el) return;
+  el.classList.add('is-open');
+  refreshIcons();
+}
+
+function closePopupLogout() {
+  const el = document.getElementById('popupKonfirmasiLogout');
+  if (!el) return;
+  el.classList.remove('is-open');
+}
+
+function confirmLogoutAction() {
+  closePopupLogout();
+  setTimeout(() => {
+    logoutWali();
+  }, 240);
+}
+
+/* ==================== KONTROL SLIDE SERAGAM (SEPERTI QR) ==================== */
+function openSubSlideLayer(layerId, htmlContent, onAfterOpen = null) {
+  const layer = document.getElementById(layerId);
+  if (!layer) return;
+  if (slideCloseTimers[layerId]) {
+    clearTimeout(slideCloseTimers[layerId]);
+    slideCloseTimers[layerId] = null;
+  }
+  layer.innerHTML = htmlContent;
+  layer.classList.add('is-visible');
+  layer.setAttribute('aria-hidden', 'false');
+  refreshIcons();
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      layer.classList.add('is-open');
+      if (typeof onAfterOpen === 'function') onAfterOpen(layer);
+    });
+  });
+}
+
+function closeSubSlideLayer(layerId, onAfterClose = null) {
+  const layer = document.getElementById(layerId);
+  if (!layer) return;
+  layer.classList.remove('is-open');
+  layer.setAttribute('aria-hidden', 'true');
+
+  if (slideCloseTimers[layerId]) clearTimeout(slideCloseTimers[layerId]);
+  slideCloseTimers[layerId] = setTimeout(() => {
+    if (!layer.classList.contains('is-open')) {
+      layer.classList.remove('is-visible');
+      layer.innerHTML = '';
+    }
+    slideCloseTimers[layerId] = null;
+    if (typeof onAfterClose === 'function') onAfterClose();
+  }, SLIDER_ANIM_MS);
+}
+
+function closeAllSubSlideLayersImmediate() {
+  ['layerSayaLevel3', 'layerSayaLevel2', 'layerSayaLevel1'].forEach(id => {
+    if (slideCloseTimers[id]) {
+      clearTimeout(slideCloseTimers[id]);
+      slideCloseTimers[id] = null;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('is-open', 'is-visible');
+      el.innerHTML = '';
+    }
+  });
+}
+
+function renderSlideHeaderClean(title, onBackCall) {
+  return `
+    <div class="h-[58px] px-4 bg-white flex items-center justify-between shrink-0">
+      <button type="button" onclick="${onBackCall}" aria-label="Kembali" class="touch-press p-1.5 text-slate-800 flex items-center justify-center">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+      </button>
+      <h2 class="text-[15px] font-bold text-brand tracking-wide uppercase text-center truncate">${escapeHtml(title)}</h2>
+      <div class="w-8"></div>
+    </div>
+  `;
+}
+
+/* ==================== 1. PROFILE (DARI SAYA) ==================== */
+function openSayaProfileSlide() {
+  const s = state.activeSantri;
+  if (!s) return;
+  const alamatGabungan = [s.desa, s.kecamatan, s.kabupaten, s.provinsi].filter(Boolean).join(' ').trim() || '-';
+
+  const html = `
+    ${renderSlideHeaderClean('PROFILE', "closeSubSlideLayer('layerSayaLevel1')")}
+    <div class="flex-1 overflow-y-auto bg-white px-5 pt-3 pb-8 space-y-3.5">
+      <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
+        <div class="text-[13px] font-bold text-slate-800">Nama</div>
+        <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-snug">${escapeHtml(s.nama || '-')}</div>
+      </div>
+
+      <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
+        <div class="text-[13px] font-bold text-slate-800">Nama Pengguna</div>
+        <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-snug">${escapeHtml(s.nis || '-')}</div>
+      </div>
+
+      <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
+        <div class="text-[13px] font-bold text-slate-800">Alamat</div>
+        <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-relaxed">${escapeHtml(alamatGabungan)}</div>
+      </div>
+    </div>
+  `;
+  openSubSlideLayer('layerSayaLevel1', html);
+}
+
+/* ==================== 2. KEAMANAN AKUN (DARI SAYA) ==================== */
+function openKeamananAkunSlide() {
+  if (!state.activeSantri) return;
+  const html = `
+    ${renderSlideHeaderClean('KEAMANAN AKUN', "closeSubSlideLayer('layerSayaLevel1')")}
+    <div class="flex-1 overflow-y-auto bg-white px-5 pt-3 pb-8 space-y-3.5">
+      <button type="button" onclick="openPengaturanLoginBiometrikSlide()"
+        class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-4 flex items-center justify-between text-left">
+        <span class="text-[13px] font-bold text-slate-800">Pengaturan Login &amp; Biometrik</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+      </button>
+
+      <button type="button" onclick="openIntipSaldoSlide()"
+        class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-4 flex items-center justify-between text-left">
+        <span class="text-[13px] font-bold text-slate-800">Intip Saldo</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+      </button>
+    </div>
+  `;
+  openSubSlideLayer('layerSayaLevel1', html);
+}
+
+/* ==================== 2A. PENGATURAN LOGIN & BIOMETRIK ==================== */
+function buildPengaturanLoginBiometrikHtml() {
+  const prefs = state.sayaPrefs;
+  return `
+    ${renderSlideHeaderClean('PENGATURAN LOGIN & BIOMETRIK', "closeSubSlideLayer('layerSayaLevel2')")}
+    <div class="flex-1 overflow-y-auto bg-white px-5 pt-3 pb-8">
+      <div class="text-center mb-6">
+        <h3 class="text-[20px] font-bold text-slate-800 leading-snug">Pengaturan Login &amp; Biometrik</h3>
+        <p class="text-[12px] font-normal text-slate-500 mt-1">Login dan transaksi lebih cepat dan praktis!</p>
+      </div>
+
+      <div class="space-y-3.5">
+        <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
+          <span class="text-[13px] font-bold text-slate-800">Simpan Nama Pengguna</span>
+          <button type="button" role="switch" aria-checked="${prefs.simpanNamaPengguna}" onclick="togglePrefSimpanNama()"
+            class="ui-switch-btn ${prefs.simpanNamaPengguna ? 'is-on' : ''}">
+            <span class="ui-switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
+          <span class="text-[13px] font-bold text-slate-800">Login dengan Biometrik</span>
+          <button type="button" role="switch" aria-checked="${prefs.loginBiometrik}" onclick="togglePrefLoginBiometrik()"
+            class="ui-switch-btn ${prefs.loginBiometrik ? 'is-on' : ''}">
+            <span class="ui-switch-knob"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openPengaturanLoginBiometrikSlide() {
+  if (!state.activeSantri) return;
+  openSubSlideLayer('layerSayaLevel2', buildPengaturanLoginBiometrikHtml());
+}
+
+function togglePrefSimpanNama() {
+  if (!state.activeSantri) return;
+  const nextVal = !state.sayaPrefs.simpanNamaPengguna;
+  saveSantriLocalPrefs(state.activeSantri.nis, {
+    ...state.sayaPrefs,
+    simpanNamaPengguna: nextVal
+  });
+  const layer = document.getElementById('layerSayaLevel2');
+  if (layer && layer.classList.contains('is-visible')) {
+    layer.innerHTML = buildPengaturanLoginBiometrikHtml();
+    refreshIcons();
+  }
+  syncLoginFormSavedUserState();
+}
+
+async function togglePrefLoginBiometrik() {
+  if (!state.activeSantri) return;
+  if (state.sayaPrefs.loginBiometrik) {
+    saveSantriLocalPrefs(state.activeSantri.nis, {
+      ...state.sayaPrefs,
+      loginBiometrik: false
+    });
+  } else {
+    let available = isDeviceBiometricReady();
+    if (available) {
+      try {
+        available = await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      } catch (e) {
+        available = false;
+      }
+    }
+    if (!available) {
+      openModal('modalBiometricNotice');
+      return;
+    }
+    saveSantriLocalPrefs(state.activeSantri.nis, {
+      ...state.sayaPrefs,
+      loginBiometrik: true
+    });
+  }
+  const layer = document.getElementById('layerSayaLevel2');
+  if (layer && layer.classList.contains('is-visible')) {
+    layer.innerHTML = buildPengaturanLoginBiometrikHtml();
+    refreshIcons();
+  }
+}
+
+function handleLoginBiometrikButton() {
+  const saved = getSavedGlobalLogin();
+  const nisToCheck = saved?.nis || state.activeSantri?.nis || '';
+  const prefs = nisToCheck ? loadSantriLocalPrefs(nisToCheck) : state.sayaPrefs;
+  if (!prefs.loginBiometrik || !isDeviceBiometricReady()) {
+    openModal('modalBiometricNotice');
+    return;
+  }
+  openLoginFormSheet();
+}
+
+/* ==================== 2B. INTIP SALDO + S&K INTIP SALDO ==================== */
+function buildIntipSaldoPageHtml() {
+  const aktif = Boolean(state.sayaPrefs.intipSaldoAktif);
+  return `
+    ${renderSlideHeaderClean('INTIP SALDO', "closeSubSlideLayer('layerSayaLevel2')")}
+    <div class="flex-1 overflow-y-auto bg-white px-5 pt-2 pb-7 flex flex-col justify-between">
+      <div>
+        <div class="text-center">
+          <h3 class="text-[20px] font-bold text-slate-800 leading-snug">Intip Saldo</h3>
+          <p class="text-[12px] font-normal text-slate-500 mt-1">
+            Cek Saldo lebih cepat tanpa harus masuk ke halaman utama
+          </p>
+        </div>
+
+        <div class="my-6">
+          ${getIntipSaldoIllustrationSvg()}
+        </div>
+      </div>
+
+      <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
+        <span class="text-[13px] font-bold text-slate-800">Intip Saldo</span>
+        <button type="button" role="switch" aria-checked="${aktif}" onclick="handleIntipSaldoToggleClick()"
+          class="ui-switch-btn ${aktif ? 'is-on' : ''}">
+          <span class="ui-switch-knob"></span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function openIntipSaldoSlide() {
+  if (!state.activeSantri) return;
+  openSubSlideLayer('layerSayaLevel2', buildIntipSaldoPageHtml());
+}
+
+function handleIntipSaldoToggleClick() {
+  if (!state.activeSantri) return;
+  if (state.sayaPrefs.intipSaldoAktif) {
+    saveSantriLocalPrefs(state.activeSantri.nis, {
+      ...state.sayaPrefs,
+      intipSaldoAktif: false
+    });
+    const l2 = document.getElementById('layerSayaLevel2');
+    if (l2 && l2.classList.contains('is-visible')) {
+      l2.innerHTML = buildIntipSaldoPageHtml();
+      refreshIcons();
+    }
+    if (state.currentPage === 'dashboard') renderCurrentModule();
+    return;
+  }
+
+  state.intipSkScrolledBottom = false;
+  state.intipSkChecked = false;
+  openSubSlideLayer('layerSayaLevel3', buildIntipSaldoSkSlideHtml(), (layer) => {
+    const box = layer.querySelector('#intipSkScrollBox');
+    if (box) {
+      const checkBottom = () => {
+        if (box.scrollHeight - box.clientHeight <= 8 || box.scrollTop + box.clientHeight >= box.scrollHeight - 10) {
+          if (!state.intipSkScrolledBottom) {
+            state.intipSkScrolledBottom = true;
+            syncIntipSkControls();
+          }
+        }
+      };
+      box.addEventListener('scroll', checkBottom, { passive: true });
+      requestAnimationFrame(checkBottom);
+    }
+  });
+}
+
+function buildIntipSaldoSkSlideHtml() {
+  const canCheck = state.intipSkScrolledBottom;
+  const canActivate = state.intipSkScrolledBottom && state.intipSkChecked;
+
+  return `
+    ${renderSlideHeaderClean('INTIP SALDO', "closeSubSlideLayer('layerSayaLevel3')")}
+    <div class="flex-1 min-h-0 bg-white px-5 pt-1 pb-5 flex flex-col gap-3">
+      <div class="text-center shrink-0">
+        <div class="inline-flex items-center justify-center gap-1.5">
+          <h3 class="text-[19px] font-bold text-slate-800 leading-tight">Intip Saldo</h3>
+          <span class="text-[16px] leading-none" aria-hidden="true">👀</span>
+        </div>
+        <p class="text-[11.5px] font-normal text-slate-500 mt-0.5 leading-snug">
+          Anda dapat melihat saldo terkini secara cepat, dan praktis kapan pun dibutuhkan. Cukup dengan satu klik.
+        </p>
+      </div>
+
+      <div id="intipSkScrollBox" class="intip-sk-scrollbox">
+        <div class="text-[11.5px] text-slate-700 leading-relaxed whitespace-pre-line font-normal">${escapeHtml(TEKS_SK_INTIP_SALDO)}</div>
+      </div>
+
+      <div class="shrink-0 space-y-2.5">
+        <label id="intipSkAgreeLabel" class="flex items-start gap-2.5 px-1 ${canCheck ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}">
+          <input type="checkbox" id="intipSkCheckbox" ${!canCheck ? 'disabled' : ''} ${state.intipSkChecked ? 'checked' : ''}
+            onchange="handleIntipSkCheckboxChange(this.checked)"
+            class="mt-0.5 w-4 h-4 rounded border-slate-400 text-brand focus:ring-brand" />
+          <span class="text-[11px] text-slate-600 leading-snug">
+            Pastikan anda sudah membaca syarat dan ketentuan sebelum melanjutkan proses intip saldo
+          </span>
+        </label>
+
+        <button type="button" id="intipSkActivateBtn" ${!canActivate ? 'disabled' : ''} onclick="confirmActivateIntipSaldo()"
+          class="w-full py-3 rounded-[12px] text-xs font-bold transition-colors ${canActivate ? 'bg-brand text-white touch-press' : 'bg-[#D6D8DC] text-white cursor-not-allowed'}">
+          Aktifkan
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function syncIntipSkControls() {
+  const labelEl = document.getElementById('intipSkAgreeLabel');
+  const cbEl = document.getElementById('intipSkCheckbox');
+  const btnEl = document.getElementById('intipSkActivateBtn');
+  if (labelEl) {
+    labelEl.classList.toggle('opacity-50', !state.intipSkScrolledBottom);
+    labelEl.classList.toggle('cursor-not-allowed', !state.intipSkScrolledBottom);
+    labelEl.classList.toggle('cursor-pointer', state.intipSkScrolledBottom);
+  }
+  if (cbEl) {
+    cbEl.disabled = !state.intipSkScrolledBottom;
+    cbEl.checked = state.intipSkChecked;
+  }
+  const canActivate = state.intipSkScrolledBottom && state.intipSkChecked;
+  if (btnEl) {
+    btnEl.disabled = !canActivate;
+    btnEl.className = `w-full py-3 rounded-[12px] text-xs font-bold transition-colors ${
+      canActivate ? 'bg-brand text-white touch-press' : 'bg-[#D6D8DC] text-white cursor-not-allowed'
+    }`;
+  }
+}
+
+function handleIntipSkCheckboxChange(checked) {
+  if (!state.intipSkScrolledBottom) return;
+  state.intipSkChecked = Boolean(checked);
+  syncIntipSkControls();
+}
+
+function confirmActivateIntipSaldo() {
+  if (!state.intipSkScrolledBottom || !state.intipSkChecked || !state.activeSantri) return;
+  saveSantriLocalPrefs(state.activeSantri.nis, {
+    ...state.sayaPrefs,
+    intipSaldoAktif: true
+  });
+
+  const l2 = document.getElementById('layerSayaLevel2');
+  if (l2 && l2.classList.contains('is-visible')) {
+    l2.innerHTML = buildIntipSaldoPageHtml();
+    refreshIcons();
+  }
+  if (state.currentPage === 'dashboard') {
+    renderCurrentModule();
+  }
+  closeSubSlideLayer('layerSayaLevel3');
+}
+
+/* ==================== 3. SYARAT & KETENTUAN (DARI SAYA) ==================== */
+function openSyaratKetentuanSlide() {
+  if (!state.activeSantri) return;
+  const html = `
+    ${renderSlideHeaderClean('SYARAT & KETENTUAN', "closeSubSlideLayer('layerSayaLevel1')")}
+    <div class="flex-1 overflow-y-auto bg-white px-4 pt-2 pb-8">
+      <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[16px] p-4 space-y-3">
+        <div class="text-center pb-2 border-b border-slate-200">
+          <div class="text-base font-bold text-[#1E3A8A] tracking-wide">KEBIJAKAN PRIVASI</div>
+          <div class="text-[11px] font-semibold text-brand mt-0.5">AL-INAROH BANAT</div>
+        </div>
+        <div class="text-[11.5px] text-slate-700 leading-relaxed whitespace-pre-line font-normal">${escapeHtml(TEKS_SYARAT_KETENTUAN_SAYA)}</div>
+      </div>
+    </div>
+  `;
+  openSubSlideLayer('layerSayaLevel1', html);
+}
+
+/* ==================== 4. NOTIFIKASI & INFO (SLIDE DARI HEADER UTAMA) ==================== */
+function openNotifikasiSlidePage() {
+  const s = state.activeSantri;
+  if (!s) return;
+  const infoItems = getFilteredInformasiForSantri(s);
+
+  const itemsHtml = infoItems.length
+    ? infoItems.map(item => `
+        <div class="py-2 flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 pr-2">
+            <div class="text-[12px] font-bold text-slate-800 leading-snug">
+              ${escapeHtml(item.judul || 'Informasi')}
+            </div>
+            <div class="text-[11px] font-normal text-slate-600 leading-relaxed mt-0.5">
+              ${escapeHtml(item.isi || '-')}
+            </div>
+          </div>
+          <div class="text-[10.5px] font-light text-slate-400 shrink-0 mt-0.5">
+            ${escapeHtml(item.tanggal || '-')}
+          </div>
+        </div>
+      `).join('')
+    : `
+        <div class="py-6 text-center text-xs text-slate-400">
+          Belum ada informasi terbaru.
+        </div>
+      `;
+
+  const html = `
+    ${renderSlideHeaderClean('Notifikasi & Info', "closeSubSlideLayer('layerSayaLevel1')")}
+    <div class="flex-1 overflow-y-auto bg-white px-4 pt-2 pb-8">
+      ${itemsHtml}
+    </div>
+  `;
+  openSubSlideLayer('layerSayaLevel1', html);
 }
 
 function setLoginError(msg) {
@@ -1363,11 +2251,16 @@ function openLoginFormSheet() {
   openModal('modalLoginForm');
 }
 
-/* ==================== HALAMAN PENUH QR NIS SANTRI (SLIDE SLIDER SATU LEMBAR) ==================== */
+/* ==================== HALAMAN PENUH QR NIS SANTRI ==================== */
 function openQrSantriFullPage() {
   const s = state.activeSantri;
   const overlay = document.getElementById('qrSliderPageOverlay');
   if (!s || !overlay) return;
+
+  if (slideCloseTimers['qrSliderPageOverlay']) {
+    clearTimeout(slideCloseTimers['qrSliderPageOverlay']);
+    slideCloseTimers['qrSliderPageOverlay'] = null;
+  }
 
   const wrap = document.getElementById('qrFullCanvasWrap');
   const namaEl = document.getElementById('qrFullSantriNama');
@@ -1404,11 +2297,13 @@ function closeQrSliderPage() {
   const overlay = document.getElementById('qrSliderPageOverlay');
   if (!overlay) return;
   overlay.classList.remove('is-open');
-  setTimeout(() => {
+  if (slideCloseTimers['qrSliderPageOverlay']) clearTimeout(slideCloseTimers['qrSliderPageOverlay']);
+  slideCloseTimers['qrSliderPageOverlay'] = setTimeout(() => {
     if (!overlay.classList.contains('is-open')) {
       overlay.classList.remove('is-visible');
     }
-  }, 660);
+    slideCloseTimers['qrSliderPageOverlay'] = null;
+  }, SLIDER_ANIM_MS);
 }
 
 function copyNisSantri(nis) {
@@ -1436,6 +2331,7 @@ function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
 }
 
 function toggleSaldoVisibility() {
+  if (state.sayaPrefs?.intipSaldoAktif) return;
   const valueEl = document.getElementById('saldoValueText');
   const eyeEl = document.getElementById('saldoEyeIcon');
   if (!valueEl || !eyeEl) return;
@@ -1459,7 +2355,7 @@ function toggleSaldoVisibility() {
   }, 2000);
 }
 
-/* ==================== SKELETON SATU LAYAR (2 DETIK SATU KALI LEWAT) ==================== */
+/* ==================== SKELETON SATU LAYAR ==================== */
 function renderMutasiSweepSkeletonHtml() {
   const rows = Array.from({ length: 10 }, (_, idx) => {
     const w1 = idx % 2 === 0 ? 'w-[84%]' : 'w-[78%]';
@@ -1531,7 +2427,7 @@ function startPageSweep(targetKey) {
   }
 }
 
-/* ==================== LOGIN -> DASHBOARD (STACK SLIDE DI ATAS BACKDROP GELAP) ==================== */
+/* ==================== LOGIN -> DASHBOARD ==================== */
 function playStackSlideToDashboard() {
   const slideOverlay = document.getElementById('stackSlideOverlay');
   const slideHeader = document.getElementById('stackSlideHeader');
@@ -1580,7 +2476,9 @@ async function handleWaliLoginSubmit(e) {
   e.preventDefault();
   if (state.isLoading) return;
 
-  const nisRaw = (document.getElementById('loginNis').value || '').trim();
+  const savedLogin = getSavedGlobalLogin();
+  const nisInputEl = document.getElementById('loginNis');
+  const nisRaw = (savedLogin?.nis || nisInputEl?.value || '').trim();
   const nisInput = nisRaw.toLowerCase();
   const tglInputDigits = (document.getElementById('loginTglLahir').value || '').replace(/\D/g, '');
 
@@ -1643,6 +2541,8 @@ async function handleWaliLoginSubmit(e) {
 }
 
 function logoutWali() {
+  closeAllSubSlideLayersImmediate();
+  closeQrSliderPage();
   state.activeSantri = null;
   state.dompet = { nis: '', saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
   state.mutasiSaldo = [];
@@ -1661,8 +2561,8 @@ function logoutWali() {
   state.sayaSweeping = false;
   state.mutasiSweeping = false;
   state.tagihanSweeping = false;
+  state.sayaPrefs = { simpanNamaPengguna: false, loginBiometrik: false, intipSaldoAktif: false };
   state.isLoading = false;
-  closeQrSliderPage();
   applySessionShell();
   renderCurrentModule();
 }
@@ -1813,9 +2713,29 @@ function navigateTo(page, options = {}) {
 
 function goBackPage() {
   if (!state.activeSantri) return;
+  const l3 = document.getElementById('layerSayaLevel3');
+  if (l3 && l3.classList.contains('is-open')) {
+    closeSubSlideLayer('layerSayaLevel3');
+    return;
+  }
+  const l2 = document.getElementById('layerSayaLevel2');
+  if (l2 && l2.classList.contains('is-open')) {
+    closeSubSlideLayer('layerSayaLevel2');
+    return;
+  }
+  const l1 = document.getElementById('layerSayaLevel1');
+  if (l1 && l1.classList.contains('is-open')) {
+    closeSubSlideLayer('layerSayaLevel1');
+    return;
+  }
   const qrOverlay = document.getElementById('qrSliderPageOverlay');
   if (qrOverlay && qrOverlay.classList.contains('is-open')) {
     closeQrSliderPage();
+    return;
+  }
+  const openPopup = document.querySelector('.center-popup-backdrop.is-open');
+  if (openPopup) {
+    openPopup.classList.remove('is-open');
     return;
   }
   const openClean = document.querySelector('.modal-backdrop-clean.is-open');
@@ -1918,8 +2838,8 @@ function renderLoginPage(container) {
             class="touch-press flex-1 h-[52px] rounded-[14px] text-sm font-semibold bg-brand hover:bg-brand-dark text-white flex items-center justify-center">
             MASUK
           </button>
-          <button type="button" disabled aria-label="Login Biometrik (Nonaktif)"
-            class="w-[52px] h-[52px] rounded-[14px] bg-brand/60 text-white flex items-center justify-center cursor-not-allowed opacity-75">
+          <button type="button" onclick="handleLoginBiometrikButton()" aria-label="Login dengan Biometrik"
+            class="touch-press w-[52px] h-[52px] rounded-[14px] bg-brand hover:bg-brand-dark text-white flex items-center justify-center">
             <i data-lucide="scan-face" class="w-6 h-6"></i>
           </button>
         </div>
@@ -1956,7 +2876,7 @@ function renderInfoCarouselHtml(infoItems) {
     const item = infoItems[0];
     return `
       <div class="info-slide-single">
-        <div onclick="navigateTo('informasi')" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5">
+        <div onclick="openNotifikasiSlidePage()" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold truncate">${escapeHtml(item.judul || 'Informasi')}</span>
             <span class="text-[10px] font-normal text-white/80 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
@@ -1973,7 +2893,7 @@ function renderInfoCarouselHtml(infoItems) {
       <div id="infoCarouselTrack" class="info-carousel-track" style="transform: translateX(calc(6% - ${activeIdx * 88}%));">
         ${infoItems.map((item, i) => `
           <div class="info-slide ${i === activeIdx ? 'is-center' : ''}" data-info-idx="${i}">
-            <div onclick="navigateTo('informasi')" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5 h-full">
+            <div onclick="openNotifikasiSlidePage()" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5 h-full">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-semibold truncate">${escapeHtml(item.judul || 'Informasi')}</span>
                 <span class="text-[10px] font-normal text-white/80 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
@@ -2046,6 +2966,8 @@ function renderDashboardWali(container) {
   const sisaTunggakan = Math.max(0, totalTagihan - totalTerbayar);
   const infoItems = getFilteredInformasiForSantri(s);
   const tunggakanDisplay = formatRupiah(sisaTunggakan);
+  const intipAktif = Boolean(state.sayaPrefs?.intipSaldoAktif);
+  const effectiveHidden = intipAktif ? false : state.hideSaldo;
 
   const gridMenus = [
     { page: 'biodata', iconKey: 'santri', label: 'DATA SANTRI', enabled: true },
@@ -2054,7 +2976,7 @@ function renderDashboardWali(container) {
     { page: 'riwayat', iconKey: 'bayar', label: 'BAYAR', enabled: state.pembayaran.length > 0 },
     { page: 'raport', iconKey: 'raport', label: 'RAPORT', enabled: state.raport.length > 0 },
     { page: 'catatan', iconKey: 'catatan', label: 'CATATAN', enabled: state.riwayatSantri.length > 0 },
-    { page: 'informasi', iconKey: 'info', label: 'INFO', enabled: true },
+    { action: 'openNotifikasiSlidePage()', iconKey: 'info', label: 'INFO', enabled: true },
     { action: "openModal('modalKomplain')", iconKey: 'bantuan', label: 'BANTUAN', enabled: true }
   ];
 
@@ -2079,10 +3001,12 @@ function renderDashboardWali(container) {
               <div>
                 <div class="text-[12px] font-normal text-white/85 mb-1">Saldo Santri</div>
                 <div class="flex items-center gap-2 min-h-[26px]">
-                  <span id="saldoValueText" class="text-[17px] font-bold tracking-tight leading-none">${getSaldoMarkup(state.hideSaldo, state.saldoSweeping, false)}</span>
-                  <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 flex items-center justify-center shrink-0">
-                    <i id="saldoEyeIcon" data-lucide="${state.hideSaldo ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
-                  </button>
+                  <span id="saldoValueText" class="text-[17px] font-bold tracking-tight leading-none">${getSaldoMarkup(effectiveHidden, state.saldoSweeping, false)}</span>
+                  ${!intipAktif ? `
+                    <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 flex items-center justify-center shrink-0">
+                      <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
                 </div>
               </div>
               <div class="text-right">
@@ -2157,7 +3081,7 @@ function renderDashboardWali(container) {
         <div class="space-y-2.5 pt-1">
           <div class="flex items-center justify-between px-0.5">
             <h3 class="text-[13px] font-semibold text-slate-800">Papan Informasi</h3>
-            <button type="button" onclick="navigateTo('informasi')" class="touch-press text-[12px] font-medium text-brand px-1 py-0.5">Lihat Semua</button>
+            <button type="button" onclick="openNotifikasiSlidePage()" class="touch-press text-[12px] font-medium text-brand px-1 py-0.5">Lihat Semua</button>
           </div>
           ${renderInfoCarouselHtml(infoItems)}
         </div>
@@ -2170,7 +3094,6 @@ function renderDashboardWali(container) {
   bindInfoCarouselSwipe();
 }
 
-/* ==================== HEADER SUB-HALAMAN ==================== */
 function renderSubHeader(title, subtitle = '') {
   return `
     <div class="sticky top-0 z-30 bg-white px-4 h-[58px] flex items-center gap-3">
@@ -2540,18 +3463,24 @@ function renderInformasiPage(container) {
   const s = state.activeSantri;
   const infoItems = getFilteredInformasiForSantri(s);
   container.innerHTML = `
-    <section class="min-h-full bg-brand-bg">
-      ${renderSubHeader('Notifikasi & Info', `${infoItems.length} pengumuman`)}
-      <div class="p-4 space-y-2.5">
-        ${infoItems.length ? infoItems.map(item => `
-          <div class="touch-press bg-white rounded-[14px] p-4 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold text-brand">${escapeHtml(item.judul || 'Informasi')}</div>
-              <span class="text-[10px] font-normal text-slate-400 shrink-0">${escapeHtml(item.tanggal || '-')}</span>
+    <section class="min-h-full bg-white">
+      <div class="bg-white px-4 h-[58px] flex items-center justify-between">
+        <button type="button" onclick="goBackPage()" aria-label="Kembali" class="touch-press p-1.5 text-slate-800 flex items-center justify-center">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-[15px] font-bold text-brand text-center truncate">Notifikasi &amp; Info</h2>
+        <div class="w-8"></div>
+      </div>
+      <div class="px-4 pt-2 pb-8">
+        ${infoItems.map(item => `
+          <div class="py-2 flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1 pr-2">
+              <div class="text-[12px] font-bold text-slate-800 leading-snug">${escapeHtml(item.judul || 'Informasi')}</div>
+              <p class="text-[11px] font-normal text-slate-600 leading-relaxed mt-0.5">${escapeHtml(item.isi || '-')}</p>
             </div>
-            <p class="text-xs font-normal text-slate-600 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
+            <span class="text-[10.5px] font-light text-slate-400 shrink-0 mt-0.5">${escapeHtml(item.tanggal || '-')}</span>
           </div>
-        `).join('') : ``}
+        `).join('')}
       </div>
     </section>
   `;
@@ -2592,12 +3521,12 @@ function renderProfilSaya(container) {
   if (!s) return;
 
   const menuRows = [
-    { iconType: 'profil', action: "navigateTo('biodata')", label: 'Profil', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'keamanan', action: "openSayaSheet('keamanan')", label: 'Keamanan Akun', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+    { iconType: 'profil', action: 'openSayaProfileSlide()', label: 'Profil', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+    { iconType: 'keamanan', action: 'openKeamananAkunSlide()', label: 'Keamanan Akun', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
     { iconType: 'bantuan', action: "openModal('modalKomplain')", label: 'Pusat Bantuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'syarat', action: "openSayaSheet('syarat')", label: 'Syarat & Ketentuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'tentang', action: "openSayaSheet('tentang')", label: 'Tentang Aplikasi', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
-    { iconType: 'logout', action: 'logoutWali()', label: 'Logout', textClass: 'text-rose-600', chevronClass: 'text-rose-300' }
+    { iconType: 'syarat', action: 'openSyaratKetentuanSlide()', label: 'Syarat & Ketentuan', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+    { iconType: 'tentang', action: 'openPopupTentang()', label: 'Tentang Aplikasi', textClass: 'text-slate-700', chevronClass: 'text-slate-400' },
+    { iconType: 'logout', action: 'openPopupLogout()', label: 'Logout', textClass: 'text-rose-600', chevronClass: 'text-rose-300' }
   ];
 
   const fotoHtml = s.foto
@@ -2641,7 +3570,11 @@ function renderProfilSaya(container) {
         </div>
       </div>
 
-      <div class="px-4 py-4 space-y-3 bg-[#F5F6F8]">
+      <div class="px-4 pt-4 pb-1 flex flex-col items-center">
+        ${getHandPhoneIllustrationSvg()}
+      </div>
+
+      <div class="px-4 py-3 space-y-3 bg-[#F5F6F8]">
         ${menuRows.map(r => `
           <button type="button" onclick="${r.action}"
             class="touch-press w-full bg-white rounded-[12px] px-4 py-3.5 flex items-center justify-between text-left">
@@ -2682,9 +3615,29 @@ function renderCurrentModule() {
 
 window.addEventListener('popstate', () => {
   if (!state.activeSantri) return;
+  const l3 = document.getElementById('layerSayaLevel3');
+  if (l3 && l3.classList.contains('is-open')) {
+    closeSubSlideLayer('layerSayaLevel3');
+    return;
+  }
+  const l2 = document.getElementById('layerSayaLevel2');
+  if (l2 && l2.classList.contains('is-open')) {
+    closeSubSlideLayer('layerSayaLevel2');
+    return;
+  }
+  const l1 = document.getElementById('layerSayaLevel1');
+  if (l1 && l1.classList.contains('is-open')) {
+    closeSubSlideLayer('layerSayaLevel1');
+    return;
+  }
   const qrOverlay = document.getElementById('qrSliderPageOverlay');
   if (qrOverlay && qrOverlay.classList.contains('is-open')) {
     closeQrSliderPage();
+    return;
+  }
+  const openPopup = document.querySelector('.center-popup-backdrop.is-open');
+  if (openPopup) {
+    openPopup.classList.remove('is-open');
     return;
   }
   const openClean = document.querySelector('.modal-backdrop-clean.is-open');
