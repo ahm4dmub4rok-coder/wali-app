@@ -202,25 +202,40 @@ body.is-login-mode #smoothScrollRoot {
 
 .font-arabic { font-family: 'Amiri', serif; }
 
-/* Animasi satu kali lewat lembut (durasi 2 detik) */
+/* Animasi satu kali lewat lembut (durasi 2 detik) + kemunculan konten lembut */
 @keyframes singleSweepLight {
   0% {
-    background-position: 135% 0;
+    background-position: 140% 0;
   }
   100% {
-    background-position: -135% 0;
+    background-position: -140% 0;
   }
+}
+
+@keyframes gentleContentReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gentle-reveal {
+  animation: gentleContentReveal 0.65s var(--smooth-ease) both;
 }
 
 .sweep-once-saldo {
   display: inline-block;
-  width: 124px;
+  width: 128px;
   height: 18px;
   border-radius: 6px;
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.78) 50%,
     rgba(255, 255, 255, 0.22) 100%
   );
   background-size: 220% 100%;
@@ -229,13 +244,13 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 .sweep-once-saya-line {
-  height: 11px;
+  height: 12px;
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(255, 255, 255, 0.22) 100%
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0.24) 100%
   );
   background-size: 220% 100%;
   background-repeat: no-repeat;
@@ -257,7 +272,7 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 .sweep-once-tagihan-bar {
-  height: 12px;
+  height: 13px;
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
@@ -924,7 +939,7 @@ let state = {
   },
   mutasiSaldo: [],
   mutasiStartDate: '2026-06-01',
-  mutasiEndDate: '2026-06-30',
+  mutasiEndDate: '2026-12-31',
   mutasiSelectedMonth: null,
   mutasiFilterMode: 'none',
   tagihan: [],
@@ -1404,17 +1419,18 @@ function copyNisSantri(nis) {
   }
 }
 
-function getSaldoMarkup(hidden, sweeping = false) {
+function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
   if (sweeping) {
     return `<span class="sweep-once-saldo" aria-label="Memuat saldo"></span>`;
   }
+  const revClass = reveal ? 'gentle-reveal inline-flex' : 'inline-flex';
   if (hidden) {
-    return `<span class="saldo-masked-wrap"><span>Rp</span><span class="saldo-stars">***********</span></span>`;
+    return `<span class="${revClass}"><span class="saldo-masked-wrap"><span>Rp</span><span class="saldo-stars">***********</span></span></span>`;
   }
-  return `<span>${formatRupiah(state.dompet?.saldo || 0)}</span>`;
+  return `<span class="${revClass}"><span>${formatRupiah(state.dompet?.saldo || 0)}</span></span>`;
 }
 
-/* Unhide / hide saldo: satu kali lewat lembut selama 2 detik, lalu tampil */
+/* Unhide / hide saldo: satu kali lewat lembut selama 2 detik, lalu muncul lembut */
 function toggleSaldoVisibility() {
   const valueEl = document.getElementById('saldoValueText');
   const eyeEl = document.getElementById('saldoEyeIcon');
@@ -1427,21 +1443,21 @@ function toggleSaldoVisibility() {
 
   const nextHidden = !state.hideSaldo;
   state.saldoSweeping = true;
-  valueEl.innerHTML = getSaldoMarkup(nextHidden, true);
+  valueEl.innerHTML = getSaldoMarkup(nextHidden, true, false);
 
   saldoSweepTimer = setTimeout(() => {
     state.hideSaldo = nextHidden;
     state.saldoSweeping = false;
-    valueEl.innerHTML = getSaldoMarkup(nextHidden, false);
+    valueEl.innerHTML = getSaldoMarkup(nextHidden, false, true);
     eyeEl.setAttribute('data-lucide', nextHidden ? 'eye-off' : 'eye');
     refreshIcons();
     saldoSweepTimer = null;
   }, 2000);
 }
 
-/* ==================== SKELETON SATU LAYAR (2 DETIK SATU KALI LEWAT) ==================== */
+/* ==================== SKELETON SATU LEMBAR (2 DETIK SATU KALI LEWAT) ==================== */
 function renderMutasiSweepSkeletonHtml() {
-  const rows = Array.from({ length: 7 }, (_, idx) => {
+  const rows = Array.from({ length: 8 }, (_, idx) => {
     const w1 = idx % 2 === 0 ? 'w-[84%]' : 'w-[78%]';
     const w2 = idx % 2 === 0 ? 'w-[70%]' : 'w-[74%]';
     const w3 = idx % 2 === 0 ? 'w-[42%]' : 'w-[38%]';
@@ -1460,11 +1476,11 @@ function renderMutasiSweepSkeletonHtml() {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1">${rows}</div>`;
+  return `<div class="bg-white px-4 py-1 min-h-[420px]">${rows}</div>`;
 }
 
 function renderTagihanSweepSkeletonHtml() {
-  const rows = Array.from({ length: 6 }, (_, idx) => {
+  const rows = Array.from({ length: 8 }, (_, idx) => {
     const w1 = idx % 2 === 0 ? 'w-[76%]' : 'w-[68%]';
     const w2 = idx % 2 === 0 ? 'w-[48%]' : 'w-[54%]';
     return `
@@ -1480,7 +1496,7 @@ function renderTagihanSweepSkeletonHtml() {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1">${rows}</div>`;
+  return `<div class="bg-white px-4 py-1 min-h-[420px]">${rows}</div>`;
 }
 
 function startPageSweep(targetKey) {
@@ -2058,7 +2074,7 @@ function renderDashboardWali(container) {
               <div>
                 <div class="text-[12px] font-normal text-white/85 mb-1">Saldo Santri</div>
                 <div class="flex items-center gap-2 min-h-[26px]">
-                  <span id="saldoValueText" class="text-[17px] font-bold tracking-tight leading-none">${getSaldoMarkup(state.hideSaldo, state.saldoSweeping)}</span>
+                  <span id="saldoValueText" class="text-[17px] font-bold tracking-tight leading-none">${getSaldoMarkup(state.hideSaldo, state.saldoSweeping, false)}</span>
                   <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 flex items-center justify-center shrink-0">
                     <i id="saldoEyeIcon" data-lucide="${state.hideSaldo ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
                   </button>
@@ -2217,12 +2233,12 @@ function renderRiwayatMutasiSaldoWali(container) {
 
   container.innerHTML = `
     <section class="min-h-full bg-white">
-      <div class="bg-brand px-3.5 pt-4 pb-4 text-white">
+      <div class="bg-brand px-3.5 pt-5 pb-6 text-white">
         <div class="text-center">
           <h1 class="text-[17px] font-bold tracking-tight leading-snug text-white">Mutasi</h1>
         </div>
 
-        <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-3.5 items-stretch">
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 items-stretch">
           <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
             ${getColoredCalendarSvg()}
             <div class="min-w-0 flex-1 text-left">
@@ -2263,9 +2279,9 @@ function renderRiwayatMutasiSaldoWali(container) {
       <div id="mutasiBoardArea" class="bg-white">
         ${state.mutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
           rowsWithSaldo.length ? `
-            <div class="px-4">
+            <div class="px-4 gentle-reveal">
               ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
-                <div class="py-2.5 flex items-start justify-between gap-3">
+                <div class="py-2 flex items-start justify-between gap-3">
                   <div class="min-w-0 flex-1 pr-2">
                     <div class="text-[12px] font-bold text-slate-800 leading-snug">
                       ${escapeHtml(item.keterangan || (masuk ? 'TOP UP :: Penambahan saldo santri' : 'TRANSAKSI :: Pembelian kebutuhan santri'))}
@@ -2379,14 +2395,14 @@ function renderTagihanWali(container) {
       <div class="bg-white">
         ${state.tagihanSweeping ? renderTagihanSweepSkeletonHtml() : (
           filtered.length ? `
-            <div class="px-4">
+            <div class="px-4 gentle-reveal">
               ${filtered.map(t => {
                 const nom = Number(t.nominal || 0);
                 const bay = Number(t.terbayar || 0);
                 const sT = Math.max(0, nom - bay);
                 const lunas = sT <= 0;
                 return `
-                  <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div class="py-2 flex items-center justify-between gap-3">
                     <div class="min-w-0 flex-1">
                       <div class="text-[12px] font-bold text-slate-800 truncate">${escapeHtml(t.keterangan || 'Syahriah Bulan Desember')}</div>
                       <div class="text-[10.5px] font-light text-slate-500 mt-0.5 truncate">Periode ${escapeHtml(t.periode || '-')}</div>
@@ -2568,8 +2584,8 @@ function renderProfilSaya(container) {
        </div>`;
 
   container.innerHTML = `
-    <section class="bg-white">
-      <div class="bg-[#00894C] px-4 pt-3 pb-3 text-white">
+    <section class="min-h-full bg-[#F5F6F8]">
+      <div class="bg-[#00894C] px-4 pt-6 pb-8 text-white">
         <div class="saya-santri-card rounded-[14px] px-3.5 py-2.5 border border-white/15 flex items-stretch justify-between gap-2.5">
           <div class="relative z-10 flex flex-col justify-between min-w-0 py-0.5">
             <div class="text-[10.5px] font-light text-white/85 leading-none">Kartu Santri Digital</div>
@@ -2585,22 +2601,24 @@ function renderProfilSaya(container) {
           </div>
         </div>
 
-        <div class="mt-2 bg-white/10 rounded-[12px] px-3 py-3 flex flex-col items-center justify-center text-center min-h-[60px]">
+        <div class="mt-4 px-2 py-2.5 flex flex-col items-center justify-center text-center min-h-[72px]">
           ${state.sayaSweeping ? `
-            <div class="w-40 saya-sweep-line mb-1.5"></div>
-            <div class="w-28 saya-sweep-line"></div>
+            <div class="w-40 sweep-once-saya-line mb-2"></div>
+            <div class="w-28 sweep-once-saya-line"></div>
           ` : `
-            <div class="text-[13.5px] font-bold uppercase tracking-wide text-white truncate max-w-full leading-tight">
-              ${escapeHtml(s.nama)}
-            </div>
-            <div class="text-[11px] font-light text-white/90 mt-0.5 leading-tight">
-              NIS ${escapeHtml(s.nis)} • Kelas ${escapeHtml(s.kelas || '-')}
+            <div class="gentle-reveal flex flex-col items-center justify-center">
+              <div class="text-[13.5px] font-bold uppercase tracking-wide text-white truncate max-w-full leading-tight">
+                ${escapeHtml(s.nama)}
+              </div>
+              <div class="text-[11px] font-light text-white/90 mt-1 leading-tight">
+                NIS ${escapeHtml(s.nis)} • Kelas ${escapeHtml(s.kelas || '-')}
+              </div>
             </div>
           `}
         </div>
       </div>
 
-      <div class="px-4 py-3 space-y-2.5 bg-[#F5F6F8]">
+      <div class="px-4 py-4 space-y-3 bg-[#F5F6F8]">
         ${menuRows.map(r => `
           <button type="button" onclick="${r.action}"
             class="touch-press w-full bg-white rounded-[12px] px-4 py-3.5 flex items-center justify-between text-left">
