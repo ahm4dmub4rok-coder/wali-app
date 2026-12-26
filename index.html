@@ -694,7 +694,7 @@ body.is-login-mode #smoothScrollRoot {
   transform: translateY(0);
 }
 
-/* Pop-up Tengah Halus (Tentang Aplikasi & Konfirmasi Logout) */
+/* Pop-up Tengah Halus (Pusat Bantuan, Tentang Aplikasi & Konfirmasi Logout) */
 .center-popup-backdrop {
   position: fixed;
   inset: 0;
@@ -714,10 +714,10 @@ body.is-login-mode #smoothScrollRoot {
 }
 .center-popup-card {
   width: 100%;
-  max-width: 340px;
+  max-width: 344px;
   background: #F8FAFC;
   border-radius: 22px;
-  padding: 24px 20px 20px;
+  padding: 22px 18px 18px;
   text-align: center;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
   opacity: 0;
@@ -903,42 +903,45 @@ body.is-login-mode #smoothScrollRoot {
   </div>
 </div>
 
-<!-- BOTTOM SHEET: KONTAK RESMI PENGURUS -->
-<div id="modalKomplain" class="modal-backdrop-clean" onclick="if(event.target===this) closeModal('modalKomplain')">
-  <div class="modal-sheet-panel space-y-4">
-    <div class="w-12 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
-    <div class="flex items-center justify-between">
-      <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
-        <span class="w-8 h-8 rounded-full bg-brand-light text-brand flex items-center justify-center">
-          <i data-lucide="phone-call" class="w-4 h-4"></i>
-        </span>
-        Pusat Bantuan Pengurus
-      </h3>
-      <button type="button" onclick="closeModal('modalKomplain')" class="touch-press w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+<!-- POP-UP TENGAH: PUSAT BANTUAN PENGURUS -->
+<div id="modalKomplain" class="center-popup-backdrop" onclick="if(event.target===this) closeModal('modalKomplain')">
+  <div class="center-popup-card space-y-3.5">
+    <div class="w-16 h-16 rounded-full bg-[#E6F5EE] text-brand flex items-center justify-center mx-auto">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 2.5C6.81 2.5 2.6 6.62 2.6 11.7C2.6 13.72 3.27 15.65 4.5 17.24L3.2 21.5L7.62 20.22C9.13 20.99 10.55 21.4 12 21.4C17.19 21.4 21.4 17.28 21.4 12.2C21.4 6.62 17.19 2.5 12 2.5Z" fill="#25D366"/>
+        <path d="M16.45 14.78C16.21 15.46 15.23 16.03 14.57 16.17C14.12 16.26 13.53 16.33 11.55 15.51C9.03 14.47 7.41 11.94 7.28 11.77C7.16 11.6 6.26 10.41 6.26 9.18C6.26 7.95 6.9 7.35 7.13 7.1C7.36 6.85 7.64 6.79 7.82 6.79C8 6.79 8.18 6.8 8.34 6.81C8.51 6.82 8.74 6.75 8.97 7.3C9.2 7.85 9.75 9.18 9.82 9.32C9.89 9.46 9.94 9.63 9.84 9.82C9.75 10.01 9.7 10.13 9.56 10.29C9.42 10.45 9.27 10.65 9.15 10.77C9.01 10.91 8.86 11.06 9.03 11.35C9.2 11.64 9.79 12.6 10.66 13.38C11.78 14.38 12.72 14.69 13.01 14.83C13.3 14.97 13.47 14.95 13.64 14.76C13.81 14.57 14.37 13.92 14.56 13.63C14.75 13.34 14.94 13.39 15.2 13.49C15.46 13.59 16.85 14.27 17.14 14.42C17.43 14.57 17.62 14.64 17.69 14.76C17.76 14.88 17.76 15.45 17.52 16.13L16.45 14.78Z" fill="#FFFFFF"/>
+      </svg>
     </div>
 
-    <div class="bg-amber-50 border border-amber-200 rounded-[14px] p-3.5 flex gap-3 items-start">
-      <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-      <p class="text-xs text-amber-900 leading-relaxed font-normal">
-        Hati-hati terhadap telepon atau WhatsApp yang mengatasnamakan pengurus. Selalu konfirmasi informasi tagihan, pembayaran, maupun data santri ke kontak resmi di bawah ini.
-      </p>
+    <div class="space-y-2">
+      <h3 class="text-base font-bold text-slate-800">Pusat Bantuan Pengurus</h3>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-[14px] p-3 flex gap-2.5 items-start text-left">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+        <p class="text-[11px] text-amber-900 leading-relaxed font-normal">
+          Hati-hati terhadap telepon atau WhatsApp yang mengatasnamakan pengurus. Selalu konfirmasi informasi tagihan, pembayaran, maupun data santri ke kontak resmi di bawah ini.
+        </p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-[14px] py-2.5 px-3 text-center">
+        <div class="text-[10.5px] font-normal text-slate-500 mb-0.5">Nomor Resmi Admin / Pengurus</div>
+        <div class="text-[17px] font-semibold tracking-wide text-brand">081230072879</div>
+      </div>
     </div>
 
-    <div class="bg-brand-bg border border-slate-200 rounded-[14px] py-3.5 px-4 text-center">
-      <div class="text-[11px] font-normal text-slate-500 mb-0.5">Nomor Resmi Admin / Pengurus</div>
-      <div class="text-xl font-semibold tracking-wide text-brand">081230072879</div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-3 pt-1">
-      <a href="tel:081230072879" class="touch-press py-3 rounded-[14px] text-xs font-medium bg-slate-100 text-slate-800 flex items-center justify-center gap-2">
-        <i data-lucide="phone" class="w-4 h-4 text-brand"></i> Telepon
+    <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+      <a href="tel:081230072879" class="touch-press py-2.5 rounded-[12px] text-xs font-semibold bg-[#ECEEF2] text-slate-800 flex items-center justify-center gap-1.5">
+        <i data-lucide="phone" class="w-3.5 h-3.5 text-brand"></i> Telepon
       </a>
-      <a href="https://wa.me/6281230072879" target="_blank" rel="noopener noreferrer" class="touch-press py-3 rounded-[14px] text-xs font-medium bg-brand text-white flex items-center justify-center gap-2">
-        <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+      <a href="https://wa.me/6281230072879" target="_blank" rel="noopener noreferrer" class="touch-press py-2.5 rounded-[12px] text-xs font-semibold bg-brand hover:bg-brand-dark text-white flex items-center justify-center gap-1.5">
+        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
       </a>
     </div>
+
+    <button type="button" onclick="closeModal('modalKomplain')"
+      class="touch-press w-full py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+      Tutup
+    </button>
   </div>
 </div>
 
@@ -1433,8 +1436,6 @@ function getIntipSaldoIllustrationSvg() {
       <rect x="92" y="113" width="44" height="7" rx="3" fill="#E2E8F0"/>
       <rect x="92" y="124" width="50" height="7" rx="3" fill="#E2E8F0"/>
       <rect x="92" y="146" width="56" height="14" rx="5" fill="#00894C"/>
-      <path d="M56 154C56 132 66 118 80 116L82 174C67 174 56 165 56 154Z" fill="#F4C29F" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M186 122C186 112 175 108 164 113L140 125C134 128 132 136 136 142L148 166L180 152C185 144 186 132 186 122Z" fill="#F4C29F" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
     </svg>
   `;
 }
