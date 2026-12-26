@@ -2106,16 +2106,6 @@ function saveSantriLocalPrefs(nis, prefs) {
     localStorage.setItem(getSantriPrefStorageKey(nis), JSON.stringify(cleanPrefs));
   } catch (e) {}
 
-  try {
-    if (cleanPrefs.simpanNamaPengguna && nis) {
-      localStorage.setItem(GLOBAL_LOGIN_KEY, JSON.stringify({ nis: String(nis).trim(), enabled: true }));
-    } else {
-      const saved = JSON.parse(localStorage.getItem(GLOBAL_LOGIN_KEY) || 'null');
-      if (saved && String(saved.nis || '').toLowerCase() === String(nis || '').toLowerCase()) {
-        localStorage.removeItem(GLOBAL_LOGIN_KEY);
-      }
-    }
-  } catch (e) {}
 }
 
 function getSavedGlobalLogin() {
@@ -3209,58 +3199,24 @@ function handleLoginBiometrikButton() {
 let loginIntipCloseTimer = null;
 
 function hasSavedIntipSaldoEnabled() {
-  if (state.activeSantri?.nis) {
-    return Boolean(loadSantriLocalPrefs(state.activeSantri.nis).intipSaldoAktif);
-  }
+  return Boolean(state.sayaPrefs?.intipSaldoAktif);
+}
   const saved = getSavedGlobalLogin();
   if (saved?.nis) {
     return Boolean(loadSantriLocalPrefs(saved.nis).intipSaldoAktif);
   }
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(LOCAL_PREF_PREFIX)) {
-        const parsed = JSON.parse(localStorage.getItem(k) || 'null');
-        if (parsed && parsed.intipSaldoAktif) return true;
-      }
-    }
-  } catch (e) {}
   return false;
 }
 
 function getIntipSantriFallback() {
-  if (state.activeSantri && (state.activeSantri.nama || state.activeSantri.nis)) {
-    return {
-      santri: state.activeSantri,
-      saldo: Number(state.dompet?.saldo || 0)
-    };
-  }
-
-  const saved = getSavedGlobalLogin();
-  const targetNis = saved?.nis || '';
-  if (targetNis) {
-    try {
-      const rawDompet = localStorage.getItem(`alin_wali_dompet_v1_${String(targetNis).toLowerCase()}`);
-      if (rawDompet) {
-        const parsed = JSON.parse(rawDompet);
-        return {
-          santri: {
-            nama: parsed?.nama || '-',
-            nis: parsed?.nis || targetNis
-          },
-          saldo: Number(parsed?.saldo || 0)
-        };
-      }
-    } catch (e) {}
-    return {
-      santri: { nama: '-', nis: targetNis },
-      saldo: Number(state.dompet?.saldo || 0)
-    };
-  }
-
+  const santri = state.activeSantri || {};
+  const saldo = Number(state.dompet?.saldo || 0);
   return {
-    santri: state.activeSantri || {},
-    saldo: Number(state.dompet?.saldo || 0)
+    santri: {
+      nama: santri.nama || '-',
+      nis: santri.nis || state.dompet?.nis || '-'
+    },
+    saldo
   };
 }
 
@@ -3276,25 +3232,25 @@ function getIntipFourCardData() {
   };
 
   const defaults = [
-    {
-      judul: `Saldo Terkini • ${santri.nama || 'Santri'}`,
-      waktu: santri.nis ? `NIS ${santri.nis}` : '-',
-      nominal: formatRupiah(state.dompet?.saldo || 0),
-      warna: 'text-emerald-700'
-    },
-    {
-      judul: 'Total Uang Masuk (Top Up)',
-      waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Dompet Santri',
-      nominal: `+${formatRupiah(state.dompet?.totalTopUp || 0)}`,
-      warna: 'text-emerald-600'
-    },
-    {
-      judul: 'Total Uang Keluar',
-      waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Mutasi Santri',
-      nominal: `-${formatRupiah(state.dompet?.totalKeluar || 0)}`,
-      warna: 'text-rose-600'
-    }
-  ];
+  {
+    judul: 'Total Top Up',
+    waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Supabase',
+    nominal: `+${formatRupiah(state.dompet?.totalTopUp || 0)}`,
+    warna: 'text-emerald-600'
+  },
+  {
+    judul: 'Sisa Saldo',
+    waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Supabase',
+    nominal: formatRupiah(state.dompet?.saldo || 0),
+    warna: 'text-emerald-700'
+  },
+  {
+    judul: 'Total Uang Keluar',
+    waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Supabase',
+    nominal: `-${formatRupiah(state.dompet?.totalKeluar || 0)}`,
+    warna: 'text-rose-600'
+  }
+];
 
   const nextThreeCards = [0, 1, 2].map((idx) => {
     const m = mutasi[idx];
@@ -3359,7 +3315,7 @@ function buildLoginIntipFourCardsHtml() {
   `;
 }
 
-function openLoginIntipSaldoOverlay() {
+async function openLoginIntipSaldoOverlay() {
   const overlay = document.getElementById('loginIntipSaldoOverlay');
   const stack = document.getElementById('loginIntipSaldoStack');
   if (!overlay || !stack) return;
@@ -3367,6 +3323,13 @@ function openLoginIntipSaldoOverlay() {
   if (loginIntipCloseTimer) {
     clearTimeout(loginIntipCloseTimer);
     loginIntipCloseTimer = null;
+  }
+
+  const nisAktif = state.activeSantri?.nis || state.dompet?.nis || '';
+  if (supabaseClient && nisAktif) {
+    const fresh = await fetchDompetAndMutasiByNis(nisAktif);
+    state.dompet = fresh.dompet;
+    state.mutasiSaldo = fresh.mutasi;
   }
 
   stack.innerHTML = buildLoginIntipFourCardsHtml();
@@ -3964,12 +3927,14 @@ function logoutWali() {
 
 async function refreshSantriData() {
   if (!state.activeSantri) return;
+  const prevHideSaldo = state.hideSaldo;
   const loader = document.getElementById('loadingBackdropOverlay');
   if (loader) loader.classList.add('is-active');
   const pool = await fetchAllSantriSources();
   const updated = pool.find(s => String(s.nis).toLowerCase() === String(state.activeSantri.nis).toLowerCase());
   if (updated) state.activeSantri = updated;
   await loadSantriSubData(state.activeSantri);
+  state.hideSaldo = state.sayaPrefs?.intipSaldoAktif ? false : prevHideSaldo;
   renderCurrentModule();
   if (state.slideModuleKey) {
     refreshDashSlideModule(state.slideModuleKey);
