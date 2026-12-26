@@ -2877,7 +2877,6 @@ function handleSosmedPlaceholderClick(platform) {
 }
 
 function openPusatBantuanSlide() {
-  if (!state.activeSantri) return;
 
   const html = `
     <div class="h-[58px] px-[clamp(14px,4vw,20px)] bg-white flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
@@ -3891,7 +3890,7 @@ function renderLoginPage(container) {
           ${getRumahKeduaLogoHtml('badge')}
         </div>
 
-        <button type="button" onclick="openModal('modalKomplain')" class="touch-press flex items-center gap-1.5 text-white text-right shrink-0">
+        <button type="button" onclick="openPusatBantuanSlide()" class="touch-press flex items-center gap-1.5 text-white text-right shrink-0">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
             <path d="M4.5 12.5C4.5 8.35786 7.85786 5 12 5C16.1421 5 19.5 8.35786 19.5 12.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
             <rect x="3" y="11.5" width="4" height="6.5" rx="2" fill="#FFFFFF"/>
