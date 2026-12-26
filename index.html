@@ -51,6 +51,97 @@ tailwind.config = {
 
 
 <style>
+
+/* Overlay Intip Saldo dari Halaman Login */
+.login-intip-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px clamp(16px, 4.8vw, 22px);
+  opacity: 0;
+  pointer-events: none;
+  perspective: 1100px;
+  transition: opacity 0.32s var(--smooth-ease);
+}
+
+.login-intip-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.login-intip-stack {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-style: preserve-3d;
+  transform: rotateX(72deg) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s var(--smooth-ease);
+  will-change: transform, opacity;
+}
+
+.login-intip-backdrop.is-open .login-intip-stack {
+  transform: rotateX(0deg) scale(1);
+  opacity: 1;
+}
+
+.login-intip-backdrop.is-closing .login-intip-stack {
+  transform: rotateX(-68deg) scale(0.92);
+  opacity: 0;
+}
+
+/* Kotak 1: Gradasi hijau + efek shimmer abu-abu berkilau */
+.intip-top-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 13px 15px;
+  background: linear-gradient(135deg, #56C288 0%, #24A163 55%, #0D8A4E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35);
+}
+
+.intip-top-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(226, 232, 240, 0) 15%,
+    rgba(226, 232, 240, 0.34) 45%,
+    rgba(241, 245, 249, 0.52) 50%,
+    rgba(226, 232, 240, 0.34) 55%,
+    rgba(226, 232, 240, 0) 85%
+  );
+  background-size: 220% 100%;
+  animation: intipGreyShimmer 1.85s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes intipGreyShimmer {
+  0% { background-position: 140% 0; }
+  100% { background-position: -140% 0; }
+}
+
+/* Kotak 2, 3, 4: Putih bersih senada referensi */
+.intip-sub-card {
+  border-radius: 14px;
+  padding: 12px 15px;
+  background-color: #FFFFFF;
+  color: #1E293B;
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
+}
+
 :root {
   --brand-primary: #00894C;
   --brand-dark: #006B3B;
@@ -1425,6 +1516,10 @@ body.is-login-mode #smoothScrollRoot {
   </div>
 </div>
 
+<div id="loginIntipSaldoOverlay" class="login-intip-backdrop" aria-hidden="true" onclick="if(event.target===this) closeLoginIntipSaldoOverlay()">
+  <div id="loginIntipSaldoStack" class="login-intip-stack"></div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://wykfwddsmgcmmikdrhge.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2GQ_sQi36fAQciSS7VBqhw_jgcpSLS6';
@@ -2473,6 +2568,18 @@ async function loadSantriSubData(santri, rpcPayload = null) {
   state.riwayatSantri = riwayatList;
   state.informasi = informasiList;
   state.mapelKelas = mapelMap;
+  try {
+    if (nisStr) {
+      localStorage.setItem(
+        `alin_wali_dompet_v1_${nisStr.toLowerCase()}`,
+        JSON.stringify({
+          nis: nisStr,
+          nama: santri.nama || '-',
+          saldo: Number(dompetData?.saldo || 0)
+        })
+      );
+    }
+  } catch (e) {}
 }
 
 function refreshIcons() {
@@ -3097,6 +3204,195 @@ function handleLoginBiometrikButton() {
     return;
   }
   openLoginFormSheet();
+}
+
+let loginIntipCloseTimer = null;
+
+function hasSavedIntipSaldoEnabled() {
+  if (state.activeSantri?.nis) {
+    return Boolean(loadSantriLocalPrefs(state.activeSantri.nis).intipSaldoAktif);
+  }
+  const saved = getSavedGlobalLogin();
+  if (saved?.nis) {
+    return Boolean(loadSantriLocalPrefs(saved.nis).intipSaldoAktif);
+  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LOCAL_PREF_PREFIX)) {
+        const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+        if (parsed && parsed.intipSaldoAktif) return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+
+function getIntipSantriFallback() {
+  if (state.activeSantri && (state.activeSantri.nama || state.activeSantri.nis)) {
+    return {
+      santri: state.activeSantri,
+      saldo: Number(state.dompet?.saldo || 0)
+    };
+  }
+
+  const saved = getSavedGlobalLogin();
+  const targetNis = saved?.nis || '';
+  if (targetNis) {
+    try {
+      const rawDompet = localStorage.getItem(`alin_wali_dompet_v1_${String(targetNis).toLowerCase()}`);
+      if (rawDompet) {
+        const parsed = JSON.parse(rawDompet);
+        return {
+          santri: {
+            nama: parsed?.nama || '-',
+            nis: parsed?.nis || targetNis
+          },
+          saldo: Number(parsed?.saldo || 0)
+        };
+      }
+    } catch (e) {}
+    return {
+      santri: { nama: '-', nis: targetNis },
+      saldo: Number(state.dompet?.saldo || 0)
+    };
+  }
+
+  return {
+    santri: state.activeSantri || {},
+    saldo: Number(state.dompet?.saldo || 0)
+  };
+}
+
+function getIntipFourCardData() {
+  const { santri, saldo } = getIntipSantriFallback();
+  const mutasi = Array.isArray(state.mutasiSaldo) ? state.mutasiSaldo : [];
+
+  const firstCard = {
+    kartuLabel: `Nama santri: ${santri.nama || '-'}`,
+    nomorLabel: `NIS santri: ${santri.nis || '-'}`,
+    saldoLabel: 'Saldo',
+    nominalText: `RP ${formatPlainNumber(saldo)}`
+  };
+
+  const defaults = [
+    {
+      judul: `Saldo Terkini • ${santri.nama || 'Santri'}`,
+      waktu: santri.nis ? `NIS ${santri.nis}` : '-',
+      nominal: formatRupiah(state.dompet?.saldo || 0),
+      warna: 'text-emerald-700'
+    },
+    {
+      judul: 'Total Uang Masuk (Top Up)',
+      waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Dompet Santri',
+      nominal: `+${formatRupiah(state.dompet?.totalTopUp || 0)}`,
+      warna: 'text-emerald-600'
+    },
+    {
+      judul: 'Total Uang Keluar',
+      waktu: state.dompet?.updated_at ? formatMutasiDate(state.dompet.updated_at) : 'Mutasi Santri',
+      nominal: `-${formatRupiah(state.dompet?.totalKeluar || 0)}`,
+      warna: 'text-rose-600'
+    }
+  ];
+
+  const nextThreeCards = [0, 1, 2].map((idx) => {
+    const m = mutasi[idx];
+    if (!m) return defaults[idx];
+    const masuk = isMutasiMasuk(m);
+    return {
+      judul: m.keterangan || (masuk ? 'TOP UP SALDO' : 'TRANSAKSI KELUAR'),
+      waktu: formatMutasiDate(m.created_at),
+      nominal: `${masuk ? '+' : '-'}${formatRupiah(m.nominal)}`,
+      warna: masuk ? 'text-emerald-600' : 'text-rose-600'
+    };
+  });
+
+  return { firstCard, nextThreeCards };
+}
+
+function buildLoginIntipFourCardsHtml() {
+  const { firstCard, nextThreeCards } = getIntipFourCardData();
+
+  return `
+    <div class="intip-top-card relative z-10">
+      <div class="relative z-10 flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-[12.5px] font-bold text-white truncate">
+            ${escapeHtml(firstCard.kartuLabel)}
+          </div>
+          <div class="text-[11.5px] font-medium text-white/90 truncate mt-1">
+            ${escapeHtml(firstCard.nomorLabel)}
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[12px] font-semibold text-white/90">
+            ${escapeHtml(firstCard.saldoLabel)}
+          </div>
+          <div class="text-[14.5px] font-bold text-white tabular-nums mt-1">
+            ${escapeHtml(firstCard.nominalText)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    ${nextThreeCards.map((item) => `
+      <div class="intip-sub-card flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-[12px] font-semibold text-slate-800 leading-snug">
+            ${escapeHtml(item.judul)}
+          </div>
+          <div class="text-[10.5px] font-normal text-slate-400 mt-0.5">
+            ${escapeHtml(item.waktu)}
+          </div>
+        </div>
+        <div class="text-[12px] font-bold ${item.warna} tabular-nums shrink-0 text-right">
+          ${escapeHtml(item.nominal)}
+        </div>
+      </div>
+    `).join('')}
+
+    <button type="button" onclick="closeLoginIntipSaldoOverlay()"
+      class="touch-press mt-2 py-2 text-center text-[13px] font-semibold text-white">
+      Tutup
+    </button>
+  `;
+}
+
+function openLoginIntipSaldoOverlay() {
+  const overlay = document.getElementById('loginIntipSaldoOverlay');
+  const stack = document.getElementById('loginIntipSaldoStack');
+  if (!overlay || !stack) return;
+
+  if (loginIntipCloseTimer) {
+    clearTimeout(loginIntipCloseTimer);
+    loginIntipCloseTimer = null;
+  }
+
+  stack.innerHTML = buildLoginIntipFourCardsHtml();
+  overlay.classList.remove('is-closing');
+  overlay.setAttribute('aria-hidden', 'false');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+    });
+  });
+}
+
+function closeLoginIntipSaldoOverlay() {
+  const overlay = document.getElementById('loginIntipSaldoOverlay');
+  if (!overlay || !overlay.classList.contains('is-open')) return;
+
+  overlay.classList.add('is-closing');
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden', 'true');
+
+  if (loginIntipCloseTimer) clearTimeout(loginIntipCloseTimer);
+  loginIntipCloseTimer = setTimeout(() => {
+    overlay.classList.remove('is-closing');
+    loginIntipCloseTimer = null;
+  }, 560);
 }
 
 function buildIntipSaldoPageHtml() {
@@ -3824,6 +4120,13 @@ function navigateTo(page, options = {}) {
 
 function goBackPage() {
   if (!state.activeSantri) return;
+
+  const intipOverlay = document.getElementById('loginIntipSaldoOverlay');
+  if (intipOverlay && intipOverlay.classList.contains('is-open')) {
+    closeLoginIntipSaldoOverlay();
+    return;
+  }
+
   const l3 = document.getElementById('layerSayaLevel3');
   if (l3 && l3.classList.contains('is-open')) {
     closeSubSlideLayer('layerSayaLevel3');
@@ -3942,10 +4245,23 @@ function renderLoginPage(container) {
         </button>
       </div>
 
-      <div class="relative z-10 px-5 py-4 flex flex-col items-center justify-center flex-1">
-        <div class="login-center-art-frame">
-          ${getLoginBoxIllustrationHtml()}
+      <div class="relative z-10 px-5 pt-4 pb-6 flex flex-col items-center justify-between flex-1">
+        <div class="flex-1 flex items-center justify-center">
+          <div class="login-center-art-frame">
+            ${getLoginBoxIllustrationHtml()}
+          </div>
         </div>
+
+        ${hasSavedIntipSaldoEnabled() ? `
+          <button type="button" onclick="openLoginIntipSaldoOverlay()"
+            class="touch-press mt-4 mb-1 inline-flex items-center gap-2 bg-transparent border-0 p-0 text-[#0F5132] text-[13px] font-semibold tracking-wide">
+            <span>Intip Saldo</span>
+            <span class="inline-flex items-center gap-1" aria-hidden="true">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+            </span>
+          </button>
+        ` : ''}
       </div>
 
       <div class="login-bottom-sheet-card space-y-4">
