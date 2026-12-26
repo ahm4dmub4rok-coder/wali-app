@@ -116,6 +116,126 @@ html, body {
   }
 }
 
+/* ==================== SPLASH LOGO PUTIH POLOS (SCALE + FADE) ==================== */
+#appSplashOverlay {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  z-index: 120;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 1;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+@media (min-width: 768px) {
+  #appSplashOverlay {
+    max-width: 540px;
+  }
+}
+
+#appSplashOverlay.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#appSplashOverlay.is-done {
+  display: none;
+}
+
+.splash-logo-pop-zoom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 152px;
+  max-width: 42vw;
+  transform: scale(0.72);
+  opacity: 0;
+  animation: splashLogoPopThenZoomAway 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes splashLogoPopThenZoomAway {
+  0% {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.68);
+  }
+}
+
+/* ==================== HALAMAN LOGIN GRADASI & PROPORSIONAL ==================== */
+.login-screen-gradient {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #00894C 0%, #24B463 44%, #9ADBB5 78%, #C8EAD6 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-screen-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.16) 0%, rgba(0, 137, 76, 0) 68%);
+  pointer-events: none;
+}
+
+.login-top-badge {
+  height: 36px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background-color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.login-center-art-frame {
+  width: clamp(220px, 64vw, 276px);
+  max-height: clamp(275px, 38dvh, 335px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 22px rgba(6, 78, 59, 0.24));
+}
+
+.login-bottom-sheet-card {
+  background-color: #FFFFFF;
+  border-radius: 22px 22px 0 0;
+  padding: 22px clamp(18px, 5vw, 24px) calc(26px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+  position: relative;
+  z-index: 2;
+}
+
 #fixedMintBg {
   display: none;
   position: fixed;
@@ -574,7 +694,6 @@ body.is-login-mode #smoothScrollRoot {
   line-height: 1.2;
 }
 
-/* KARTU PROFIL SAYA ASLI (DENGAN FOTO & NAMA) */
 .saya-santri-card {
   width: 100%;
   background: linear-gradient(135deg, #009B55 0%, #006B3B 100%);
@@ -663,7 +782,6 @@ body.is-login-mode #smoothScrollRoot {
   will-change: transform, opacity;
 }
 
-/* ==================== UI INTERAKTIF SWIPE KARTU PAPAN INFORMASI (ALA FLUTTER) ==================== */
 .flutter-card-deck {
   position: relative;
   width: 100%;
@@ -809,7 +927,6 @@ body.is-login-mode #smoothScrollRoot {
   filter: brightness(0.94);
 }
 
-/* Bottom Sheet */
 .modal-backdrop-clean {
   position: fixed;
   inset: 0;
@@ -843,7 +960,6 @@ body.is-login-mode #smoothScrollRoot {
   transform: translate3d(0, 0, 0);
 }
 
-/* Pop-up Tengah */
 .center-popup-backdrop {
   position: fixed;
   inset: 0;
@@ -925,6 +1041,11 @@ body.is-login-mode #smoothScrollRoot {
 </style>
 </head>
 <body class="is-login-mode antialiased">
+
+<!-- SPLASH LOGO PUTIH POLOS (MUNCUL SETIAP BUKA APLIKASI: SCALE + FADE) -->
+<div id="appSplashOverlay" aria-hidden="true">
+  <div id="appSplashLogoWrap" class="splash-logo-pop-zoom"></div>
+</div>
 
 <!-- LATAR HIJAU MINT FIXED (~50% TINGGI LAYAR ATAS) -->
 <div id="fixedMintBg" aria-hidden="true"></div>
@@ -1279,6 +1400,119 @@ const SUPABASE_ANON_KEY = 'sb_publishable_2GQ_sQi36fAQciSS7VBqhw_jgcpSLS6';
 const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
+
+/* Aset Gambar Login (Gambar 1 & Gambar 2) */
+const LOGO_RUMAH_KEDUA_SRC = '';
+const ILUSTRASI_LOGIN_KOTAK_SRC = '';
+
+function getRumahKeduaLogoHtml(variant = 'splash') {
+  if (LOGO_RUMAH_KEDUA_SRC) {
+    if (variant === 'badge') {
+      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-7 w-auto object-contain select-none" />`;
+    }
+    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full h-auto object-contain select-none" />`;
+  }
+
+  if (variant === 'badge') {
+    return `
+      <div class="flex items-center gap-1.5 px-0.5 select-none">
+        <svg width="22" height="22" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <circle cx="42" cy="14" r="5.5" fill="#229954"/>
+          <path d="M15 39C26 32 35 24 42 18C49 24 58 32 69 39" stroke="#1E8449" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 36V66H62V36" stroke="#239B56" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M42 61C42 61 28 53 28 43.5C28 39.2 31.3 36 35.3 36C38.1 36 40.5 37.5 42 39.8C43.5 37.5 45.9 36 48.7 36C52.7 36 56 39.2 56 43.5C56 53 42 61 42 61Z" fill="#27AE60"/>
+        </svg>
+        <div class="flex flex-col leading-none text-left">
+          <span class="text-[7px] font-bold tracking-[0.22em] text-[#1E8449] uppercase">SMART</span>
+          <span class="text-[11px] font-bold italic text-[#145A32] tracking-tight" style="font-family: Georgia, 'Times New Roman', serif;">Al-Inaroh</span>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="flex flex-col items-center justify-center w-full select-none">
+      <svg width="92" height="92" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="88" rx="28" ry="4.5" fill="#E2E8F0" fill-opacity="0.75"/>
+        <circle cx="50" cy="18" r="6" fill="#27AE60"/>
+        <path d="M18 46C31 38 41 29 50 22C59 29 69 38 82 46" stroke="#1E8449" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M26 43V78H74V43" stroke="#239B56" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 72C50 72 33 62 33 50.5C33 45.5 37.1 41.5 41.8 41.5C45.2 41.5 48.2 43.3 50 46.1C51.8 43.3 54.8 41.5 58.2 41.5C62.9 41.5 67 45.5 67 50.5C67 62 50 72 50 72Z" fill="#27AE60"/>
+        <circle cx="41" cy="48.5" r="2.6" fill="#FFFFFF" fill-opacity="0.65"/>
+      </svg>
+      <div class="text-[11px] font-bold tracking-[0.28em] text-[#1E8449] uppercase mt-1.5">SMART</div>
+      <div class="text-[21px] font-bold italic text-[#145A32] leading-tight mt-0.5" style="font-family: Georgia, 'Times New Roman', serif;">Al-Inaroh</div>
+    </div>
+  `;
+}
+
+function getLoginBoxIllustrationHtml() {
+  if (ILUSTRASI_LOGIN_KOTAK_SRC) {
+    return `<img src="${escapeHtml(ILUSTRASI_LOGIN_KOTAK_SRC)}" alt="Aplikasi Smart Al-Inaroh" class="w-full h-full max-h-[330px] object-contain select-none" />`;
+  }
+
+  return `
+    <svg width="240" height="296" viewBox="0 0 240 296" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full max-h-[325px] select-none">
+      <path d="M12 284V86C12 52 56 32 120 8C184 32 228 52 228 86V284H12Z" fill="#F4F1EA" stroke="#145A32" stroke-width="2.5"/>
+      <path d="M20 276V90C20 59 60 40 120 16C180 40 220 59 220 90V276H20Z" fill="#0F7A43"/>
+      <text x="120" y="76" text-anchor="middle" fill="#FFFFFF" stroke="#145A32" stroke-width="4" paint-order="stroke" font-size="22" font-weight="700" font-style="italic" font-family="Georgia, serif">Aplikasi</text>
+      <text x="120" y="103" text-anchor="middle" fill="#FFFFFF" stroke="#145A32" stroke-width="4.5" paint-order="stroke" font-size="23" font-weight="700" font-style="italic" font-family="Georgia, serif">Smart Al-Inaroh</text>
+      <text x="120" y="129" text-anchor="middle" fill="#FFFFFF" stroke="#145A32" stroke-width="4" paint-order="stroke" font-size="21" font-weight="700" font-style="italic" font-family="Georgia, serif">Jember</text>
+
+      <circle cx="64" cy="182" r="28" fill="#FACC15" stroke="#145A32" stroke-width="2.5"/>
+      <polygon points="184,152 188,162 198,166 188,170 184,180 180,170 170,166 180,162" fill="#FFFFFF"/>
+
+      <rect x="46" y="166" width="14" height="82" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
+      <rect x="42" y="188" width="22" height="6" rx="2" fill="#FACC15" stroke="#145A32" stroke-width="2"/>
+      <path d="M46 166C46 154 53 146 53 146C53 146 60 154 60 166H46Z" fill="#27AE60" stroke="#145A32" stroke-width="2.2"/>
+
+      <rect x="180" y="166" width="14" height="82" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
+      <rect x="176" y="188" width="22" height="6" rx="2" fill="#FACC15" stroke="#145A32" stroke-width="2"/>
+      <path d="M180 166C180 154 187 146 187 146C187 146 194 154 194 166H180Z" fill="#27AE60" stroke="#145A32" stroke-width="2.2"/>
+
+      <rect x="74" y="206" width="92" height="44" fill="#FBF9F5" stroke="#145A32" stroke-width="2.2"/>
+      <rect x="70" y="200" width="100" height="8" fill="#FACC15" stroke="#145A32" stroke-width="2.2"/>
+      <path d="M84 200C84 176 120 160 120 160C120 160 156 176 156 200H84Z" fill="#5BC0DE" stroke="#145A32" stroke-width="2.2"/>
+      <circle cx="120" cy="152" r="5.5" fill="#FACC15" stroke="#145A32" stroke-width="2.2"/>
+      <line x1="120" y1="157.5" x2="120" y2="161" stroke="#145A32" stroke-width="2.2"/>
+      <path d="M104 250V226C104 217 120 212 120 212C120 212 136 217 136 226V250H104Z" fill="#239B56" stroke="#145A32" stroke-width="2.2"/>
+      <rect x="82" y="222" width="14" height="18" rx="7" fill="#27AE60" stroke="#145A32" stroke-width="2"/>
+      <rect x="144" y="222" width="14" height="18" rx="7" fill="#27AE60" stroke="#145A32" stroke-width="2"/>
+
+      <path d="M24 276V242C55 232 92 234 120 245C148 234 185 232 216 242V276H24Z" fill="#8CD052" stroke="#145A32" stroke-width="2.2"/>
+      <path d="M106 276C106 261 114 252 120 245C130 254 156 262 158 276H106Z" fill="#EAD699" stroke="#145A32" stroke-width="2.2"/>
+
+      <circle cx="72" cy="233" r="8.5" fill="#F3C6A5" stroke="#145A32" stroke-width="2"/>
+      <path d="M62 233C62 225 66 221 72 221C78 221 82 225 82 233L85 247H59L62 233Z" fill="#FBF9F5" stroke="#145A32" stroke-width="2"/>
+      <path d="M63 247H81L83 266H61L63 247Z" fill="#239B56" stroke="#145A32" stroke-width="2"/>
+
+      <circle cx="174" cy="238" r="8.5" fill="#F3C6A5" stroke="#145A32" stroke-width="2"/>
+      <path d="M164 238C164 230 168 226 174 226C180 226 184 230 184 238L187 252H161L164 238Z" fill="#FBF9F5" stroke="#145A32" stroke-width="2"/>
+      <path d="M165 252H183L185 270H163L165 252Z" fill="#239B56" stroke="#145A32" stroke-width="2"/>
+
+      <path d="M16 276C16 264 27 256 40 256C44 256 48 257 51 259C55 253 62 250 70 250C82 250 92 259 92 276H16Z" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
+      <path d="M98 276C98 265 107 258 118 258C128 258 136 265 136 276H98Z" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
+      <path d="M144 276C144 260 154 251 167 251C172 251 177 253 181 256C185 252 190 250 197 250C211 250 222 260 222 276H144Z" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
+      <rect x="12" y="275" width="216" height="9" fill="#0F6B3A"/>
+    </svg>
+  `;
+}
+
+function playAppOpenSplash() {
+  const splash = document.getElementById('appSplashOverlay');
+  const logoWrap = document.getElementById('appSplashLogoWrap');
+  if (!splash || !logoWrap) return;
+
+  logoWrap.innerHTML = getRumahKeduaLogoHtml('splash');
+  splash.classList.remove('is-done', 'is-fading-out');
+
+  setTimeout(() => {
+    splash.classList.add('is-fading-out');
+    setTimeout(() => {
+      splash.classList.add('is-done');
+    }, 420);
+  }, 1150);
+}
 
 const SLIDER_ANIM_MS = 510;
 const SKELETON_FADE_MS = 300;
@@ -2653,7 +2887,6 @@ function openPusatBantuanSlide() {
       </div>
 
       <div class="flex items-center gap-3.5 shrink-0">
-        <!-- WhatsApp (Hitam, langsung ke WA dengan pesan otomatis) -->
         <a href="${escapeHtml(CS_WA_URL)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Smart Al-Inaroh Banat"
           class="touch-press p-1 text-slate-900 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -2661,7 +2894,6 @@ function openPusatBantuanSlide() {
           </svg>
         </a>
 
-        <!-- Instagram (Hitam) -->
         <button type="button" onclick="handleSosmedPlaceholderClick('instagram')" aria-label="Instagram Al-Inaroh Banat"
           class="touch-press p-1 text-slate-900 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2671,7 +2903,6 @@ function openPusatBantuanSlide() {
           </svg>
         </button>
 
-        <!-- Facebook (Hitam) -->
         <button type="button" onclick="handleSosmedPlaceholderClick('facebook')" aria-label="Facebook Al-Inaroh Banat"
           class="touch-press p-1 text-slate-900 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -2679,7 +2910,6 @@ function openPusatBantuanSlide() {
           </svg>
         </button>
 
-        <!-- Browser (Hitam) -->
         <button type="button" onclick="handleSosmedPlaceholderClick('browser')" aria-label="Website / Browser Al-Inaroh Banat"
           class="touch-press p-1 text-slate-900 flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2701,7 +2931,6 @@ function openPusatBantuanSlide() {
         Siap Melayani Sobat Smart Al-Inaroh
       </p>
 
-      <!-- Tombol bundar berbayangan di kanan bawah (gambar dikosongkan sementara) -->
       <div aria-hidden="true"
         class="fixed right-5 bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom,0px)+18px)] w-12 h-12 rounded-full bg-white shadow-[0_8px_20px_rgba(15,23,42,0.16)] flex items-center justify-center pointer-events-none">
       </div>
@@ -3651,45 +3880,52 @@ function getMenuSvgIcon(name) {
 /* ==================== 1. HALAMAN LOGIN ==================== */
 function renderLoginPage(container) {
   container.innerHTML = `
-    <section class="min-h-[100dvh] flex flex-col justify-between bg-gradient-to-b from-[#00894C] via-[#00A859] to-[#C2E2CF]">
-      <div class="px-[clamp(16px,4.8vw,22px)] pt-6 flex items-center justify-between">
-        <div class="bg-white rounded-full px-3.5 py-1.5 flex items-center gap-1.5">
-          <span class="text-sm font-bold text-brand tracking-tight">Smart Al-Inaroh</span>
+    <section class="login-screen-gradient">
+      <div class="relative z-10 px-[clamp(16px,4.8vw,22px)] pt-5 flex items-center justify-between gap-2">
+        <div class="login-top-badge">
+          ${getRumahKeduaLogoHtml('badge')}
         </div>
-        <button type="button" onclick="openModal('modalKomplain')" class="touch-press flex items-center gap-1.5 text-white text-right">
-          <i data-lucide="headphones" class="w-4 h-4"></i>
-          <span class="text-[10.5px] font-semibold leading-tight uppercase">Butuh<br/>Bantuan?</span>
+
+        <button type="button" onclick="openModal('modalKomplain')" class="touch-press flex items-center gap-1.5 text-white text-right shrink-0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <path d="M4.5 12.5C4.5 8.35786 7.85786 5 12 5C16.1421 5 19.5 8.35786 19.5 12.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            <rect x="3" y="11.5" width="4" height="6.5" rx="2" fill="#FFFFFF"/>
+            <rect x="17" y="11.5" width="4" height="6.5" rx="2" fill="#FFFFFF"/>
+            <path d="M18.5 17.5C18.5 19.7 16.6 21 14 21" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="text-[10.5px] font-bold leading-[1.15] tracking-wide uppercase">Butuh<br/>Bantuan?</span>
         </button>
       </div>
 
-      <div class="px-6 py-8 text-center text-white flex flex-col items-center justify-center flex-1">
-        <div class="w-20 h-20 rounded-[18px] bg-white/15 border border-white/25 flex items-center justify-center mb-5">
-          <i data-lucide="landmark" class="w-10 h-10 text-white"></i>
+      <div class="relative z-10 px-5 py-4 flex flex-col items-center justify-center flex-1">
+        <div class="login-center-art-frame">
+          ${getLoginBoxIllustrationHtml()}
         </div>
-        <h1 class="font-arabic text-3xl font-bold leading-snug mb-1">المعهد الإنارة الإسلامي للبنات</h1>
-        <p class="text-base font-semibold text-white">Al-Inaroh Banat</p>
-        <p class="text-xs font-normal text-white/85 mt-1.5 max-w-[240px] leading-relaxed">
-          Portal Wali Santri Digital
-        </p>
       </div>
 
-      <div class="bg-white rounded-t-[22px] px-[clamp(16px,4.8vw,22px)] pt-6 pb-8 space-y-5">
+      <div class="login-bottom-sheet-card space-y-4">
         <div class="flex items-center gap-3">
           <button type="button" onclick="openLoginFormSheet()"
-            class="touch-press flex-1 h-[52px] rounded-[14px] text-sm font-semibold bg-brand hover:bg-brand-dark text-white flex items-center justify-center">
+            class="touch-press flex-1 h-[50px] rounded-[12px] text-[14px] font-bold tracking-wide bg-[#009B55] hover:bg-[#007F45] text-white flex items-center justify-center">
             MASUK
           </button>
           <button type="button" onclick="handleLoginBiometrikButton()" aria-label="Login dengan Biometrik"
-            class="touch-press w-[52px] h-[52px] rounded-[14px] bg-brand hover:bg-brand-dark text-white flex items-center justify-center shrink-0">
-            <i data-lucide="scan-face" class="w-6 h-6"></i>
+            class="touch-press w-[50px] h-[50px] rounded-[12px] bg-[#009B55] hover:bg-[#007F45] text-white flex items-center justify-center shrink-0">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 4.2C8.3 4.2 5.4 7.1 5.4 10.8C5.4 12.5 5.9 14.3 6.6 15.8" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M14.8 4.8C17.2 5.9 18.6 8.1 18.6 10.8C18.6 13.4 18.1 15.9 17.1 18.1" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M12 7.5C10.1 7.5 8.7 8.9 8.7 10.8C8.7 13.2 9.2 15.4 10.2 17.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M15.3 10.8C15.3 13.8 14.6 16.8 13.2 19.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M12 10.8C12 13.6 11.5 16.2 10.5 18.6" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
           </button>
         </div>
 
-        <div class="text-center text-xs text-slate-600 font-normal">
-          Kesulitan Masuk? <button type="button" onclick="openModal('modalKomplain')" class="text-blue-600 font-medium hover:underline">Hubungi pengurus</button>
+        <div class="text-center text-[12px] text-slate-600 font-normal">
+          Kesulitan Masuk? <button type="button" onclick="openModal('modalKomplain')" class="text-[#1D63DC] font-semibold hover:underline">Hubungi pengurus</button>
         </div>
 
-        <div class="text-center text-[11px] text-slate-400 font-normal">
+        <div class="text-center text-[11px] text-slate-400 font-normal pt-0.5">
           Versi 1.2.2
         </div>
       </div>
@@ -4018,7 +4254,6 @@ function renderDashboardWali(container) {
     <div class="flex flex-col flex-1 min-h-0">
       <div id="dashScrollArea" class="dash-scroll-area space-y-3.5">
 
-        <!-- KARTU SALDO UTAMA -->
         <div class="balance-card rounded-[16px] text-white">
           <div class="relative z-10">
             <div class="flex items-start justify-end mb-9">
@@ -4055,7 +4290,6 @@ function renderDashboardWali(container) {
           </div>
         </div>
 
-        <!-- 2 TOMBOL AKSI CEPAT -->
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="openDashboardSlideModule('saldo')" class="touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
             <svg width="32" height="28" viewBox="0 0 28 24" fill="none" class="shrink-0">
@@ -4077,7 +4311,6 @@ function renderDashboardWali(container) {
           </button>
         </div>
 
-        <!-- GRID MENU 4 KOLOM -->
         <div class="bg-white rounded-[14px] px-2.5 py-3.5">
           <div class="grid grid-cols-4 gap-y-4 gap-x-1">
             ${gridMenus.map(m => {
@@ -4103,7 +4336,6 @@ function renderDashboardWali(container) {
           </div>
         </div>
 
-        <!-- BANNER WASPADA PENIPUAN -->
         <div onclick="openModal('modalWaspadaPenipuan')" class="touch-press bg-white rounded-[14px] p-3 flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-[12px] bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
             <i data-lucide="shield-alert" class="w-5 h-5"></i>
@@ -4115,7 +4347,6 @@ function renderDashboardWali(container) {
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
 
-        <!-- PAPAN INFORMASI -->
         <div class="space-y-2.5 pt-0.5">
           <div class="flex items-center justify-between px-0.5">
             <h3 class="text-[13px] font-semibold text-slate-800">Papan Informasi</h3>
@@ -4239,590 +4470,587 @@ function renderRiwayatMutasiSaldoWali(container) {
             </div>
           </label>
 
-          <button type="button" onclick="searchMutasiByDateRange()"
-            class="touch-press px-3.5 rounded-[10px] bg-[#FACC15] hover:bg-[#EAB308] text-white text-[11.5px] font-bold flex items-center justify-center shrink-0">
-            Cari
+          <button type="button" onclick="searchMutasiByDateRange()" aria-label="Cari Mutasi"
+            class="touch-press w-11 rounded-[10px] bg-white text-brand flex items-center justify-center shrink-0">
+            <i data-lucide="search" class="w-4 h-4"></i>
           </button>
+        </div>
+
+        <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="flex items-center gap-2 overflow-x-auto pt-3.5 pb-1">
+          ${BULAN_LIST.map(b => {
+            const isSelected = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
+            return `
+              <button type="button" onclick="selectMutasiMonth('${b.key}')"
+                class="month-pill-btn ${isSelected ? 'is-active-yellow' : ''}">
+                ${b.label}
+              </button>
+            `;
+          }).join('')}
         </div>
       </div>
 
-      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-[clamp(14px,4vw,20px)] py-3 bg-white/90 flex items-center gap-2 overflow-x-auto">
-        ${BULAN_LIST.map(b => {
-          const isYellow = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
-          return `
-            <button type="button" onclick="selectMutasiMonth('${b.key}')"
-              class="month-pill-btn ${isYellow ? 'is-active-yellow' : ''}">
-              ${b.label}
-            </button>
-          `;
-        }).join('')}
-      </div>
-
-      <div id="mutasiBoardArea" class="bg-white/90">
-        ${state.mutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
-          rowsWithSaldo.length ? `
-            <div class="px-[clamp(16px,4.8vw,22px)] gentle-reveal">
-              ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
-                <div class="py-2 flex items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-2">
-                    <div class="text-[12px] font-bold text-slate-800 leading-snug">
-                      ${escapeHtml(item.keterangan || (masuk ? 'TOP UP :: Penambahan saldo santri' : 'TRANSAKSI :: Pembelian kebutuhan santri'))}
+      ${state.mutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
+        state.mutasiFilterMode === 'none'
+          ? `<div class="bg-white min-h-[280px]"></div>`
+          : (rowsWithSaldo.length
+              ? `
+                <div class="bg-white px-[clamp(16px,4.8vw,22px)] py-2">
+                  ${rowsWithSaldo.map(({ item: m, masuk, nom, sisaSetelah }) => `
+                    <div class="py-2.5 flex items-start justify-between gap-3">
+                      <div class="min-w-0 flex-1 pr-2">
+                        <div class="text-[12px] font-bold text-slate-800 leading-snug">
+                          ${escapeHtml(m.keterangan || (masuk ? 'Top Up Saldo' : 'Transaksi Santri'))}
+                        </div>
+                        <div class="text-[10.5px] font-light text-slate-400 mt-0.5">
+                          ${escapeHtml(formatMutasiDate(m.created_at))}
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-[12px] font-bold ${masuk ? 'text-brand' : 'text-rose-500'} leading-snug">
+                          ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
+                        </div>
+                        <div class="text-[10.5px] font-light text-slate-400 mt-0.5">
+                          Sisa: ${formatPlainNumber(sisaSetelah)}
+                        </div>
+                      </div>
                     </div>
-                    <div class="text-[10.5px] font-light text-slate-400 mt-0.5">
-                      ${escapeHtml(formatMutasiDate(item.created_at))}
-                    </div>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <div class="text-[12px] font-bold leading-snug ${masuk ? 'text-brand' : 'text-rose-600'}">
-                      ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
-                    </div>
-                    <div class="text-[11px] font-light text-slate-700 mt-0.5">
-                      ${formatPlainNumber(sisaSetelah)}
-                    </div>
-                  </div>
+                  `).join('')}
                 </div>
-              `).join('')}
-            </div>
-          ` : ``
-        )}
-      </div>
+              `
+              : `<div class="bg-white min-h-[280px]"></div>`
+            )
+      )}
     </section>
   `;
-
   restoreMutasiMonthBarScroll();
 }
 
 /* ==================== TAGIHAN (NAVIGASI BAWAH) ==================== */
-function updateTagihanSearch(val) {
-  state.tagihanSearch = val || '';
-  renderCurrentModule();
-}
-
-function selectTagihanTab(tabName) {
-  state.tagihanStatus = tabName === 'Lunas' ? 'Lunas' : 'Belum Lunas';
-  startPageSweep('tagihan');
-  renderCurrentModule();
-  requestAnimationFrame(() => {
-    const targetBtn = document.querySelector(`.tagihan-tab-btn[data-tab="${state.tagihanStatus}"]`);
-    if (targetBtn) {
-      targetBtn.classList.add('is-pressed-wash');
-      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
-      tagihanPressTimer = setTimeout(() => {
-        targetBtn.classList.remove('is-pressed-wash');
-        tagihanPressTimer = null;
-      }, 420);
-    }
-  });
-}
-
-function bindTagihanTabWash() {
-  document.querySelectorAll('.tagihan-tab-btn').forEach(btn => {
-    const addWash = () => {
+function bindTagihanPressWash() {
+  document.querySelectorAll('#tagihanStatusTabs .tagihan-tab-btn').forEach(btn => {
+    const startWash = () => {
       if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
       btn.classList.add('is-pressed-wash');
     };
-    const remWashDelayed = () => {
+    const endWash = () => {
       if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
       tagihanPressTimer = setTimeout(() => {
         btn.classList.remove('is-pressed-wash');
         tagihanPressTimer = null;
-      }, 420);
+      }, 220);
     };
-    btn.addEventListener('pointerdown', addWash);
-    btn.addEventListener('pointerup', remWashDelayed);
-    btn.addEventListener('pointercancel', remWashDelayed);
-    btn.addEventListener('pointerleave', remWashDelayed);
+    btn.addEventListener('touchstart', startWash, { passive: true });
+    btn.addEventListener('touchend', endWash, { passive: true });
+    btn.addEventListener('touchcancel', endWash, { passive: true });
+    btn.addEventListener('mousedown', startWash);
+    btn.addEventListener('mouseup', endWash);
+    btn.addEventListener('mouseleave', endWash);
   });
+}
+
+function setTagihanStatusFilter(status) {
+  state.tagihanStatus = status;
+  startPageSweep('tagihan');
+  renderCurrentModule();
 }
 
 function renderTagihanWali(container) {
   const s = state.activeSantri;
-  const q = (state.tagihanSearch || '').trim().toLowerCase();
+  if (!s) return;
+
   const filtered = state.tagihan.filter(t => {
-    const sT = Math.max(0, Number(t.nominal || 0) - Number(t.terbayar || 0));
-    const lunas = sT <= 0;
-    if (state.tagihanStatus === 'Lunas' && !lunas) return false;
-    if (state.tagihanStatus === 'Belum Lunas' && lunas) return false;
-    if (!q) return true;
-    return `${s?.nama || ''} ${s?.kamar || ''} ${t.periode || ''} ${t.keterangan || ''}`.toLowerCase().includes(q);
+    const sisa = Math.max(0, Number(t.nominal || 0) - Number(t.terbayar || 0));
+    const isLunas = sisa === 0 || String(t.status || '').toLowerCase() === 'lunas';
+    if (state.tagihanStatus === 'Belum Lunas' && isLunas) return false;
+    if (state.tagihanStatus === 'Lunas' && !isLunas) return false;
+    if (state.tagihanSearch.trim()) {
+      const q = state.tagihanSearch.toLowerCase();
+      return String(t.namaTagihan || t.nama_tagihan || t.judul || '').toLowerCase().includes(q)
+        || String(t.periode || '').toLowerCase().includes(q);
+    }
+    return true;
   });
 
-  const isBelumLunasActive = state.tagihanStatus !== 'Lunas';
-  const isLunasActive = state.tagihanStatus === 'Lunas';
+  const isBelum = state.tagihanStatus === 'Belum Lunas';
 
   container.innerHTML = `
-    <section class="min-h-full bg-white/90">
-      <div class="bg-brand pt-4 pb-4 px-[clamp(16px,4.8vw,22px)] text-center text-white">
-        <h1 class="text-[17px] font-bold text-white uppercase tracking-tight leading-snug">TAGIHAN SANTRI</h1>
+    <section class="min-h-full bg-white">
+      <div class="bg-brand px-[clamp(16px,4.8vw,22px)] pt-5 pb-4 text-white">
+        <div class="text-center">
+          <h1 class="text-[17px] font-bold tracking-tight uppercase leading-snug text-white">TAGIHAN</h1>
+        </div>
+        <div class="mt-3.5 bg-white rounded-[10px] px-3.5 py-2 flex items-center gap-2">
+          <i data-lucide="search" class="w-4 h-4 text-brand shrink-0"></i>
+          <input type="text" value="${escapeHtml(state.tagihanSearch)}" oninput="state.tagihanSearch=this.value; renderCurrentModule();"
+            placeholder="Cari"
+            class="w-full text-[13px] font-normal text-slate-800 placeholder:text-slate-400 bg-transparent focus:outline-none" />
+        </div>
       </div>
 
-      <div class="bg-white/90 px-[clamp(16px,4.8vw,22px)] flex mt-0.5">
-        <button type="button" data-tab="Belum Lunas" onclick="selectTagihanTab('Belum Lunas')"
-          class="tagihan-tab-btn ${isBelumLunasActive ? 'is-active-tab' : ''}">
+      <div id="tagihanStatusTabs" class="bg-white flex items-stretch">
+        <button type="button" onclick="setTagihanStatusFilter('Belum Lunas')"
+          class="tagihan-tab-btn ${isBelum ? 'is-active-tab' : ''}">
           <span class="tagihan-tab-label-wrap">Belum Lunas</span>
         </button>
-
-        <button type="button" data-tab="Lunas" onclick="selectTagihanTab('Lunas')"
-          class="tagihan-tab-btn ${isLunasActive ? 'is-active-tab' : ''}">
+        <button type="button" onclick="setTagihanStatusFilter('Lunas')"
+          class="tagihan-tab-btn ${!isBelum ? 'is-active-tab' : ''}">
           <span class="tagihan-tab-label-wrap">Lunas</span>
         </button>
       </div>
 
-      <div class="px-[clamp(16px,4.8vw,22px)] pt-3 pb-2 bg-white/90">
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 left-3.5 top-1/2 -translate-y-1/2 absolute"></i>
-          <input type="text" value="${escapeHtml(state.tagihanSearch)}" oninput="updateTagihanSearch(this.value)" placeholder="Cari periode atau keterangan..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-[12px] text-xs font-normal bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/25 focus:border-brand" />
-        </div>
-      </div>
-
-      <div class="bg-white/90">
-        ${state.tagihanSweeping ? renderTagihanSweepSkeletonHtml() : (
-          filtered.length ? `
-            <div class="px-[clamp(16px,4.8vw,22px)] gentle-reveal">
+      ${state.tagihanSweeping ? renderTagihanSweepSkeletonHtml(false) : (
+        filtered.length
+          ? `
+            <div class="bg-white px-[clamp(16px,4.8vw,22px)] py-2">
               ${filtered.map(t => {
-                const nom = Number(t.nominal || 0);
-                const bay = Number(t.terbayar || 0);
-                const sT = Math.max(0, nom - bay);
-                const lunas = sT <= 0;
+                const nominal = Number(t.nominal || 0);
+                const terbayar = Number(t.terbayar || 0);
+                const sisa = Math.max(0, nominal - terbayar);
+                const isLunas = sisa === 0 || String(t.status || '').toLowerCase() === 'lunas';
+                const judul = t.namaTagihan || t.nama_tagihan || t.judul || 'Tagihan Santri';
+                const periode = t.periode || t.jatuh_tempo || t.tanggal || '';
+                const tampilNominal = isLunas ? nominal : sisa;
                 return `
-                  <div class="py-2 flex items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <div class="text-[12px] font-bold text-slate-800 truncate">${escapeHtml(t.keterangan || 'Syahriah Bulan Desember')}</div>
-                      <div class="text-[10.5px] font-light text-slate-500 mt-0.5 truncate">Periode ${escapeHtml(t.periode || '-')}</div>
-                      <div class="text-[11.5px] font-bold text-brand mt-0.5">${formatRupiah(lunas ? nom : sT)}</div>
+                  <div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1 pr-2">
+                      <div class="text-[12px] font-bold text-slate-800 leading-snug">${escapeHtml(judul)}</div>
+                      ${periode ? `<div class="text-[10.5px] font-light text-slate-400 mt-0.5">${escapeHtml(periode)}</div>` : ''}
                     </div>
-                    <div class="shrink-0">
-                      ${!lunas ? `
-                        <button type="button" onclick="openModal('modalKomplain')"
-                          class="touch-press px-3 py-1.5 rounded-[10px] bg-brand-light text-brand text-[11px] font-semibold">
-                          Bayar
-                        </button>
-                      ` : `
-                        <span class="text-[11px] font-semibold text-brand">Lunas</span>
-                      `}
+                    <div class="text-right shrink-0">
+                      <div class="text-[12px] font-bold ${isLunas ? 'text-brand' : 'text-rose-500'} leading-snug">${formatPlainNumber(tampilNominal)}</div>
                     </div>
                   </div>
                 `;
               }).join('')}
             </div>
-          ` : ``
-        )}
-      </div>
+          `
+          : `<div class="bg-white min-h-[260px]"></div>`
+      )}
     </section>
   `;
 
-  bindTagihanTabWash();
+  bindTagihanPressWash();
 }
 
-/* ==================== RENDER MUTASI KHUSUS DASHBOARD ==================== */
-function renderDashboardMutasiContent(container) {
-  const s = state.activeSantri;
-  if (!s) return;
-  const nisAnak = String(s.nis || '').trim();
-  const anakMutasi = (state.mutasiSaldo || []).filter(m => String(m.nis || nisAnak).trim().toLowerCase() === nisAnak.toLowerCase());
-
-  const mode = state.dashMutasiMode;
-  const isSemuaActive = mode === 'all';
-  const isBulanActive = mode === 'month';
-  const isTanggalActive = mode === 'range';
-
-  const filtered = anakMutasi.filter(m => {
-    if (mode === 'none') return false;
-    if (mode === 'all') return true;
-    if (mode === 'month') {
-      return getMonthKeyFromDate(m.created_at) === state.dashMutasiMonth;
-    }
-    if (mode === 'range') {
-      const dKey = getDateOnlyKey(m.created_at);
-      if (!dKey) return false;
-      if (state.dashMutasiStart && dKey < state.dashMutasiStart) return false;
-      if (state.dashMutasiEnd && dKey > state.dashMutasiEnd) return false;
-      return true;
-    }
-    return false;
-  });
-
-  let runningSaldo = Number(state.dompet?.saldo || 0);
-  const rowsWithSaldo = filtered.map((m, idx) => {
-    const masuk = isMutasiMasuk(m);
-    const nom = Number(m.nominal || 0);
-    const sisaSetelah = idx === 0 ? runningSaldo : runningSaldo;
-    runningSaldo = masuk ? Math.max(0, runningSaldo - nom) : runningSaldo + nom;
-    return { item: m, masuk, nom, sisaSetelah };
-  });
-
-  const activeFilterCaption = isBulanActive
-    ? `Bulan: ${(BULAN_LIST.find(b => b.key === state.dashMutasiMonth)?.full || state.dashMutasiMonth)}`
-    : (isTanggalActive ? `Tanggal: ${state.dashMutasiStart} s/d ${state.dashMutasiEnd}` : '');
-
-  container.innerHTML = `
-    <div class="bg-white min-h-full">
-      <div class="bg-brand px-[clamp(12px,3.6vw,18px)] py-2.5 flex items-center justify-center">
-        <div class="grid grid-cols-3 gap-1.5 w-full">
-          <button type="button" onclick="selectDashMutasiSemua()"
-            class="touch-press h-[34px] px-1 rounded-[8px] text-[clamp(9px,2.5vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
-              isSemuaActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
-            }">
-            Tampilkan Semua
-          </button>
-          <button type="button" onclick="openPopupPilihBulan()"
-            class="touch-press h-[34px] px-1 rounded-[8px] text-[clamp(9px,2.5vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
-              isBulanActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
-            }">
-            Sortir per Bulan
-          </button>
-          <button type="button" onclick="openPopupPilihTanggal()"
-            class="touch-press h-[34px] px-1 rounded-[8px] text-[clamp(9px,2.5vw,10.5px)] font-semibold flex items-center justify-center text-center leading-tight transition-colors ${
-              isTanggalActive ? 'bg-[#FACC15] text-slate-900 font-bold' : 'bg-white text-slate-800'
-            }">
-            Sortir per Tanggal
-          </button>
-        </div>
-      </div>
-
-      ${activeFilterCaption ? `
-        <div class="px-[clamp(16px,4.8vw,22px)] py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[10.5px] text-slate-600">
-          <span class="font-medium truncate">${escapeHtml(activeFilterCaption)}</span>
-          <span class="text-brand font-semibold shrink-0 ml-2">${rowsWithSaldo.length} data</span>
-        </div>
-      ` : ''}
-
-      <div class="bg-white">
-        ${state.dashMutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
-          mode === 'none'
-            ? ``
-            : (rowsWithSaldo.length
-                ? `<div class="px-[clamp(16px,4.8vw,22px)] py-1 divide-y divide-slate-100 gentle-reveal">
-                    ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
-                      <div class="py-2 flex items-start justify-between gap-3">
-                        <div class="min-w-0 flex-1 pr-2">
-                          <div class="text-[11.5px] font-bold text-slate-800 leading-snug">
-                            ${escapeHtml(item.keterangan || (masuk ? 'TOP UP :: Penambahan saldo santri' : 'TRANSAKSI :: Pembelian kebutuhan santri'))}
-                          </div>
-                          <div class="text-[10px] font-light text-slate-400 mt-0.5">
-                            ${escapeHtml(formatMutasiDate(item.created_at))}
-                          </div>
-                        </div>
-                        <div class="text-right shrink-0">
-                          <div class="text-[11.5px] font-bold leading-snug ${masuk ? 'text-brand' : 'text-rose-600'}">
-                            ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
-                          </div>
-                          <div class="text-[10.5px] font-light text-slate-700 mt-0.5">
-                            ${formatPlainNumber(sisaSetelah)}
-                          </div>
-                        </div>
-                      </div>
-                    `).join('')}
-                  </div>`
-                : `<div class="py-8 px-4 text-center text-xs text-slate-400">Tidak ada data mutasi pada filter ini.</div>`)
-        )}
-      </div>
-    </div>
-  `;
-}
-
-/* ==================== RENDER TAGIHAN KHUSUS DASHBOARD (3 SLIDE) ==================== */
-const DASH_TAGIHAN_TABS = ['Semua', 'Belum Lunas', 'Lunas'];
-
-function selectDashTagihanTab(tabName) {
-  const target = DASH_TAGIHAN_TABS.includes(tabName) ? tabName : 'Semua';
-  const oldIdx = DASH_TAGIHAN_TABS.indexOf(state.dashTagihanTab);
-  const newIdx = DASH_TAGIHAN_TABS.indexOf(target);
-  state.dashTagihanSlideDir = newIdx >= oldIdx ? 16 : -16;
-  state.dashTagihanTab = target;
-  startDashTagihanSweep();
-  refreshDashSlideModule('tagihan');
-
-  requestAnimationFrame(() => {
-    const targetBtn = document.querySelector(`.dash-tagihan-tab-btn[data-dtab="${target}"]`);
-    if (targetBtn) {
-      targetBtn.classList.add('is-pressed-wash');
-      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
-      tagihanPressTimer = setTimeout(() => {
-        targetBtn.classList.remove('is-pressed-wash');
-        tagihanPressTimer = null;
-      }, 380);
-    }
-  });
-}
-
-function bindDashTagihanTabWash() {
-  document.querySelectorAll('.dash-tagihan-tab-btn').forEach(btn => {
-    const addWash = () => {
-      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
-      btn.classList.add('is-pressed-wash');
-    };
-    const remWashDelayed = () => {
-      if (tagihanPressTimer) clearTimeout(tagihanPressTimer);
-      tagihanPressTimer = setTimeout(() => {
-        btn.classList.remove('is-pressed-wash');
-        tagihanPressTimer = null;
-      }, 380);
-    };
-    btn.addEventListener('pointerdown', addWash);
-    btn.addEventListener('pointerup', remWashDelayed);
-    btn.addEventListener('pointercancel', remWashDelayed);
-    btn.addEventListener('pointerleave', remWashDelayed);
-  });
-}
-
-function renderDashboardTagihanContent(container) {
-  const activeTab = state.dashTagihanTab || 'Semua';
-  const filtered = state.tagihan.filter(t => {
-    const sT = Math.max(0, Number(t.nominal || 0) - Number(t.terbayar || 0));
-    const lunas = sT <= 0;
-    if (activeTab === 'Belum Lunas') return !lunas;
-    if (activeTab === 'Lunas') return lunas;
-    return true;
-  });
-
-  container.innerHTML = `
-    <div class="bg-white min-h-full">
-      <div class="bg-white border-b border-slate-100 px-[clamp(12px,3.6vw,18px)] flex">
-        ${DASH_TAGIHAN_TABS.map(tab => {
-          const isAct = activeTab === tab;
-          return `
-            <button type="button" data-dtab="${escapeHtml(tab)}" onclick="selectDashTagihanTab('${escapeHtml(tab)}')"
-              class="tagihan-tab-btn dash-tagihan-tab-btn ${isAct ? 'is-active-tab' : ''}">
-              <span class="tagihan-tab-label-wrap">${escapeHtml(tab)}</span>
-            </button>
-          `;
-        }).join('')}
-      </div>
-
-      <div id="dashTagihanSlideViewport" style="--tab-slide-dir:${state.dashTagihanSlideDir || 14}px;" class="dash-tagihan-panel-anim">
-        ${state.dashTagihanSweeping ? renderTagihanSweepSkeletonHtml(true) : (
-          filtered.length
-            ? `<div class="px-[clamp(16px,4.8vw,22px)] py-1 divide-y divide-slate-100 gentle-reveal">
-                ${filtered.map(t => {
-                  const nom = Number(t.nominal || 0);
-                  const bay = Number(t.terbayar || 0);
-                  const sT = Math.max(0, nom - bay);
-                  const lunas = sT <= 0;
-                  return `
-                    <div class="py-2.5 flex items-center justify-between gap-3">
-                      <div class="min-w-0 flex-1">
-                        <div class="text-[12px] font-bold text-slate-800 truncate">${escapeHtml(t.keterangan || 'Tagihan Santri')}</div>
-                        <div class="text-[10.5px] font-light text-slate-500 mt-0.5 truncate">Periode ${escapeHtml(t.periode || '-')}</div>
-                        <div class="text-[11.5px] font-bold ${lunas ? 'text-brand' : 'text-rose-600'} mt-0.5">${formatRupiah(lunas ? nom : sT)}</div>
-                      </div>
-                      <div class="shrink-0">
-                        ${!lunas
-                          ? `<button type="button" onclick="openModal('modalKomplain')" class="touch-press px-3 py-1.5 rounded-[10px] bg-brand-light text-brand text-[11px] font-semibold">Bayar</button>`
-                          : `<span class="text-[11px] font-semibold text-brand">Lunas</span>`}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>`
-            : `<div class="py-8 px-4 text-center text-xs text-slate-400">Tidak ada data tagihan pada kategori ${escapeHtml(activeTab)}.</div>`
-        )}
-      </div>
-    </div>
-  `;
-}
-
-/* ==================== RENDER DATA SANTRI KHUSUS DASHBOARD ==================== */
-function syncBiodataColonAlignment() {
-  requestAnimationFrame(() => {
-    const body = document.getElementById('dashSlideContentBody') || document;
-    const labels = Array.from(body.querySelectorAll('.dash-biodata-label-text'));
-    if (!labels.length) return;
-    labels.forEach(el => { el.style.width = 'auto'; });
-    let maxW = 0;
-    labels.forEach(el => {
-      const w = el.getBoundingClientRect().width;
-      if (w > maxW) maxW = w;
-    });
-    const targetW = `${Math.ceil(maxW) + 2}px`;
-    body.querySelectorAll('.dash-biodata-label').forEach(rowLabel => {
-      rowLabel.style.setProperty('--biodata-label-w', targetW);
-    });
-  });
-}
-
-function renderDashboardBiodataContent(container) {
+/* ==================== SAYA (NAVIGASI BAWAH) ==================== */
+function renderProfilSantriWali(container) {
   const s = state.activeSantri;
   if (!s) return;
 
-  const rows = [
-    ['NIS', s.nis || '-'],
-    ['Nama', s.nama || '-'],
-    ['Desa', s.desa || '-'],
-    ['Kecamatan', s.kecamatan || '-'],
-    ['Kabupaten', s.kabupaten || '-'],
-    ['Provinsi', s.provinsi || '-'],
-    ['Tempat/Tgl Lahir', s.tempatTglLahir || '-'],
-    ['Nama Wali', s.namaWali || '-'],
-    ['Kontak Wali', s.kontakWali || '-'],
-    ['Status Kamar', s.statusKamar || 'Aktif'],
-    ['Kamar', s.kamar || '-'],
-    ['Kelas', s.kelas || '-'],
-    ['Tingkat', s.tingkat || '-'],
-    ['Ruang Kelas', s.ruangKelas || '-'],
-    ['Ket. Update Kamar', s.ketUpdateKamar || '-']
-  ];
+  const sweeping = state.sayaSweeping;
+  const namaHtml = sweeping
+    ? `<span class="sweep-once-saya-line inline-block w-[168px] mt-1"></span>`
+    : `<div class="text-[13px] font-bold text-white uppercase tracking-wide leading-tight truncate">${escapeHtml(s.nama)}</div>`;
+  const nisHtml = sweeping
+    ? `<span class="sweep-once-saya-line inline-block w-[108px] mt-1.5"></span>`
+    : `<div class="text-[11px] font-light text-white/90 mt-0.5 truncate">NIS: ${escapeHtml(s.nis)}</div>`;
 
   container.innerHTML = `
-    <div class="dash-biodata-sheet">
-      ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : `
-        <div class="dash-biodata-list gentle-reveal">
-          ${rows.map(([label, val]) => `
-            <div class="dash-biodata-row">
-              <span class="dash-biodata-label">
-                <span class="dash-biodata-label-text">${escapeHtml(label)}</span>
-                <span class="dash-biodata-colon">:</span>
-              </span>
-              <span class="dash-biodata-val">${escapeHtml(val)}</span>
-            </div>
-          `).join('')}
-        </div>
-      `}
-    </div>
-  `;
-  syncBiodataColonAlignment();
-}
-
-function renderDashboardSlideModuleContent(moduleKey, container) {
-  if (moduleKey === 'saldo') {
-    renderDashboardMutasiContent(container);
-    return;
-  }
-  if (moduleKey === 'tagihan') {
-    renderDashboardTagihanContent(container);
-    return;
-  }
-  if (moduleKey === 'biodata') {
-    renderDashboardBiodataContent(container);
-    return;
-  }
-
-  const s = state.activeSantri;
-  const infoItems = getFilteredInformasiForSantri(s);
-
-  if (state.dashModuleSweeping) {
-    container.innerHTML = `<div class="p-4">${renderGenericModuleSweepHtml()}</div>`;
-    return;
-  }
-
-  if (moduleKey === 'riwayat') {
-    container.innerHTML = `
-      <div class="p-4 space-y-2.5 gentle-reveal">
-        ${state.pembayaran.length ? state.pembayaran.map(p => `
-          <div class="bg-slate-50 rounded-[14px] p-3.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(p.keterangan || 'Pembayaran Tagihan')}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.tanggal || '-')} • ${escapeHtml(p.metode || 'Tunai/Transfer')}</div>
-            </div>
-            <div class="text-xs font-bold text-brand shrink-0">+${formatRupiah(p.nominal)}</div>
-          </div>
-        `).join('') : `<div class="text-center py-8 text-xs text-slate-400">Belum ada riwayat pembayaran.</div>`}
-      </div>
-    `;
-  } else if (moduleKey === 'raport') {
-    container.innerHTML = `
-      <div class="p-4 space-y-2.5 gentle-reveal">
-        ${state.raport.length ? state.raport.map(r => `
-          <div class="bg-slate-50 rounded-[14px] p-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold text-slate-800">${escapeHtml(r.semester || 'Semester')} — ${escapeHtml(r.kelas || s.kelas || '-')}</div>
-              <span class="text-xs font-bold text-brand">Rata-rata: ${escapeHtml(r.rataRata || '-')}</span>
-            </div>
-            ${r.catatan ? `<p class="text-[11px] text-slate-500 mt-1">${escapeHtml(r.catatan)}</p>` : ''}
-          </div>
-        `).join('') : `<div class="text-center py-8 text-xs text-slate-400">Belum ada data raport santri.</div>`}
-      </div>
-    `;
-  } else if (moduleKey === 'catatan') {
-    container.innerHTML = `
-      <div class="p-4 space-y-2.5 gentle-reveal">
-        ${state.riwayatSantri.length ? state.riwayatSantri.map(rw => `
-          <div class="bg-slate-50 rounded-[14px] p-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-800">${escapeHtml(rw.judul || 'Catatan Santri')}</span>
-              <span class="text-[11px] text-slate-400">${escapeHtml(rw.tanggal || '-')}</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(rw.isi || rw.keterangan || '-')}</p>
-          </div>
-        `).join('') : `<div class="text-center py-8 text-xs text-slate-400">Belum ada catatan perkembangan santri.</div>`}
-      </div>
-    `;
-  } else if (moduleKey === 'info') {
-    container.innerHTML = `
-      <div class="p-4 space-y-2.5 gentle-reveal">
-        ${infoItems.length ? infoItems.map(item => `
-          <div class="bg-slate-50 rounded-[14px] p-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.judul || 'Informasi')}</span>
-              <span class="text-[11px] text-slate-400">${escapeHtml(item.tanggal || '-')}</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
-          </div>
-        `).join('') : `<div class="text-center py-8 text-xs text-slate-400">Belum ada informasi pengumuman.</div>`}
-      </div>
-    `;
-  }
-}
-
-/* ==================== HALAMAN SAYA (DENGAN FOTO & NAMA ASLI) ==================== */
-function renderProfilSaya(container) {
-  const s = state.activeSantri;
-  if (!s) return;
-
-  const fotoMarkup = s.foto
-    ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-12 h-12 rounded-full object-cover object-top border-2 border-white/80 shrink-0 bg-white/10" />`
-    : `<div class="w-12 h-12 rounded-full bg-white/15 border-2 border-white/60 flex items-center justify-center shrink-0 text-white">
-         <i data-lucide="user" class="w-6 h-6"></i>
-       </div>`;
-
-  const menuItems = [
-    { iconKey: 'profil', label: 'Profile', action: "openSayaProfileSlide()" },
-    { iconKey: 'keamanan', label: 'Keamanan Akun', action: "openKeamananAkunSlide()" },
-    { iconKey: 'bantuan', label: 'Pusat Bantuan', action: "openPusatBantuanSlide()" },
-    { iconKey: 'syarat', label: 'Syarat dan Ketentuan', action: "openSyaratKetentuanSlide()" },
-    { iconKey: 'tentang', label: 'Tentang Aplikasi', action: "openPopupTentang()" },
-    { iconKey: 'logout', label: 'Logout', action: "openPopupLogout()", danger: true }
-  ];
-
-  container.innerHTML = `
-    <section class="min-h-full bg-white/90 flex flex-col">
+    <section class="min-h-full bg-white">
       <div class="bg-brand px-[clamp(16px,4.8vw,22px)] pt-5 pb-6 text-white">
         <div class="text-center mb-4">
           <h1 class="text-[17px] font-bold tracking-tight uppercase leading-snug text-white">SAYA</h1>
         </div>
 
-        <div class="saya-santri-card rounded-[16px] px-4 py-3.5 flex items-center gap-3.5 text-white">
-          <div class="relative z-10 shrink-0">
-            ${fotoMarkup}
+        <div class="saya-santri-card rounded-[16px] px-4 py-4 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8.5" r="3.6" fill="#FFFFFF"/>
+              <path d="M5.5 19.2C6.4 15.8 8.9 14 12 14C15.1 14 17.6 15.8 18.5 19.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div class="relative z-10 min-w-0 flex-1">
-            ${state.sayaSweeping ? `
-              <div class="space-y-2 py-0.5">
-                <div class="sweep-once-saya-line w-[84%]"></div>
-                <div class="sweep-once-saya-line w-[52%]"></div>
-              </div>
-            ` : `
-              <div class="text-[14px] font-bold uppercase tracking-wide text-white truncate gentle-reveal">${escapeHtml(s.nama || '-')}</div>
-              <div class="text-[12px] font-medium text-white/90 mt-0.5 gentle-reveal">NIS: ${escapeHtml(s.nis || '-')}</div>
-            `}
+          <div class="min-w-0 flex-1 relative z-10">
+            ${namaHtml}
+            ${nisHtml}
           </div>
         </div>
       </div>
 
-      <div class="bg-white/90 px-[clamp(16px,4.8vw,22px)] pt-2 pb-6 divide-y divide-slate-100">
-        ${menuItems.map(item => `
-          <button type="button" onclick="${item.action}" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
-            <div class="flex items-center gap-3.5 min-w-0">
-              ${getSayaLineIconSvg(item.iconKey)}
-              <span class="text-[13px] font-semibold truncate ${item.danger ? 'text-rose-600' : 'text-slate-800'}">${item.label}</span>
-            </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-          </button>
-        `).join('')}
+      <div class="bg-white px-[clamp(16px,4.8vw,22px)] pt-4 pb-8 space-y-3">
+        <button type="button" onclick="openSayaProfileSlide()" class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${getSayaLineIconSvg('profil')}
+            <span class="text-[13px] font-bold text-slate-800 truncate">Profile</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+        </button>
+
+        <button type="button" onclick="openKeamananAkunSlide()" class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${getSayaLineIconSvg('keamanan')}
+            <span class="text-[13px] font-bold text-slate-800 truncate">Keamanan Akun</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+        </button>
+
+        <button type="button" onclick="openPusatBantuanSlide()" class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${getSayaLineIconSvg('bantuan')}
+            <span class="text-[13px] font-bold text-slate-800 truncate">Pusat Bantuan</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+        </button>
+
+        <button type="button" onclick="openSyaratKetentuanSlide()" class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${getSayaLineIconSvg('syarat')}
+            <span class="text-[13px] font-bold text-slate-800 truncate">Syarat &amp; Ketentuan</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+        </button>
+
+        <button type="button" onclick="openPopupTentang()" class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${getSayaLineIconSvg('tentang')}
+            <span class="text-[13px] font-bold text-slate-800 truncate">Tentang Aplikasi</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
+        </button>
+
+        <button type="button" onclick="openPopupLogout()" class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${getSayaLineIconSvg('logout')}
+            <span class="text-[13px] font-bold text-rose-500 truncate">Logout</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-rose-500 shrink-0"></i>
+        </button>
       </div>
     </section>
   `;
+}
+
+/* ==================== KONTEN SLIDE MODUL DARI DASHBOARD ==================== */
+function syncBiodataColonAlignment() {
+  const sheet = document.querySelector('#dashModuleSlideLayer .dash-biodata-sheet');
+  if (!sheet) return;
+  const labels = Array.from(sheet.querySelectorAll('.dash-biodata-label-txt'));
+  if (!labels.length) return;
+  labels.forEach(el => { el.style.width = 'auto'; });
+  let maxW = 0;
+  labels.forEach(el => {
+    const w = el.getBoundingClientRect().width;
+    if (w > maxW) maxW = w;
+  });
+  const roundedW = Math.ceil(maxW);
+  sheet.querySelectorAll('.dash-biodata-label').forEach(rowLabel => {
+    rowLabel.style.setProperty('--biodata-label-w', `${roundedW}px`);
+  });
+  labels.forEach(el => {
+    el.style.width = `${roundedW}px`;
+  });
+}
+
+function renderDashboardSlideModuleContent(moduleKey, targetEl) {
+  const s = state.activeSantri;
+  if (!s || !targetEl) return;
+
+  if (moduleKey === 'biodata') {
+    if (state.dashModuleSweeping) {
+      targetEl.innerHTML = `<div class="dash-biodata-sheet">${renderGenericModuleSweepHtml()}</div>`;
+      return;
+    }
+
+    const ttlText = [s.tempatTglLahir, s.tglLahirKey ? `(${s.tglLahirKey})` : ''].filter(Boolean).join(' ').trim() || '-';
+    const rows = [
+      { label: 'Nama', val: s.nama || '-' },
+      { label: 'NIS', val: s.nis || '-' },
+      { label: 'Desa', val: s.desa || '-' },
+      { label: 'Kecamatan', val: s.kecamatan || '-' },
+      { label: 'Kabupaten', val: s.kabupaten || '-' },
+      { label: 'Provinsi', val: s.provinsi || '-' },
+      { label: 'Tempat, Tanggal Lahir', val: ttlText },
+      { label: 'Nama Wali', val: s.namaWali || '-' },
+      { label: 'Kontak Wali', val: s.kontakWali || '-' },
+      { label: 'Status Kamar', val: s.statusKamar || '-' },
+      { label: 'Kamar', val: s.kamar || '-' },
+      { label: 'Kelas', val: s.kelas || '-' },
+      { label: 'Tingkat', val: s.tingkat || '-' },
+      { label: 'Ruang Kelas', val: s.ruangKelas || '-' },
+      { label: 'Ket. Update Kamar', val: s.ketUpdateKamar || '-' }
+    ];
+
+    targetEl.innerHTML = `
+      <div class="dash-biodata-sheet">
+        <div class="dash-biodata-list">
+          ${rows.map(r => `
+            <div class="dash-biodata-row">
+              <span class="dash-biodata-label">
+                <span class="dash-biodata-label-txt inline-block">${escapeHtml(r.label)}</span>
+                <span class="dash-biodata-colon">:</span>
+              </span>
+              <span class="dash-biodata-val">${escapeHtml(r.val)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'saldo') {
+    const nisAnak = String(s.nis || '').trim();
+    const anakMutasi = (state.mutasiSaldo || []).filter(m => String(m.nis || nisAnak).trim().toLowerCase() === nisAnak.toLowerCase());
+
+    const filtered = anakMutasi.filter(m => {
+      if (state.dashMutasiMode === 'none') return false;
+      if (state.dashMutasiMode === 'all') return true;
+      if (state.dashMutasiMode === 'month') {
+        return getMonthKeyFromDate(m.created_at) === state.dashMutasiMonth;
+      }
+      if (state.dashMutasiMode === 'range') {
+        const dKey = getDateOnlyKey(m.created_at);
+        if (!dKey) return false;
+        if (state.dashMutasiStart && dKey < state.dashMutasiStart) return false;
+        if (state.dashMutasiEnd && dKey > state.dashMutasiEnd) return false;
+        return true;
+      }
+      return true;
+    });
+
+    let runningSaldo = Number(state.dompet?.saldo || 0);
+    const rowsWithSaldo = filtered.map((m, idx) => {
+      const masuk = isMutasiMasuk(m);
+      const nom = Number(m.nominal || 0);
+      const sisaSetelah = idx === 0 ? runningSaldo : runningSaldo;
+      runningSaldo = masuk ? Math.max(0, runningSaldo - nom) : runningSaldo + nom;
+      return { item: m, masuk, nom, sisaSetelah };
+    });
+
+    const isMonthMode = state.dashMutasiMode === 'month';
+    const isRangeMode = state.dashMutasiMode === 'range';
+    const isAllMode = state.dashMutasiMode === 'all';
+
+    let bodyListHtml = '';
+    if (state.dashMutasiSweeping) {
+      bodyListHtml = renderMutasiSweepSkeletonHtml();
+    } else if (state.dashMutasiMode === 'none') {
+      bodyListHtml = `<div class="bg-white min-h-[260px]"></div>`;
+    } else if (!rowsWithSaldo.length) {
+      bodyListHtml = `<div class="bg-white min-h-[260px]"></div>`;
+    } else {
+      bodyListHtml = `
+        <div class="bg-white px-[clamp(16px,4.8vw,22px)] py-2">
+          ${rowsWithSaldo.map(({ item: m, masuk, nom, sisaSetelah }) => `
+            <div class="py-2.5 flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 pr-2">
+                <div class="text-[12px] font-bold text-slate-800 leading-snug">
+                  ${escapeHtml(m.keterangan || (masuk ? 'Top Up Saldo' : 'Transaksi Santri'))}
+                </div>
+                <div class="text-[10.5px] font-light text-slate-400 mt-0.5">
+                  ${escapeHtml(formatMutasiDate(m.created_at))}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[12px] font-bold ${masuk ? 'text-brand' : 'text-rose-500'} leading-snug">
+                  ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
+                </div>
+                <div class="text-[10.5px] font-light text-slate-400 mt-0.5">
+                  Sisa: ${formatPlainNumber(sisaSetelah)}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    targetEl.innerHTML = `
+      <div class="bg-white min-h-full">
+        <div class="px-[clamp(14px,4vw,20px)] pt-3.5 pb-3 bg-white flex items-center gap-2">
+          <button type="button" onclick="openPopupPilihBulan()"
+            class="touch-press flex-1 py-2.5 px-2 rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              isMonthMode ? 'bg-brand text-white' : 'bg-[#F3F4F6] text-slate-800'
+            }">
+            <span>Bulan</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0"></i>
+          </button>
+
+          <button type="button" onclick="openPopupPilihTanggal()"
+            class="touch-press flex-1 py-2.5 px-2 rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              isRangeMode ? 'bg-brand text-white' : 'bg-[#F3F4F6] text-slate-800'
+            }">
+            <span>Tanggal</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0"></i>
+          </button>
+
+          <button type="button" onclick="selectDashMutasiSemua()"
+            class="touch-press flex-1 py-2.5 px-2 rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              isAllMode ? 'bg-brand text-white' : 'bg-[#F3F4F6] text-slate-800'
+            }">
+            <span>Semua</span>
+          </button>
+        </div>
+
+        ${bodyListHtml}
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'tagihan') {
+    const tabs = ['Semua', 'Belum Lunas', 'Lunas'];
+    const filtered = state.tagihan.filter(t => {
+      const sisa = Math.max(0, Number(t.nominal || 0) - Number(t.terbayar || 0));
+      const isLunas = sisa === 0 || String(t.status || '').toLowerCase() === 'lunas';
+      if (state.dashTagihanTab === 'Belum Lunas' && isLunas) return false;
+      if (state.dashTagihanTab === 'Lunas' && !isLunas) return false;
+      return true;
+    });
+
+    const slideDirPx = state.dashTagihanSlideDir || 0;
+    const listHtml = state.dashTagihanSweeping
+      ? renderTagihanSweepSkeletonHtml(true)
+      : (filtered.length
+          ? `
+            <div class="bg-white px-[clamp(16px,4.8vw,22px)] py-2 dash-tagihan-panel-anim" style="--tab-slide-dir:${slideDirPx}px;">
+              ${filtered.map(t => {
+                const nominal = Number(t.nominal || 0);
+                const terbayar = Number(t.terbayar || 0);
+                const sisa = Math.max(0, nominal - terbayar);
+                const isLunas = sisa === 0 || String(t.status || '').toLowerCase() === 'lunas';
+                const judul = t.namaTagihan || t.nama_tagihan || t.judul || 'Tagihan Santri';
+                const periode = t.periode || t.jatuh_tempo || t.tanggal || '';
+                const tampilNominal = isLunas ? nominal : sisa;
+                return `
+                  <div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1 pr-2">
+                      <div class="text-[12px] font-bold text-slate-800 leading-snug">${escapeHtml(judul)}</div>
+                      ${periode ? `<div class="text-[10.5px] font-light text-slate-400 mt-0.5">${escapeHtml(periode)}</div>` : ''}
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[12px] font-bold ${isLunas ? 'text-brand' : 'text-rose-500'} leading-snug">${formatPlainNumber(tampilNominal)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `
+          : `<div class="bg-white min-h-[240px] dash-tagihan-panel-anim" style="--tab-slide-dir:${slideDirPx}px;"></div>`);
+
+    targetEl.innerHTML = `
+      <div class="bg-white min-h-full">
+        <div id="dashTagihanSubTabs" class="bg-white flex items-stretch border-b border-slate-100">
+          ${tabs.map((tabName, idx) => {
+            const active = state.dashTagihanTab === tabName;
+            return `
+              <button type="button" data-tab-idx="${idx}" onclick="switchDashTagihanTab('${tabName}', ${idx})"
+                class="tagihan-tab-btn ${active ? 'is-active-tab' : ''}">
+                <span class="tagihan-tab-label-wrap">${escapeHtml(tabName)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${listHtml}
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'riwayat') {
+    if (state.dashModuleSweeping) {
+      targetEl.innerHTML = `<div class="p-4">${renderGenericModuleSweepHtml()}</div>`;
+      return;
+    }
+    targetEl.innerHTML = `
+      <div class="p-4 space-y-2.5">
+        ${state.pembayaran.length ? state.pembayaran.map(p => `
+          <div class="bg-[#F8FAFC] border border-slate-100 rounded-[14px] p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(p.keterangan || p.judul || 'Pembayaran Tagihan')}</div>
+              <div class="text-[10.5px] text-slate-400 mt-0.5">${escapeHtml(p.tanggal || '-')} • ${escapeHtml(p.metode || 'Lunas')}</div>
+            </div>
+            <div class="text-xs font-semibold text-brand shrink-0">+${formatRupiah(p.nominal || p.jumlah || 0)}</div>
+          </div>
+        `).join('') : `<div class="py-12 text-center text-xs text-slate-400">Belum ada riwayat pembayaran.</div>`}
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'raport') {
+    if (state.dashModuleSweeping) {
+      targetEl.innerHTML = `<div class="p-4">${renderGenericModuleSweepHtml()}</div>`;
+      return;
+    }
+    targetEl.innerHTML = `
+      <div class="p-4 space-y-2.5">
+        ${state.raport.length ? state.raport.map(r => `
+          <div class="bg-[#F8FAFC] border border-slate-100 rounded-[14px] p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-800">${escapeHtml(r.mapel || r.judul || 'Evaluasi')}</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-light text-brand">${escapeHtml(r.nilai || '-')}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(r.semester || '')} ${r.catatan ? '• ' + escapeHtml(r.catatan) : ''}</p>
+          </div>
+        `).join('') : `<div class="py-12 text-center text-xs text-slate-400">Data raport belum tersedia.</div>`}
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'catatan') {
+    if (state.dashModuleSweeping) {
+      targetEl.innerHTML = `<div class="p-4">${renderGenericModuleSweepHtml()}</div>`;
+      return;
+    }
+    targetEl.innerHTML = `
+      <div class="p-4 space-y-2.5">
+        ${state.riwayatSantri.length ? state.riwayatSantri.map(rw => `
+          <div class="bg-[#F8FAFC] border border-slate-100 rounded-[14px] p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-800">${escapeHtml(rw.judul || rw.jenis || 'Catatan Santri')}</span>
+              <span class="text-[10.5px] text-slate-400">${escapeHtml(rw.tanggal || '-')}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(rw.keterangan || rw.isi || '-')}</p>
+          </div>
+        `).join('') : `<div class="py-12 text-center text-xs text-slate-400">Belum ada catatan atau riwayat santri.</div>`}
+      </div>
+    `;
+    return;
+  }
+
+  if (moduleKey === 'info') {
+    if (state.dashModuleSweeping) {
+      targetEl.innerHTML = `<div class="p-4">${renderGenericModuleSweepHtml()}</div>`;
+      return;
+    }
+    const infoItems = getFilteredInformasiForSantri(s);
+    targetEl.innerHTML = `
+      <div class="p-4 space-y-2.5">
+        ${infoItems.length ? infoItems.map(item => `
+          <div class="bg-[#F8FAFC] border border-slate-100 rounded-[14px] p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.judul || 'Informasi')}</span>
+              <span class="text-[10.5px] text-slate-400">${escapeHtml(item.tanggal || '-')}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
+          </div>
+        `).join('') : `<div class="py-12 text-center text-xs text-slate-400">Belum ada informasi terbaru.</div>`}
+      </div>
+    `;
+  }
+}
+
+function bindDashTagihanTabWash() {
+  document.querySelectorAll('#dashTagihanSubTabs .tagihan-tab-btn').forEach(btn => {
+    const startWash = () => btn.classList.add('is-pressed-wash');
+    const endWash = () => setTimeout(() => btn.classList.remove('is-pressed-wash'), 200);
+    btn.addEventListener('touchstart', startWash, { passive: true });
+    btn.addEventListener('touchend', endWash, { passive: true });
+    btn.addEventListener('touchcancel', endWash, { passive: true });
+    btn.addEventListener('mousedown', startWash);
+    btn.addEventListener('mouseup', endWash);
+    btn.addEventListener('mouseleave', endWash);
+  });
+}
+
+function switchDashTagihanTab(tabName, nextIdx) {
+  const order = ['Semua', 'Belum Lunas', 'Lunas'];
+  const prevIdx = Math.max(0, order.indexOf(state.dashTagihanTab));
+  if (state.dashTagihanTab === tabName) return;
+  state.dashTagihanSlideDir = nextIdx > prevIdx ? 18 : -18;
+  state.dashTagihanTab = tabName;
+  refreshDashSlideModule('tagihan');
 }
 
 function renderCurrentModule() {
@@ -4835,38 +5063,23 @@ function renderCurrentModule() {
     return;
   }
 
-  switch (state.currentPage) {
-    case 'saldo':
-      renderRiwayatMutasiSaldoWali(container);
-      break;
-    case 'tagihan':
-      renderTagihanWali(container);
-      break;
-    case 'profil':
-    case 'biodata':
-      renderProfilSaya(container);
-      break;
-    case 'dashboard':
-    default:
-      renderDashboardWali(container);
-      break;
-  }
+  const page = state.currentPage;
+  if (page === 'dashboard') renderDashboardWali(container);
+  else if (page === 'profil' || page === 'biodata') renderProfilSantriWali(container);
+  else if (page === 'saldo') renderRiwayatMutasiSaldoWali(container);
+  else if (page === 'tagihan') renderTagihanWali(container);
+  else renderDashboardWali(container);
 
   refreshIcons();
 }
 
 window.addEventListener('popstate', () => {
-  if (state.activeSantri) goBackPage();
+  goBackPage();
 });
 
 document.addEventListener('DOMContentLoaded', () => {
   bindZoomLockGuards();
-  const tglEl = document.getElementById('loginTglLahir');
-  if (tglEl) {
-    tglEl.addEventListener('input', () => {
-      tglEl.value = tglEl.value.replace(/\D/g, '').slice(0, 8);
-    });
-  }
+  playAppOpenSplash();
   syncLoginFormSavedUserState();
   applySessionShell();
   renderCurrentModule();
