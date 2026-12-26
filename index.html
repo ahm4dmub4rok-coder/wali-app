@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Aplikasi Wali Santri Al-Inaroh Banat - معهد الإنارة الإسلامي للبنات</title>
 
 <!-- Google Fonts: Plus Jakarta Sans & Amiri (Arabic) -->
@@ -62,9 +62,11 @@ tailwind.config = {
   --text-ink: #1E293B;
   --bottom-nav-h: 64px;
   --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --smooth-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --slider-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --slider-dur: 0.72s;
+  --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --slider-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-trans-dur: 0.50s;
+  --skeleton-fade-dur: 0.30s;
+  --shimmer-cycle-dur: 1.45s;
 }
 
 *, *::before, *::after {
@@ -88,7 +90,8 @@ html, body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
+  -ms-touch-action: pan-x pan-y;
 }
 
 #appShell {
@@ -102,6 +105,7 @@ html, body {
   flex-direction: column;
   z-index: 1;
   overflow: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (min-width: 768px) {
@@ -115,7 +119,7 @@ html, body {
   position: fixed;
   top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   width: 100%;
   max-width: 460px;
   height: 50dvh;
@@ -145,7 +149,7 @@ body.is-dashboard-mode #appShell {
   position: relative;
   z-index: 40;
   background-color: var(--brand-mint);
-  transition: background-color 0.3s var(--smooth-ease);
+  transition: background-color var(--skeleton-fade-dur) var(--smooth-ease);
 }
 
 #dashboardTopHeader.is-scrolled {
@@ -187,6 +191,7 @@ body.is-dashboard-mode #moduleContainer {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  touch-action: pan-y;
   padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
 }
 
@@ -208,23 +213,35 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 @keyframes gentleContentReveal {
-  0% { opacity: 0; transform: translateY(5px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translate3d(0, 4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes skeletonFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 .gentle-reveal {
-  animation: gentleContentReveal 0.55s var(--smooth-ease) both;
+  animation: gentleContentReveal var(--skeleton-fade-dur) var(--smooth-ease) both;
+  will-change: transform, opacity;
+}
+
+.skeleton-fade-wrap {
+  animation: skeletonFadeIn var(--skeleton-fade-dur) var(--smooth-ease) both;
+  will-change: opacity;
 }
 
 .sweep-once-saldo {
   display: inline-block;
-  width: clamp(92px, 28vw, 128px);
-  height: 18px;
+  width: clamp(88px, 26vw, 124px);
+  height: 15px;
   border-radius: 6px;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0.22) 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
-  animation: singleSweepLight 1.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
+  animation: singleSweepLight var(--shimmer-cycle-dur) var(--smooth-ease) 1 forwards;
+  will-change: background-position;
 }
 
 .sweep-once-saya-line {
@@ -233,7 +250,8 @@ body.is-login-mode #smoothScrollRoot {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.24) 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
-  animation: singleSweepLight 1.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
+  animation: singleSweepLight var(--shimmer-cycle-dur) var(--smooth-ease) 1 forwards;
+  will-change: background-position;
 }
 
 .sweep-once-board-bar,
@@ -243,7 +261,8 @@ body.is-login-mode #smoothScrollRoot {
   background: linear-gradient(90deg, #E2E8F0 0%, #F1F5F9 50%, #CBD5E1 100%);
   background-size: 220% 100%;
   background-repeat: no-repeat;
-  animation: singleSweepLight 1.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 forwards;
+  animation: singleSweepLight var(--shimmer-cycle-dur) var(--smooth-ease) 1 forwards;
+  will-change: background-position;
 }
 
 #loadingBackdropOverlay {
@@ -257,7 +276,7 @@ body.is-login-mode #smoothScrollRoot {
   opacity: 0;
   visibility: hidden;
   background-color: rgba(0, 0, 0, 0.45);
-  transition: opacity 0.32s var(--smooth-ease), visibility 0.32s ease;
+  transition: opacity var(--skeleton-fade-dur) var(--smooth-ease), visibility var(--skeleton-fade-dur) ease;
 }
 #loadingBackdropOverlay.is-active {
   opacity: 1;
@@ -275,13 +294,14 @@ body.is-login-mode #smoothScrollRoot {
   height: 11px;
   border-radius: 9999px;
   background-color: #22C55E;
-  animation: dotBounceGreen 1.3s infinite var(--smooth-ease);
+  animation: dotBounceGreen 1.35s infinite var(--smooth-ease);
+  will-change: transform, opacity;
 }
 .typing-dots-green span:nth-child(2) { animation-delay: 0.2s; }
 .typing-dots-green span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes dotBounceGreen {
-  0%, 80%, 100% { transform: translateY(0) scale(0.9); opacity: 0.65; }
-  40% { transform: translateY(-7px) scale(1.06); opacity: 1; }
+  0%, 80%, 100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.65; }
+  40% { transform: translate3d(0, -7px, 0) scale(1.06); opacity: 1; }
 }
 
 /* ==================== LAYER SLIDE MODUL DASHBOARD ==================== */
@@ -293,14 +313,15 @@ body.is-login-mode #smoothScrollRoot {
   max-width: 460px;
   height: 100dvh;
   z-index: 58;
-  transform: translateX(calc(-50% + 100%));
+  transform: translate3d(calc(-50% + 100%), 0, 0);
   display: none;
   flex-direction: column;
   overflow: hidden;
   background-color: #F8FAFC;
   box-shadow: -10px 0 32px rgba(15, 23, 42, 0.14);
-  transition: transform var(--slider-dur) var(--slider-ease);
+  transition: transform var(--page-trans-dur) var(--slider-ease);
   will-change: transform;
+  touch-action: pan-y;
 }
 
 @media (min-width: 768px) {
@@ -312,7 +333,11 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 #dashModuleSlideLayer.is-slide-open {
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
+}
+
+#dashModuleSlideLayer.is-dragging {
+  transition: none !important;
 }
 
 #dashModuleSlideLayer .slide-content-body {
@@ -321,6 +346,7 @@ body.is-login-mode #smoothScrollRoot {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  touch-action: pan-y;
   padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
 }
 
@@ -334,8 +360,8 @@ body.is-login-mode #smoothScrollRoot {
   height: 100dvh;
   z-index: 100;
   background-color: var(--bg-app);
-  transform: translateX(calc(-50% + 100%));
-  transition: transform 0.68s var(--smooth-ease);
+  transform: translate3d(calc(-50% + 100%), 0, 0);
+  transition: transform var(--page-trans-dur) var(--smooth-ease);
   will-change: transform;
   overflow: hidden;
   display: none;
@@ -345,7 +371,7 @@ body.is-login-mode #smoothScrollRoot {
   #stackSlideOverlay { max-width: 540px; }
 }
 #stackSlideOverlay.is-visible { display: flex; }
-#stackSlideOverlay.is-slid-in { transform: translateX(-50%); }
+#stackSlideOverlay.is-slid-in { transform: translate3d(-50%, 0, 0); }
 #stackSlideOverlay .slide-mint-bg {
   position: absolute;
   top: 0;
@@ -367,18 +393,20 @@ body.is-login-mode #smoothScrollRoot {
   height: 100dvh;
   z-index: 95;
   background-color: #FFFFFF;
-  transform: translateX(calc(-50% + 100%));
-  transition: transform var(--slider-dur) var(--slider-ease);
+  transform: translate3d(calc(-50% + 100%), 0, 0);
+  transition: transform var(--page-trans-dur) var(--slider-ease);
   will-change: transform;
   display: none;
   flex-direction: column;
   overflow: hidden;
+  touch-action: pan-y;
 }
 @media (min-width: 768px) {
   #qrSliderPageOverlay { max-width: 540px; }
 }
 #qrSliderPageOverlay.is-visible { display: flex; }
-#qrSliderPageOverlay.is-open { transform: translateX(-50%); }
+#qrSliderPageOverlay.is-open { transform: translate3d(-50%, 0, 0); }
+#qrSliderPageOverlay.is-dragging { transition: none !important; }
 
 /* Layer Slide Seragam untuk Semua Halaman SAYA & Notifikasi/Info */
 .sub-slide-layer {
@@ -389,18 +417,20 @@ body.is-login-mode #smoothScrollRoot {
   max-width: 460px;
   height: 100dvh;
   background-color: #FFFFFF;
-  transform: translateX(calc(-50% + 100%));
-  transition: transform var(--slider-dur) var(--slider-ease);
+  transform: translate3d(calc(-50% + 100%), 0, 0);
+  transition: transform var(--page-trans-dur) var(--slider-ease);
   will-change: transform;
   display: none;
   flex-direction: column;
   overflow: hidden;
+  touch-action: pan-y;
 }
 @media (min-width: 768px) {
   .sub-slide-layer { max-width: 540px; }
 }
 .sub-slide-layer.is-visible { display: flex; }
-.sub-slide-layer.is-open { transform: translateX(-50%); }
+.sub-slide-layer.is-open { transform: translate3d(-50%, 0, 0); }
+.sub-slide-layer.is-dragging { transition: none !important; }
 
 #layerSayaLevel1 { z-index: 62; }
 #layerSayaLevel2 { z-index: 64; }
@@ -438,7 +468,7 @@ body.is-login-mode #smoothScrollRoot {
   border: none;
   padding: 0;
   background-color: #CBD5E1;
-  transition: background-color 0.28s var(--smooth-ease);
+  transition: background-color var(--skeleton-fade-dur) var(--smooth-ease);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -454,18 +484,20 @@ body.is-login-mode #smoothScrollRoot {
   border-radius: 9999px;
   background-color: #FFFFFF;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
-  transition: transform 0.28s var(--spring-ease);
+  transition: transform var(--skeleton-fade-dur) var(--spring-ease);
+  will-change: transform;
 }
 .ui-switch-btn.is-on .ui-switch-knob {
-  transform: translateX(22px);
+  transform: translate3d(22px, 0, 0);
 }
 
 .touch-press {
-  transition: transform 0.22s var(--spring-ease), filter 0.2s var(--smooth-ease), background-color 0.2s var(--smooth-ease);
+  transition: transform 0.24s var(--spring-ease), filter 0.22s var(--smooth-ease), background-color 0.22s var(--smooth-ease);
   cursor: pointer;
+  will-change: transform;
 }
 .touch-press:active {
-  transform: scale(0.96) translateY(1px);
+  transform: scale(0.96) translate3d(0, 1px, 0);
   filter: brightness(0.96);
 }
 
@@ -506,26 +538,21 @@ body.is-login-mode #smoothScrollRoot {
   white-space: nowrap;
 }
 
+/* Bintang (*) sejajar bagian atas Rp dan ukuran seragam/menyesuaikan tanpa membesar di layar kecil */
 .saldo-masked-wrap {
   display: inline-flex;
-  align-items: center;
-  gap: clamp(3px, 1vw, 5px);
+  align-items: flex-start;
   line-height: 1;
   white-space: nowrap;
 }
-.saldo-dots-group {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(2px, 0.65vw, 3.5px);
-  line-height: 1;
-}
-.saldo-dot-item {
-  width: clamp(4.5px, 1.35vw, 6px);
-  height: clamp(4.5px, 1.35vw, 6px);
-  border-radius: 9999px;
-  background-color: #FFFFFF;
+.saldo-stars-text {
+  font-size: clamp(12.5px, 3.6vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 0.82;
+  color: #FFFFFF;
   display: inline-block;
-  flex-shrink: 0;
+  transform: translate3d(0, -1px, 0);
 }
 
 .dash-menu-tile {
@@ -576,7 +603,7 @@ body.is-login-mode #smoothScrollRoot {
   background-color: #FFFFFF;
   color: #334155;
   border: 1px solid #E2E8F0;
-  transition: background-color 0.24s var(--smooth-ease), color 0.24s var(--smooth-ease), border-color 0.24s var(--smooth-ease), transform 0.22s var(--spring-ease);
+  transition: background-color 0.25s var(--smooth-ease), color 0.25s var(--smooth-ease), border-color 0.25s var(--smooth-ease), transform 0.24s var(--spring-ease);
   cursor: pointer;
 }
 .month-pill-btn.is-active-yellow {
@@ -596,7 +623,7 @@ body.is-login-mode #smoothScrollRoot {
   font-weight: 600;
   color: #94A3B8;
   background-color: transparent;
-  transition: color 0.24s var(--smooth-ease), background-color 0.36s var(--smooth-ease);
+  transition: color 0.25s var(--smooth-ease), background-color var(--skeleton-fade-dur) var(--smooth-ease);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -626,12 +653,13 @@ body.is-login-mode #smoothScrollRoot {
 }
 
 @keyframes slideTabPanelIn {
-  0% { opacity: 0.25; transform: translateX(var(--tab-slide-dir, 14px)); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 0.2; transform: translate3d(var(--tab-slide-dir, 14px), 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .dash-tagihan-panel-anim {
-  animation: slideTabPanelIn 0.38s var(--slider-ease) both;
+  animation: slideTabPanelIn var(--page-trans-dur) var(--slider-ease) both;
+  will-change: transform, opacity;
 }
 
 .info-carousel-viewport {
@@ -641,15 +669,16 @@ body.is-login-mode #smoothScrollRoot {
 }
 .info-carousel-track {
   display: flex;
-  transition: transform 0.62s var(--smooth-ease);
+  transition: transform var(--page-trans-dur) var(--smooth-ease);
   will-change: transform;
 }
 .info-slide {
   flex: 0 0 88%;
   padding: 0 5px;
-  transition: transform 0.62s var(--smooth-ease), opacity 0.62s var(--smooth-ease);
+  transition: transform var(--page-trans-dur) var(--smooth-ease), opacity var(--page-trans-dur) var(--smooth-ease);
   transform: scale(0.93);
   opacity: 0.75;
+  will-change: transform, opacity;
 }
 .info-slide.is-center {
   transform: scale(1);
@@ -666,7 +695,7 @@ body.is-login-mode #smoothScrollRoot {
   position: fixed;
   bottom: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   width: 100%;
   max-width: 460px;
   z-index: 65;
@@ -705,15 +734,16 @@ body.is-login-mode #smoothScrollRoot {
   text-transform: uppercase;
   position: relative;
   background-color: transparent;
-  transition: color 0.24s var(--smooth-ease), background-color 0.24s var(--smooth-ease), transform 0.24s var(--spring-ease);
+  transition: color 0.25s var(--smooth-ease), background-color 0.25s var(--smooth-ease), transform 0.24s var(--spring-ease);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  will-change: transform;
 }
 .nav-item:active,
 .nav-item.is-pressing {
   background-color: #E2E8F0;
-  transform: scale(0.94) translateY(1px);
+  transform: scale(0.94) translate3d(0, 1px, 0);
 }
 .nav-item.is-active {
   color: var(--brand-primary);
@@ -734,9 +764,10 @@ body.is-login-mode #smoothScrollRoot {
   box-shadow: none;
   transition: transform 0.24s var(--spring-ease), filter 0.22s var(--smooth-ease);
   cursor: pointer;
+  will-change: transform;
 }
 .center-qr-btn:active {
-  transform: scale(0.92) translateY(1px);
+  transform: scale(0.92) translate3d(0, 1px, 0);
   filter: brightness(0.94);
 }
 
@@ -751,7 +782,7 @@ body.is-login-mode #smoothScrollRoot {
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.42s var(--smooth-ease);
+  transition: opacity var(--skeleton-fade-dur) var(--smooth-ease);
 }
 .modal-backdrop-clean.is-open {
   opacity: 1;
@@ -763,15 +794,15 @@ body.is-login-mode #smoothScrollRoot {
   background: #FFFFFF;
   border-radius: 22px 22px 0 0;
   padding: 12px 22px calc(28px + env(safe-area-inset-bottom, 0px));
-  transform: translateY(100%);
-  transition: transform 0.54s var(--slider-ease);
+  transform: translate3d(0, 100%, 0);
+  transition: transform var(--page-trans-dur) var(--slider-ease);
   will-change: transform;
 }
 @media (min-width: 768px) {
   .modal-sheet-panel { max-width: 540px; }
 }
 .modal-backdrop-clean.is-open .modal-sheet-panel {
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Pop-up Tengah Halus */
@@ -786,7 +817,7 @@ body.is-login-mode #smoothScrollRoot {
   padding: 22px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s var(--smooth-ease);
+  transition: opacity var(--skeleton-fade-dur) var(--smooth-ease);
 }
 .center-popup-backdrop.is-open {
   opacity: 1;
@@ -801,16 +832,16 @@ body.is-login-mode #smoothScrollRoot {
   text-align: center;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
   opacity: 0;
-  transform: translateY(14px) scale(0.95);
-  transition: transform 0.45s var(--smooth-ease), opacity 0.38s var(--smooth-ease);
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  transition: transform var(--page-trans-dur) var(--smooth-ease), opacity var(--skeleton-fade-dur) var(--smooth-ease);
   will-change: transform, opacity;
 }
 .center-popup-backdrop.is-open .center-popup-card {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Baris data santri dashboard tanpa kotak pembungkus luar, judul + titik dua sejajar + garis bawah tipis */
+/* Baris data santri dashboard tanpa kotak pembungkus luar, lebar sejajar kotak profil atas, garis rata ujung kotak */
 .dash-biodata-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -924,7 +955,7 @@ body.is-login-mode #smoothScrollRoot {
     <button type="button" onclick="closeQrSliderPage()" aria-label="Kembali ke Dashboard" class="touch-press p-1.5 text-slate-700 flex items-center justify-center">
       <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </button>
-    <h2 class="text-[15px] font-bold text-slate-800 tracking-tight">QR NIS Santri</h2>
+    <h2 class="text-[15px] font-bold text-slate-800 tracking-tight uppercase">QR NIS Santri</h2>
     <div class="w-8"></div>
   </div>
 
@@ -1201,7 +1232,9 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
-const SLIDER_ANIM_MS = 740;
+const SLIDER_ANIM_MS = 510;
+const SKELETON_FADE_MS = 300;
+const SHIMMER_CYCLE_MS = 1450;
 const LOCAL_PREF_PREFIX = 'alin_wali_pref_v1_';
 const GLOBAL_LOGIN_KEY = 'alin_wali_saved_login_v1';
 
@@ -1222,7 +1255,7 @@ Dengan menggunakan fitur ini, Pengguna dianggap telah membaca, memahami, dan men
 1. Fitur Intip Saldo hanya digunakan untuk menampilkan dan menyembunyikan nominal saldo santri pada halaman Dashboard.
 2. Pengguna dapat menampilkan saldo dengan menekan ikon mata pada kartu saldo.
 3. Pengguna dapat kembali menyembunyikan saldo dengan menekan ikon yang sama.
-4. Ketika saldo disembunyikan, nominal akan digantikan dengan simbol titik (•) sehingga tidak terlihat secara langsung.
+4. Ketika saldo disembunyikan, nominal akan digantikan dengan simbol bintang (*) sehingga tidak terlihat secara langsung.
 5. Ketika saldo ditampilkan, aplikasi akan memperlihatkan nominal saldo berdasarkan data yang tersedia dalam sistem.
 6. Fitur ini dilengkapi dengan animasi transisi untuk memberikan pengalaman penggunaan yang lebih nyaman.
 7. Fitur Intip Saldo tidak mengubah, menambah, mengurangi, ataupun memengaruhi jumlah saldo santri.
@@ -1468,14 +1501,14 @@ let state = {
   mutasiFilterMode: 'none',
   mutasiMonthBarScrollLeft: 0,
   /* State khusus Mutasi yang dibuka lewat Dashboard */
-  dashMutasiMode: 'none', // 'none' | 'all' | 'month' | 'range'
+  dashMutasiMode: 'none',
   dashMutasiMonth: '01',
   dashMutasiDraftMonth: '01',
   dashMutasiStart: '2026-01-01',
   dashMutasiEnd: '2026-12-31',
   dashMutasiSweeping: false,
   /* State khusus Tagihan yang dibuka lewat Dashboard (3 slide: Semua, Belum Lunas, Lunas) */
-  dashTagihanTab: 'Semua', // 'Semua' | 'Belum Lunas' | 'Lunas'
+  dashTagihanTab: 'Semua',
   dashTagihanSlideDir: 0,
   dashTagihanSweeping: false,
   tagihan: [],
@@ -1488,6 +1521,129 @@ let state = {
   tagihanStatus: 'Belum Lunas',
   isLoading: false
 };
+
+/* ==================== PENGUNCI ZOOM (PINCH, DOUBLE-TAP, CTRL/META ZOOM) ==================== */
+function bindZoomLockGuards() {
+  let lastTouchEnd = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchend', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+      return;
+    }
+    const now = Date.now();
+    if (now - lastTouchEnd <= 290) {
+      const target = e.target;
+      const isFormControl = target && target.closest && target.closest('input, textarea, select');
+      if (!isFormControl) {
+        e.preventDefault();
+      }
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      e.preventDefault();
+    }, { passive: false });
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0', '_'].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
+}
+
+/* ==================== INTERAKTIF SWIPE GESER HALAMAN MENGIKUTI JARI ==================== */
+function bindSwipeDismissToElement(el, onDismiss) {
+  if (!el || el.dataset.swipeBound === '1') return;
+  el.dataset.swipeBound = '1';
+
+  let startX = 0;
+  let startY = 0;
+  let currentDx = 0;
+  let tracking = false;
+  let isHorizontalSwipe = false;
+
+  el.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) {
+      tracking = false;
+      return;
+    }
+    if (!el.classList.contains('is-slide-open') && !el.classList.contains('is-open')) {
+      tracking = false;
+      return;
+    }
+    const t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    currentDx = 0;
+    tracking = true;
+    isHorizontalSwipe = false;
+  }, { passive: true });
+
+  el.addEventListener('touchmove', (e) => {
+    if (!tracking || !e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (!isHorizontalSwipe) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25 && dx > 0) {
+        isHorizontalSwipe = true;
+        el.classList.add('is-dragging');
+      } else if (Math.abs(dy) > 12) {
+        tracking = false;
+        return;
+      }
+    }
+
+    if (isHorizontalSwipe) {
+      currentDx = Math.max(0, dx);
+      el.style.transform = `translate3d(calc(-50% + ${currentDx}px), 0, 0)`;
+    }
+  }, { passive: true });
+
+  const finishSwipe = () => {
+    if (!tracking) return;
+    tracking = false;
+    if (!isHorizontalSwipe) return;
+
+    isHorizontalSwipe = false;
+    el.classList.remove('is-dragging');
+    const width = el.getBoundingClientRect().width || 360;
+    const shouldDismiss = currentDx > Math.min(130, width * 0.34);
+
+    el.style.transform = '';
+    currentDx = 0;
+
+    if (shouldDismiss && typeof onDismiss === 'function') {
+      onDismiss();
+    }
+  };
+
+  el.addEventListener('touchend', finishSwipe, { passive: true });
+  el.addEventListener('touchcancel', finishSwipe, { passive: true });
+}
 
 function resetSaldoSessionIfNotIntip() {
   if (!state.sayaPrefs?.intipSaldoAktif) {
@@ -2115,7 +2271,7 @@ function startDashMutasiSweep() {
     state.dashMutasiSweeping = false;
     dashMutasiSweepTimer = null;
     refreshDashSlideModule('saldo');
-  }, 950);
+  }, 1150);
 }
 
 function startDashTagihanSweep() {
@@ -2125,7 +2281,7 @@ function startDashTagihanSweep() {
     state.dashTagihanSweeping = false;
     dashTagihanSweepTimer = null;
     refreshDashSlideModule('tagihan');
-  }, 750);
+  }, 1050);
 }
 
 function startDashModuleSweep() {
@@ -2137,7 +2293,7 @@ function startDashModuleSweep() {
     if (state.slideModuleKey) {
       refreshDashSlideModule(state.slideModuleKey);
     }
-  }, 850);
+  }, 1100);
 }
 
 function refreshDashSlideModule(moduleKey) {
@@ -2152,14 +2308,14 @@ function refreshDashSlideModule(moduleKey) {
 
 /* ==================== KONTROL SLIDE MODUL DARI DASHBOARD ==================== */
 const DASH_MODULE_META = {
-  biodata: { title: 'Data Santri', iconKey: 'santri' },
-  saldo:   { title: 'Mutasi', iconKey: 'mutasi' },
-  tagihan: { title: 'Tagihan Santri', iconKey: 'tagihan' },
-  riwayat: { title: 'Riwayat Pembayaran', iconKey: 'bayar' },
-  raport:  { title: 'Raport & Nilai', iconKey: 'raport' },
-  catatan: { title: 'Catatan & Riwayat', iconKey: 'catatan' },
-  info:    { title: 'Informasi Pesantren', iconKey: 'info' },
-  bantuan: { title: 'Bantuan Pengurus', iconKey: 'bantuan' }
+  biodata: { title: 'DATA SANTRI', iconKey: 'santri' },
+  saldo:   { title: 'MUTASI', iconKey: 'mutasi' },
+  tagihan: { title: 'TAGIHAN SANTRI', iconKey: 'tagihan' },
+  riwayat: { title: 'RIWAYAT PEMBAYARAN', iconKey: 'bayar' },
+  raport:  { title: 'RAPORT & NILAI', iconKey: 'raport' },
+  catatan: { title: 'CATATAN & RIWAYAT', iconKey: 'catatan' },
+  info:    { title: 'INFORMASI PESANTREN', iconKey: 'info' },
+  bantuan: { title: 'BANTUAN PENGURUS', iconKey: 'bantuan' }
 };
 
 function openDashboardSlideModule(moduleKey) {
@@ -2192,6 +2348,8 @@ function openDashboardSlideModule(moduleKey) {
   const layer = document.getElementById('dashModuleSlideLayer');
   if (!layer) return;
 
+  bindSwipeDismissToElement(layer, () => closeDashboardSlideModule());
+
   const meta = DASH_MODULE_META[moduleKey];
   const tempBody = document.createElement('div');
   renderDashboardSlideModuleContent(moduleKey, tempBody);
@@ -2208,7 +2366,7 @@ function openDashboardSlideModule(moduleKey) {
             ${getMenuSvgIcon(meta.iconKey)}
           </div>
         </div>
-        <h2 class="text-[14px] font-bold text-slate-800 truncate leading-tight">${escapeHtml(meta.title)}</h2>
+        <h2 class="text-[14px] font-bold text-slate-800 uppercase truncate leading-tight">${escapeHtml(meta.title)}</h2>
       </div>
     </div>
     <div id="dashSlideContentBody" class="slide-content-body">
@@ -2239,6 +2397,8 @@ function closeDashboardSlideModule(onAfterClose = null) {
   }
 
   saveCurrentScrollPosition();
+  layer.style.transform = '';
+  layer.classList.remove('is-dragging');
   layer.classList.remove('is-slide-open');
   layer.setAttribute('aria-hidden', 'true');
 
@@ -2266,7 +2426,8 @@ function closeDashboardSlideModuleImmediate() {
   }
   const layer = document.getElementById('dashModuleSlideLayer');
   if (layer) {
-    layer.classList.remove('is-slide-open', 'is-visible');
+    layer.style.transform = '';
+    layer.classList.remove('is-dragging', 'is-slide-open', 'is-visible');
     layer.innerHTML = '';
   }
   state.slideModuleKey = null;
@@ -2280,6 +2441,7 @@ function openSubSlideLayer(layerId, htmlContent, onAfterOpen = null) {
     clearTimeout(slideCloseTimers[layerId]);
     slideCloseTimers[layerId] = null;
   }
+  bindSwipeDismissToElement(layer, () => closeSubSlideLayer(layerId));
   layer.innerHTML = htmlContent;
   layer.classList.add('is-visible');
   layer.setAttribute('aria-hidden', 'false');
@@ -2296,6 +2458,8 @@ function openSubSlideLayer(layerId, htmlContent, onAfterOpen = null) {
 function closeSubSlideLayer(layerId, onAfterClose = null) {
   const layer = document.getElementById(layerId);
   if (!layer) return;
+  layer.style.transform = '';
+  layer.classList.remove('is-dragging');
   layer.classList.remove('is-open');
   layer.setAttribute('aria-hidden', 'true');
 
@@ -2318,7 +2482,8 @@ function closeAllSubSlideLayersImmediate() {
     }
     const el = document.getElementById(id);
     if (el) {
-      el.classList.remove('is-open', 'is-visible');
+      el.style.transform = '';
+      el.classList.remove('is-dragging', 'is-open', 'is-visible');
       el.innerHTML = '';
     }
   });
@@ -2682,7 +2847,7 @@ function openNotifikasiSlidePage() {
       `;
 
   const html = `
-    ${renderSlideHeaderClean('Notifikasi & Info', "closeSubSlideLayer('layerSayaLevel1')")}
+    ${renderSlideHeaderClean('NOTIFIKASI & INFO', "closeSubSlideLayer('layerSayaLevel1')")}
     <div class="flex-1 overflow-y-auto bg-white px-4 pt-2 pb-8">
       ${itemsHtml}
     </div>
@@ -2719,6 +2884,8 @@ function openQrSantriFullPage() {
     slideCloseTimers['qrSliderPageOverlay'] = null;
   }
 
+  bindSwipeDismissToElement(overlay, () => closeQrSliderPage());
+
   const wrap = document.getElementById('qrFullCanvasWrap');
   const namaEl = document.getElementById('qrFullSantriNama');
   const nisEl = document.getElementById('qrFullSantriNis');
@@ -2753,6 +2920,8 @@ function openQrSantriFullPage() {
 function closeQrSliderPage() {
   const overlay = document.getElementById('qrSliderPageOverlay');
   if (!overlay) return;
+  overlay.style.transform = '';
+  overlay.classList.remove('is-dragging');
   overlay.classList.remove('is-open');
   if (slideCloseTimers['qrSliderPageOverlay']) clearTimeout(slideCloseTimers['qrSliderPageOverlay']);
   slideCloseTimers['qrSliderPageOverlay'] = setTimeout(() => {
@@ -2780,10 +2949,9 @@ function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
   if (sweeping) {
     return `<span class="sweep-once-saldo" aria-label="Memuat saldo"></span>`;
   }
-  const revClass = reveal ? 'gentle-reveal inline-flex items-center' : 'inline-flex items-center';
+  const revClass = reveal ? 'gentle-reveal inline-flex items-start' : 'inline-flex items-start';
   if (hidden) {
-    const dots = Array.from({ length: 8 }, () => `<span class="saldo-dot-item"></span>`).join('');
-    return `<span class="${revClass}"><span class="saldo-masked-wrap"><span class="saldo-dots-group">${dots}</span></span></span>`;
+    return `<span class="${revClass}"><span class="saldo-masked-wrap"><span class="saldo-stars-text">***********</span></span></span>`;
   }
   return `<span class="${revClass}"><span>${formatPlainNumber(state.dompet?.saldo || 0)}</span></span>`;
 }
@@ -2810,12 +2978,12 @@ function toggleSaldoVisibility() {
     eyeEl.setAttribute('data-lucide', nextHidden ? 'eye-off' : 'eye');
     refreshIcons();
     saldoSweepTimer = null;
-  }, 1350);
+  }, SHIMMER_CYCLE_MS);
 }
 
 /* ==================== SKELETON SWEEP ABU-ABU ==================== */
-function renderMutasiSweepSkeletonHtml(compact = false) {
-  const count = compact ? 10 : 10;
+function renderMutasiSweepSkeletonHtml() {
+  const count = 10;
   const rows = Array.from({ length: count }, (_, idx) => {
     const w1 = idx % 2 === 0 ? 'w-[84%]' : 'w-[78%]';
     const w2 = idx % 2 === 0 ? 'w-[66%]' : 'w-[72%]';
@@ -2833,7 +3001,7 @@ function renderMutasiSweepSkeletonHtml(compact = false) {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1.5">${rows}</div>`;
+  return `<div class="bg-white px-4 py-1.5 skeleton-fade-wrap">${rows}</div>`;
 }
 
 function renderTagihanSweepSkeletonHtml(compact = false) {
@@ -2854,7 +3022,7 @@ function renderTagihanSweepSkeletonHtml(compact = false) {
     `;
   }).join('');
 
-  return `<div class="bg-white px-4 py-1">${rows}</div>`;
+  return `<div class="bg-white px-4 py-1 skeleton-fade-wrap">${rows}</div>`;
 }
 
 function renderGenericModuleSweepHtml() {
@@ -2864,7 +3032,7 @@ function renderGenericModuleSweepHtml() {
       <div class="sweep-once-board-bar ${idx % 2 === 0 ? 'w-[90%]' : 'w-[80%]'}"></div>
     </div>
   `).join('');
-  return `<div class="p-4 space-y-2.5">${rows}</div>`;
+  return `<div class="p-4 space-y-2.5 skeleton-fade-wrap">${rows}</div>`;
 }
 
 function startPageSweep(targetKey) {
@@ -2875,7 +3043,7 @@ function startPageSweep(targetKey) {
       state.sayaSweeping = false;
       sayaSweepTimer = null;
       renderCurrentModule();
-    }, 1350);
+    }, SHIMMER_CYCLE_MS);
   } else if (targetKey === 'mutasi') {
     if (mutasiSweepTimer) clearTimeout(mutasiSweepTimer);
     state.mutasiSweeping = true;
@@ -2883,7 +3051,7 @@ function startPageSweep(targetKey) {
       state.mutasiSweeping = false;
       mutasiSweepTimer = null;
       renderCurrentModule();
-    }, 1250);
+    }, SHIMMER_CYCLE_MS);
   } else if (targetKey === 'tagihan') {
     if (tagihanSweepTimer) clearTimeout(tagihanSweepTimer);
     state.tagihanSweeping = true;
@@ -2891,7 +3059,7 @@ function startPageSweep(targetKey) {
       state.tagihanSweeping = false;
       tagihanSweepTimer = null;
       renderCurrentModule();
-    }, 1250);
+    }, SHIMMER_CYCLE_MS);
   }
 }
 
@@ -2938,7 +3106,7 @@ function playStackSlideToDashboard() {
     slideOverlay.classList.remove('is-slid-in', 'is-visible');
     slideBody.innerHTML = '';
     slideHeader.innerHTML = '';
-  }, 700);
+  }, SLIDER_ANIM_MS + 30);
 }
 
 async function handleWaliLoginSubmit(e) {
@@ -3054,7 +3222,7 @@ async function refreshSantriData() {
   if (state.slideModuleKey) {
     refreshDashSlideModule(state.slideModuleKey);
   }
-  if (loader) setTimeout(() => loader.classList.remove('is-active'), 260);
+  if (loader) setTimeout(() => loader.classList.remove('is-active'), SKELETON_FADE_MS);
 }
 
 function applySessionShell() {
@@ -3378,7 +3546,7 @@ function renderInfoCarouselHtml(infoItems) {
   const activeIdx = state.infoSlideIndex % infoItems.length;
   return `
     <div id="infoCarouselViewport" class="info-carousel-viewport">
-      <div id="infoCarouselTrack" class="info-carousel-track" style="transform: translateX(calc(6% - ${activeIdx * 88}%));">
+      <div id="infoCarouselTrack" class="info-carousel-track" style="transform: translate3d(calc(6% - ${activeIdx * 88}%), 0, 0);">
         ${infoItems.map((item, i) => `
           <div class="info-slide ${i === activeIdx ? 'is-center' : ''}" data-info-idx="${i}">
             <div onclick="openNotifikasiSlidePage()" class="touch-press info-card-green rounded-[14px] p-4 text-white space-y-1.5 h-full">
@@ -3401,7 +3569,7 @@ function updateInfoCarouselPosition(newIndex, total) {
   state.infoSlideIndex = wrapped;
   const track = document.getElementById('infoCarouselTrack');
   if (!track) return;
-  track.style.transform = `translateX(calc(6% - ${wrapped * 88}%))`;
+  track.style.transform = `translate3d(calc(6% - ${wrapped * 88}%), 0, 0)`;
   track.querySelectorAll('.info-slide').forEach((el, i) => {
     el.classList.toggle('is-center', i === wrapped);
   });
@@ -3490,11 +3658,11 @@ function renderDashboardWali(container) {
             <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-2 items-start">
               <div class="min-w-0">
                 <div class="text-[clamp(10.5px,3vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Saldo Santri</div>
-                <div class="flex items-center gap-1 min-h-[22px] min-w-0">
+                <div class="flex items-baseline gap-1 min-h-[22px] min-w-0">
                   <span class="saldo-amount-text shrink-0">Rp</span>
                   <span id="saldoValueText" class="saldo-amount-text min-w-0 truncate">${saldoNominalHtml}</span>
                   ${!intipAktif ? `
-                    <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5">
+                    <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5 self-center">
                       <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-[clamp(14px,4vw,16px)] h-[clamp(14px,4vw,16px)]"></i>
                     </button>
                   ` : ''}
@@ -3602,7 +3770,7 @@ function renderSubHeader(title, subtitle = '') {
   `;
 }
 
-/* ==================== MUTASI (NAVIGASI BAWAH - TETAP) ==================== */
+/* ==================== MUTASI (NAVIGASI BAWAH) ==================== */
 function captureMutasiMonthBarScroll() {
   const bar = document.getElementById('mutasiMonthScrollBar');
   if (bar) state.mutasiMonthBarScrollLeft = bar.scrollLeft || 0;
@@ -3673,7 +3841,7 @@ function renderRiwayatMutasiSaldoWali(container) {
     <section class="min-h-full bg-white/90">
       <div class="bg-brand px-3.5 pt-5 pb-6 text-white">
         <div class="text-center">
-          <h1 class="text-[17px] font-bold tracking-tight leading-snug text-white">Mutasi</h1>
+          <h1 class="text-[17px] font-bold tracking-tight uppercase leading-snug text-white">MUTASI</h1>
         </div>
 
         <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 items-stretch">
@@ -3748,7 +3916,7 @@ function renderRiwayatMutasiSaldoWali(container) {
   restoreMutasiMonthBarScroll();
 }
 
-/* ==================== TAGIHAN (NAVIGASI BAWAH - TETAP) ==================== */
+/* ==================== TAGIHAN (NAVIGASI BAWAH) ==================== */
 function updateTagihanSearch(val) {
   state.tagihanSearch = val || '';
   renderCurrentModule();
@@ -3809,7 +3977,7 @@ function renderTagihanWali(container) {
   container.innerHTML = `
     <section class="min-h-full bg-white/90">
       <div class="bg-brand pt-4 pb-4 px-4 text-center text-white">
-        <h1 class="text-[17px] font-bold text-white tracking-tight leading-snug">Tagihan Santri</h1>
+        <h1 class="text-[17px] font-bold text-white uppercase tracking-tight leading-snug">TAGIHAN SANTRI</h1>
       </div>
 
       <div class="bg-white/90 flex mt-0.5">
@@ -3945,7 +4113,7 @@ function renderDashboardMutasiContent(container) {
       ` : ''}
 
       <div class="bg-white">
-        ${state.dashMutasiSweeping ? renderMutasiSweepSkeletonHtml(true) : (
+        ${state.dashMutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
           mode === 'none'
             ? ``
             : (rowsWithSaldo.length
@@ -4050,7 +4218,7 @@ function renderDashboardTagihanContent(container) {
       <div id="dashTagihanSlideViewport" style="--tab-slide-dir:${state.dashTagihanSlideDir || 14}px;" class="dash-tagihan-panel-anim">
         ${state.dashTagihanSweeping ? renderTagihanSweepSkeletonHtml(true) : (
           filtered.length
-            ? `<div class="px-4 py-1 divide-y divide-slate-100">
+            ? `<div class="px-4 py-1 divide-y divide-slate-100 gentle-reveal">
                 ${filtered.map(t => {
                   const nom = Number(t.nominal || 0);
                   const bay = Number(t.terbayar || 0);
@@ -4079,7 +4247,7 @@ function renderDashboardTagihanContent(container) {
   `;
 }
 
-/* ==================== RENDER DATA SANTRI KHUSUS DASHBOARD (TITIK DUA SEJAJAR + WRAP RAPI) ==================== */
+/* ==================== RENDER DATA SANTRI KHUSUS DASHBOARD (NIS DI BAWAH PROFIL, GARIS RATA KOTAK ATAS) ==================== */
 function syncBiodataColonAlignment() {
   requestAnimationFrame(() => {
     const body = document.getElementById('dashSlideContentBody') || document;
@@ -4116,7 +4284,7 @@ function renderDashboardBiodataContent(container) {
   ];
 
   container.innerHTML = `
-    <div class="bg-white min-h-full px-4 pt-3 pb-4">
+    <div class="bg-white min-h-full px-3 pt-2.5 pb-4">
       <div class="rounded-[12px] bg-gradient-to-br from-[#009B55] to-[#006B3B] p-3 text-white flex items-center gap-3">
         ${s.foto
           ? `<img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-11 h-11 rounded-[10px] object-cover border border-white/25 shrink-0" />`
@@ -4128,7 +4296,7 @@ function renderDashboardBiodataContent(container) {
       </div>
 
       ${state.dashModuleSweeping ? renderGenericModuleSweepHtml() : `
-        <div class="mt-2.5 gentle-reveal">
+        <div class="mt-2 gentle-reveal">
           ${biodataItems.map(([label, val]) => `
             <div class="dash-biodata-row">
               <div class="dash-biodata-label">
@@ -4288,7 +4456,7 @@ function renderBiodataSantri(container) {
   ];
   container.innerHTML = `
     <section class="min-h-full bg-brand-bg">
-      ${renderSubHeader('Data Santri', `${s.nama} (${s.nis})`)}
+      ${renderSubHeader('DATA SANTRI', `${s.nama} (${s.nis})`)}
       <div class="p-4">
         <div class="bg-white rounded-[14px] divide-y divide-slate-100 overflow-hidden">
           ${fields.map(([k, v]) => `
@@ -4435,6 +4603,7 @@ window.addEventListener('popstate', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+  bindZoomLockGuards();
   applySessionShell();
   renderCurrentModule();
   refreshIcons();
