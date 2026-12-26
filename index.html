@@ -115,16 +115,19 @@ input[type="date"] {
   appearance: none;
   -webkit-appearance: none;
   min-height: 40px;
-  line-height: 1.25;
-  display: block;
+  line-height: normal;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  text-align: center;
 }
 
 input[type="date"]::-webkit-date-and-time-value {
-  text-align: left;
-  min-height: 1.25em;
+  text-align: center;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #appShell {
@@ -5107,6 +5110,12 @@ function renderProfilSayaPage(container) {
   }
 
   const initial = (s.nama || 'S').trim().charAt(0).toUpperCase();
+  const fotoUrl = String(s.foto || '').trim();
+  const avatarHtml = fotoUrl
+    ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(s.nama || 'Santri')}" class="w-12 h-12 rounded-full object-cover bg-white shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+       <div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-bold text-base items-center justify-center shrink-0 hidden">${escapeHtml(initial)}</div>`
+    : `<div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-bold text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>`;
+    
   const intipAktif = Boolean(state.sayaPrefs?.intipSaldoAktif);
   const effectiveHidden = intipAktif ? false : state.hideSaldo;
   const saldoCardHtml = getSaldoMarkup(effectiveHidden, state.saldoSweeping, false);
