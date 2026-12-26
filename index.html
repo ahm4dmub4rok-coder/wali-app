@@ -576,25 +576,51 @@ body.is-login-mode #smoothScrollRoot {
   color: #FFFFFF;
 }
 
-.month-pill-btn {
-  flex: 0 0 auto;
-  padding: 7px 15px;
+/* 3 Kotak Putih Seragam di Dalam Baris Hijau Mutasi */
+.mutasi-white-box-btn {
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 6px 6px;
   border-radius: 10px;
-  font-size: 12px;
-  font-weight: 600;
   background-color: #FFFFFF;
-  color: #334155;
-  border: 1px solid #E2E8F0;
-  transition: background-color 0.24s var(--smooth-ease), color 0.24s var(--smooth-ease), border-color 0.24s var(--smooth-ease), transform 0.22s var(--spring-ease);
+  color: #1E293B;
+  border: 1.5px solid #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s var(--spring-ease), background-color 0.22s var(--smooth-ease), color 0.22s var(--smooth-ease), border-color 0.22s var(--smooth-ease);
   cursor: pointer;
 }
-.month-pill-btn.is-active-yellow {
-  background-color: var(--accent-yellow);
-  border-color: var(--accent-yellow);
-  color: #FFFFFF;
-}
-.month-pill-btn:active {
+.mutasi-white-box-btn:active {
   transform: scale(0.95);
+}
+.mutasi-white-box-btn.is-selected {
+  background-color: #F0FDF4;
+  color: #006B3B;
+  border-color: #FACC15;
+}
+
+.month-choice-pill {
+  padding: 8px 6px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background-color: #F1F5F9;
+  color: #334155;
+  border: 1px solid #E2E8F0;
+  text-align: center;
+  transition: all 0.2s var(--smooth-ease);
+  cursor: pointer;
+}
+.month-choice-pill.is-picked {
+  background-color: #00894C;
+  border-color: #00894C;
+  color: #FFFFFF;
 }
 
 .tagihan-tab-btn {
@@ -774,7 +800,7 @@ body.is-login-mode #smoothScrollRoot {
   transform: translateY(0);
 }
 
-/* Pop-up Tengah Halus (Pusat Bantuan, Tentang Aplikasi & Konfirmasi Logout) */
+/* Pop-up Tengah Halus (Pusat Bantuan, Tentang Aplikasi, Konfirmasi Logout, Sortir Bulan & Tanggal) */
 .center-popup-backdrop {
   position: fixed;
   inset: 0;
@@ -920,6 +946,59 @@ body.is-login-mode #smoothScrollRoot {
 
 <!-- LAYER SLIDE LEVEL 3 (SYARAT & KETENTUAN INTIP SALDO) -->
 <div id="layerSayaLevel3" class="sub-slide-layer" aria-hidden="true"></div>
+
+<!-- POP-UP SORTIR PER BULAN MUTASI -->
+<div id="popupSortirBulan" class="center-popup-backdrop" onclick="if(event.target===this) closePopupSortirBulan()">
+  <div class="center-popup-card space-y-3.5 text-left">
+    <div class="text-center">
+      <h3 class="text-sm font-bold text-slate-800">Sortir per Bulan</h3>
+      <p class="text-[11px] text-slate-500 mt-0.5">Pilih bulan lalu tekan Ya</p>
+    </div>
+    <div id="popupMonthGrid" class="grid grid-cols-3 gap-2"></div>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button type="button" onclick="closePopupSortirBulan()"
+        class="touch-press py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+        Batal
+      </button>
+      <button type="button" onclick="confirmSortirBulan()"
+        class="touch-press py-2.5 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+        Ya
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- POP-UP SORTIR PER TANGGAL MUTASI -->
+<div id="popupSortirTanggal" class="center-popup-backdrop" onclick="if(event.target===this) closePopupSortirTanggal()">
+  <div class="center-popup-card space-y-3.5 text-left">
+    <div class="text-center">
+      <h3 class="text-sm font-bold text-slate-800">Sortir per Tanggal</h3>
+      <p class="text-[11px] text-slate-500 mt-0.5">Dari tanggal berapa sampai tanggal berapa</p>
+    </div>
+    <div class="space-y-2.5">
+      <div class="bg-white border border-slate-200 rounded-[12px] px-3 py-2">
+        <div class="text-[10.5px] font-semibold text-slate-600 mb-0.5">Dari Tanggal</div>
+        <input type="date" id="popupStartDateInput"
+          class="w-full text-xs font-semibold text-slate-800 bg-transparent focus:outline-none" />
+      </div>
+      <div class="bg-white border border-slate-200 rounded-[12px] px-3 py-2">
+        <div class="text-[10.5px] font-semibold text-slate-600 mb-0.5">Sampai Tanggal</div>
+        <input type="date" id="popupEndDateInput"
+          class="w-full text-xs font-semibold text-slate-800 bg-transparent focus:outline-none" />
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button type="button" onclick="closePopupSortirTanggal()"
+        class="touch-press py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+        Batal
+      </button>
+      <button type="button" onclick="confirmSortirTanggal()"
+        class="touch-press py-2.5 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+        Terapkan
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- BOTTOM SHEET: FORM LOGIN -->
 <div id="modalLoginForm" class="modal-backdrop-clean" onclick="if(event.target===this) closeModal('modalLoginForm')">
@@ -1282,18 +1361,18 @@ let slideCloseTimers = {};
 let zoomCloseTimer = null;
 
 const BULAN_LIST = [
-  { key: '01', label: 'Jan' },
-  { key: '02', label: 'Feb' },
-  { key: '03', label: 'Mar' },
-  { key: '04', label: 'Apr' },
+  { key: '01', label: 'Januari' },
+  { key: '02', label: 'Februari' },
+  { key: '03', label: 'Maret' },
+  { key: '04', label: 'April' },
   { key: '05', label: 'Mei' },
   { key: '06', label: 'Juni' },
   { key: '07', label: 'Juli' },
-  { key: '08', label: 'Agu' },
-  { key: '09', label: 'Sep' },
-  { key: '10', label: 'Okt' },
-  { key: '11', label: 'Nov' },
-  { key: '12', label: 'Des' }
+  { key: '08', label: 'Agustus' },
+  { key: '09', label: 'September' },
+  { key: '10', label: 'Oktober' },
+  { key: '11', label: 'November' },
+  { key: '12', label: 'Desember' }
 ];
 
 const BULAN_MAP = {
@@ -1342,8 +1421,8 @@ let state = {
   mutasiStartDate: '2026-06-01',
   mutasiEndDate: '2026-12-31',
   mutasiSelectedMonth: null,
-  mutasiFilterMode: 'none',
-  mutasiMonthBarScrollLeft: 0,
+  mutasiDraftMonth: '01',
+  mutasiFilterMode: 'all',
   tagihan: [],
   pembayaran: [],
   raport: [],
@@ -1457,22 +1536,6 @@ function isDeviceBiometricReady() {
     window.PublicKeyCredential &&
     typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'
   );
-}
-
-function getColoredCalendarSvg() {
-  return `
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
-      <rect x="3" y="5" width="18" height="16" rx="3.5" fill="#16A34A"/>
-      <path d="M3 8.5C3 6.567 4.567 5 6.5 5H17.5C19.433 5 21 6.567 21 8.5V10H3V8.5Z" fill="#FACC15"/>
-      <circle cx="8" cy="7.5" r="1" fill="#15803D"/>
-      <circle cx="16" cy="7.5" r="1" fill="#15803D"/>
-      <rect x="6.5" y="12.5" width="3" height="2.2" rx="0.6" fill="#DCFCE7"/>
-      <rect x="10.5" y="12.5" width="3" height="2.2" rx="0.6" fill="#FDE047"/>
-      <rect x="14.5" y="12.5" width="3" height="2.2" rx="0.6" fill="#DCFCE7"/>
-      <rect x="6.5" y="16" width="3" height="2.2" rx="0.6" fill="#DCFCE7"/>
-      <rect x="10.5" y="16" width="3" height="2.2" rx="0.6" fill="#DCFCE7"/>
-    </svg>
-  `;
 }
 
 function getSayaLineIconSvg(type) {
@@ -1882,6 +1945,79 @@ function confirmLogoutAction() {
   }, 240);
 }
 
+/* ==================== POP-UP SORTIR BULAN & TANGGAL MUTASI ==================== */
+function renderPopupMonthGrid() {
+  const grid = document.getElementById('popupMonthGrid');
+  if (!grid) return;
+  grid.innerHTML = BULAN_LIST.map(b => {
+    const picked = state.mutasiDraftMonth === b.key;
+    return `
+      <button type="button" onclick="pickDraftMonth('${b.key}')"
+        class="month-choice-pill ${picked ? 'is-picked' : ''}">
+        ${b.label}
+      </button>
+    `;
+  }).join('');
+}
+
+function pickDraftMonth(monthKey) {
+  state.mutasiDraftMonth = monthKey;
+  renderPopupMonthGrid();
+}
+
+function openPopupSortirBulan() {
+  state.mutasiDraftMonth = state.mutasiSelectedMonth || '01';
+  renderPopupMonthGrid();
+  const el = document.getElementById('popupSortirBulan');
+  if (el) el.classList.add('is-open');
+}
+
+function closePopupSortirBulan() {
+  const el = document.getElementById('popupSortirBulan');
+  if (el) el.classList.remove('is-open');
+}
+
+function confirmSortirBulan() {
+  state.mutasiSelectedMonth = state.mutasiDraftMonth || '01';
+  state.mutasiFilterMode = 'month';
+  closePopupSortirBulan();
+  startPageSweep('mutasi');
+  refreshActiveZoomOrMain('saldo');
+}
+
+function openPopupSortirTanggal() {
+  const startEl = document.getElementById('popupStartDateInput');
+  const endEl = document.getElementById('popupEndDateInput');
+  if (startEl) startEl.value = state.mutasiStartDate || '';
+  if (endEl) endEl.value = state.mutasiEndDate || '';
+  const el = document.getElementById('popupSortirTanggal');
+  if (el) el.classList.add('is-open');
+}
+
+function closePopupSortirTanggal() {
+  const el = document.getElementById('popupSortirTanggal');
+  if (el) el.classList.remove('is-open');
+}
+
+function confirmSortirTanggal() {
+  const startEl = document.getElementById('popupStartDateInput');
+  const endEl = document.getElementById('popupEndDateInput');
+  state.mutasiStartDate = startEl ? (startEl.value || '') : '';
+  state.mutasiEndDate = endEl ? (endEl.value || '') : '';
+  state.mutasiSelectedMonth = null;
+  state.mutasiFilterMode = 'range';
+  closePopupSortirTanggal();
+  startPageSweep('mutasi');
+  refreshActiveZoomOrMain('saldo');
+}
+
+function selectTampilkanSemuaMutasi() {
+  state.mutasiSelectedMonth = null;
+  state.mutasiFilterMode = 'all';
+  startPageSweep('mutasi');
+  refreshActiveZoomOrMain('saldo');
+}
+
 /* ==================== KONTROL ZOOM MODUL DARI DASHBOARD (TEMBUS PANDANG) ==================== */
 const DASH_MODULE_META = {
   biodata: { title: 'Data Santri', subtitle: 'Identitas & Asrama Santri', iconKey: 'santri' },
@@ -1927,8 +2063,7 @@ function openDashboardZoomModule(moduleKey, triggerEl = null) {
   state.zoomModuleKey = moduleKey;
   if (moduleKey === 'saldo') {
     state.mutasiSelectedMonth = null;
-    state.mutasiFilterMode = 'none';
-    state.mutasiMonthBarScrollLeft = 0;
+    state.mutasiFilterMode = 'all';
     startPageSweep('mutasi');
   } else if (moduleKey === 'tagihan') {
     startPageSweep('tagihan');
@@ -1971,7 +2106,6 @@ function openDashboardZoomModule(moduleKey, triggerEl = null) {
   layer.setAttribute('aria-hidden', 'false');
   refreshIcons();
 
-  if (moduleKey === 'saldo') restoreMutasiMonthBarScroll();
   if (moduleKey === 'tagihan') bindTagihanTabWash();
 
   requestAnimationFrame(() => {
@@ -2457,7 +2591,7 @@ function openLoginFormSheet() {
   openModal('modalLoginForm');
 }
 
-/* ==================== HALAMAN PENUH QR NIS SANTRI ==================== */
+/* ==================== HALAMAN PENUH SLIDE SLIDER: QR NIS SANTRI ==================== */
 function openQrSantriFullPage() {
   const s = state.activeSantri;
   const overlay = document.getElementById('qrSliderPageOverlay');
@@ -2568,13 +2702,13 @@ function renderMutasiSweepSkeletonHtml() {
     const w2 = idx % 2 === 0 ? 'w-[70%]' : 'w-[74%]';
     const w3 = idx % 2 === 0 ? 'w-[42%]' : 'w-[38%]';
     return `
-      <div class="py-2.5 flex items-start justify-between gap-4">
-        <div class="flex-1 space-y-1.5">
+      <div class="py-1.5 flex items-start justify-between gap-3">
+        <div class="flex-1 space-y-1">
           <div class="sweep-once-board-bar ${w1}"></div>
           <div class="sweep-once-board-bar ${w2}"></div>
           <div class="sweep-once-board-bar ${w3}"></div>
         </div>
-        <div class="w-[76px] space-y-1.5 shrink-0">
+        <div class="w-[76px] space-y-1 shrink-0">
           <div class="sweep-once-board-bar w-full"></div>
           <div class="sweep-once-board-bar w-full"></div>
         </div>
@@ -2582,7 +2716,7 @@ function renderMutasiSweepSkeletonHtml() {
     `;
   }).join('');
 
-  return `<div class="bg-white/90 px-4 py-1 min-h-[calc(100dvh-195px)]">${rows}</div>`;
+  return `<div class="bg-white/90 px-3.5 py-1 min-h-[calc(100dvh-195px)]">${rows}</div>`;
 }
 
 function renderTagihanSweepSkeletonHtml() {
@@ -2639,7 +2773,6 @@ function refreshActiveZoomOrMain(moduleKey) {
     if (bodyEl) {
       renderUniqueModuleContent(moduleKey, bodyEl);
       refreshIcons();
-      if (moduleKey === 'saldo') restoreMutasiMonthBarScroll();
       if (moduleKey === 'tagihan') bindTagihanTabWash();
     }
     return;
@@ -2769,8 +2902,7 @@ function logoutWali() {
   state.dompet = { nis: '', saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
   state.mutasiSaldo = [];
   state.mutasiSelectedMonth = null;
-  state.mutasiFilterMode = 'none';
-  state.mutasiMonthBarScrollLeft = 0;
+  state.mutasiFilterMode = 'all';
   state.tagihan = [];
   state.pembayaran = [];
   state.raport = [];
@@ -2927,8 +3059,7 @@ function navigateTo(page, options = {}) {
 
   if (page === 'saldo') {
     state.mutasiSelectedMonth = null;
-    state.mutasiFilterMode = 'none';
-    state.mutasiMonthBarScrollLeft = 0;
+    state.mutasiFilterMode = 'all';
     startPageSweep('mutasi');
   } else if (page === 'tagihan') {
     startPageSweep('tagihan');
@@ -2943,6 +3074,16 @@ function navigateTo(page, options = {}) {
 
 function goBackPage() {
   if (!state.activeSantri) return;
+  const openSortirBln = document.getElementById('popupSortirBulan');
+  if (openSortirBln && openSortirBln.classList.contains('is-open')) {
+    closePopupSortirBulan();
+    return;
+  }
+  const openSortirTgl = document.getElementById('popupSortirTanggal');
+  if (openSortirTgl && openSortirTgl.classList.contains('is-open')) {
+    closePopupSortirTanggal();
+    return;
+  }
   const l3 = document.getElementById('layerSayaLevel3');
   if (l3 && l3.classList.contains('is-open')) {
     closeSubSlideLayer('layerSayaLevel3');
@@ -3342,45 +3483,7 @@ function renderSubHeader(title, subtitle = '') {
   `;
 }
 
-/* ==================== 3. RIWAYAT & MUTASI SALDO ==================== */
-function captureMutasiMonthBarScroll() {
-  const bar = document.getElementById('mutasiMonthScrollBar');
-  if (bar) state.mutasiMonthBarScrollLeft = bar.scrollLeft || 0;
-}
-
-function restoreMutasiMonthBarScroll() {
-  requestAnimationFrame(() => {
-    const bar = document.getElementById('mutasiMonthScrollBar');
-    if (bar) bar.scrollLeft = state.mutasiMonthBarScrollLeft || 0;
-  });
-}
-
-function selectMutasiMonth(monthKey) {
-  captureMutasiMonthBarScroll();
-  state.mutasiSelectedMonth = monthKey;
-  state.mutasiFilterMode = 'month';
-  startPageSweep('mutasi');
-  refreshActiveZoomOrMain('saldo');
-  restoreMutasiMonthBarScroll();
-}
-
-function updateMutasiStartDate(val) {
-  state.mutasiStartDate = val || '';
-}
-
-function updateMutasiEndDate(val) {
-  state.mutasiEndDate = val || '';
-}
-
-function searchMutasiByDateRange() {
-  captureMutasiMonthBarScroll();
-  state.mutasiSelectedMonth = null;
-  state.mutasiFilterMode = 'range';
-  startPageSweep('mutasi');
-  refreshActiveZoomOrMain('saldo');
-  restoreMutasiMonthBarScroll();
-}
-
+/* ==================== 3. RIWAYAT & MUTASI SALDO (FORMAT ROMBAK 3 KOTAK PUTIH) ==================== */
 function renderRiwayatMutasiSaldoWali(container) {
   const s = state.activeSantri;
   if (!s) return;
@@ -3388,7 +3491,10 @@ function renderRiwayatMutasiSaldoWali(container) {
   const anakMutasi = (state.mutasiSaldo || []).filter(m => String(m.nis || nisAnak).trim().toLowerCase() === nisAnak.toLowerCase());
 
   const filteredMutasi = anakMutasi.filter(m => {
-    if (state.mutasiFilterMode === 'none') return false;
+    if (state.mutasiFilterMode === 'all') return true;
+    if (state.mutasiFilterMode === 'month') {
+      return getMonthKeyFromDate(m.created_at) === state.mutasiSelectedMonth;
+    }
     if (state.mutasiFilterMode === 'range') {
       const dKey = getDateOnlyKey(m.created_at);
       if (!dKey) return false;
@@ -3396,8 +3502,7 @@ function renderRiwayatMutasiSaldoWali(container) {
       if (state.mutasiEndDate && dKey > state.mutasiEndDate) return false;
       return true;
     }
-    const mKey = getMonthKeyFromDate(m.created_at);
-    return mKey === state.mutasiSelectedMonth;
+    return true;
   });
 
   let runningSaldo = Number(state.dompet?.saldo || 0);
@@ -3409,83 +3514,80 @@ function renderRiwayatMutasiSaldoWali(container) {
     return { item: m, masuk, nom, sisaSetelah };
   });
 
+  const activeMonthObj = BULAN_LIST.find(b => b.key === state.mutasiSelectedMonth);
+  const filterLabel =
+    state.mutasiFilterMode === 'month' && activeMonthObj
+      ? `Bulan: ${activeMonthObj.label}`
+      : state.mutasiFilterMode === 'range'
+      ? `Tanggal: ${state.mutasiStartDate || '-'} s/d ${state.mutasiEndDate || '-'}`
+      : '';
+
   container.innerHTML = `
     <section class="min-h-full bg-white/90">
-      <div class="bg-brand px-3.5 pt-5 pb-6 text-white">
+      <div class="bg-brand px-3 pt-3.5 pb-3.5 text-white">
         <div class="text-center">
-          <h1 class="text-[17px] font-bold tracking-tight leading-snug text-white">Mutasi</h1>
+          <h1 class="text-[16px] font-bold tracking-tight leading-none text-white">Mutasi</h1>
         </div>
 
-        <div class="grid grid-cols-[1fr_1fr_auto] gap-2 mt-4 items-stretch">
-          <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
-            ${getColoredCalendarSvg()}
-            <div class="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
-              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Awal</span>
-              <input type="date" value="${escapeHtml(state.mutasiStartDate)}" onchange="updateMutasiStartDate(this.value)"
-                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
-            </div>
-          </label>
+        <div class="grid grid-cols-3 gap-2 mt-3 items-stretch">
+          <button type="button" onclick="selectTampilkanSemuaMutasi()"
+            class="mutasi-white-box-btn ${state.mutasiFilterMode === 'all' ? 'is-selected' : ''}">
+            Tampilkan Semua
+          </button>
 
-          <label class="bg-white rounded-[10px] px-2.5 py-2 flex items-center gap-2 min-w-0 cursor-pointer">
-            ${getColoredCalendarSvg()}
-            <div class="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
-              <span class="text-[10px] font-semibold text-slate-700 leading-tight">Tanggal Akhir</span>
-              <input type="date" value="${escapeHtml(state.mutasiEndDate)}" onchange="updateMutasiEndDate(this.value)"
-                class="w-full text-[11px] font-semibold text-slate-800 bg-transparent focus:outline-none p-0 m-0 leading-tight text-left" />
-            </div>
-          </label>
+          <button type="button" onclick="openPopupSortirBulan()"
+            class="mutasi-white-box-btn ${state.mutasiFilterMode === 'month' ? 'is-selected' : ''}">
+            Sortir per Bulan
+          </button>
 
-          <button type="button" onclick="searchMutasiByDateRange()"
-            class="touch-press px-4 rounded-[10px] bg-[#FACC15] hover:bg-[#EAB308] text-white text-[12px] font-bold flex items-center justify-center shrink-0">
-            Cari
+          <button type="button" onclick="openPopupSortirTanggal()"
+            class="mutasi-white-box-btn ${state.mutasiFilterMode === 'range' ? 'is-selected' : ''}">
+            Sortir per Tanggal
           </button>
         </div>
       </div>
 
-      <div id="mutasiMonthScrollBar" onscroll="captureMutasiMonthBarScroll()" class="px-3.5 py-3 bg-white/90 flex items-center gap-2 overflow-x-auto">
-        ${BULAN_LIST.map(b => {
-          const isYellow = state.mutasiFilterMode === 'month' && state.mutasiSelectedMonth === b.key;
-          return `
-            <button type="button" onclick="selectMutasiMonth('${b.key}')"
-              class="month-pill-btn ${isYellow ? 'is-active-yellow' : ''}">
-              ${b.label}
-            </button>
-          `;
-        }).join('')}
-      </div>
+      ${filterLabel ? `
+        <div class="px-3.5 py-1.5 bg-white/90 flex items-center justify-between text-[11px] text-slate-600">
+          <span class="font-semibold text-brand truncate">${escapeHtml(filterLabel)}</span>
+          <button type="button" onclick="selectTampilkanSemuaMutasi()" class="text-[10.5px] font-semibold text-slate-500 underline shrink-0 ml-2">Reset</button>
+        </div>
+      ` : ''}
 
       <div id="mutasiBoardArea" class="bg-white/90">
         ${state.mutasiSweeping ? renderMutasiSweepSkeletonHtml() : (
           rowsWithSaldo.length ? `
-            <div class="px-4 gentle-reveal">
+            <div class="px-3.5 py-1 gentle-reveal">
               ${rowsWithSaldo.map(({ item, masuk, nom, sisaSetelah }) => `
-                <div class="py-2 flex items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-2">
-                    <div class="text-[12px] font-bold text-slate-800 leading-snug">
+                <div class="py-1.5 flex items-start justify-between gap-2.5">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[11.5px] font-bold text-slate-800 leading-tight">
                       ${escapeHtml(item.keterangan || (masuk ? 'TOP UP :: Penambahan saldo santri' : 'TRANSAKSI :: Pembelian kebutuhan santri'))}
                     </div>
-                    <div class="text-[10.5px] font-light text-slate-400 mt-0.5">
+                    <div class="text-[10px] font-light text-slate-400 leading-tight mt-0.5">
                       ${escapeHtml(formatMutasiDate(item.created_at))}
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-[12px] font-bold leading-snug ${masuk ? 'text-brand' : 'text-rose-600'}">
+                    <div class="text-[11.5px] font-bold leading-tight ${masuk ? 'text-brand' : 'text-rose-600'}">
                       ${masuk ? '+' : '-'}${formatPlainNumber(nom)}
                     </div>
-                    <div class="text-[11px] font-light text-slate-700 mt-0.5">
+                    <div class="text-[10.5px] font-light text-slate-700 leading-tight mt-0.5">
                       ${formatPlainNumber(sisaSetelah)}
                     </div>
                   </div>
                 </div>
               `).join('')}
             </div>
-          ` : ``
+          ` : `
+            <div class="py-6 px-4 text-center text-xs text-slate-400">
+              Tidak ada data mutasi pada filter ini.
+            </div>
+          `
         )}
       </div>
     </section>
   `;
-
-  restoreMutasiMonthBarScroll();
 }
 
 /* ==================== 4. TAGIHAN & TUNGGAKAN ==================== */
@@ -3889,6 +3991,16 @@ function renderCurrentModule() {
 
 window.addEventListener('popstate', () => {
   if (!state.activeSantri) return;
+  const openSortirBln = document.getElementById('popupSortirBulan');
+  if (openSortirBln && openSortirBln.classList.contains('is-open')) {
+    closePopupSortirBulan();
+    return;
+  }
+  const openSortirTgl = document.getElementById('popupSortirTanggal');
+  if (openSortirTgl && openSortirTgl.classList.contains('is-open')) {
+    closePopupSortirTanggal();
+    return;
+  }
   const l3 = document.getElementById('layerSayaLevel3');
   if (l3 && l3.classList.contains('is-open')) {
     closeSubSlideLayer('layerSayaLevel3');
