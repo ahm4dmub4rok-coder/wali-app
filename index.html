@@ -3198,25 +3198,89 @@ function handleLoginBiometrikButton() {
 
 let loginIntipCloseTimer = null;
 
+const LAST_INTIP_KEY = 'alin_wali_intip_saldo_enabled_v1';
+const INTIP_SNAPSHOT_KEY = 'alin_wali_intip_snapshot_v1';
+
+function readSavedIntipFlagFromStorage(nis = '') {
+  try {
+    if (nis) {
+      const rawPerNis = localStorage.getItem(getSantriPrefStorageKey(nis));
+      if (rawPerNis) {
+        const parsedPerNis = JSON.parse(rawPerNis);
+        if (typeof parsedPerNis?.intipSaldoAktif === 'boolean') {
+          return parsedPerNis.intipSaldoAktif;
+        }
+      }
+    }
+    const rawGlobal = localStorage.getItem(LAST_INTIP_KEY);
+    if (rawGlobal !== null) {
+      return rawGlobal === 'true' || JSON.parse(rawGlobal) === true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function saveIntipSnapshotToStorage(payload = {}) {
+  try {
+    const prev = loadIntipSnapshotFromStorage() || {};
+    const next = {
+      enabled: typeof payload.enabled === 'boolean' ? payload.enabled : Boolean(prev.enabled),
+      nis: String(payload.nis ?? prev.nis ?? '').trim(),
+      nama: String(payload.nama ?? prev.nama ?? '').trim(),
+      saldo: Number(payload.saldo ?? prev.saldo ?? 0),
+      totalTopUp: Number(payload.totalTopUp ?? prev.totalTopUp ?? 0),
+      totalKeluar: Number(payload.totalKeluar ?? prev.totalKeluar ?? 0),
+      updated_at: payload.updated_at ?? prev.updated_at ?? null,
+      mutasi: Array.isArray(payload.mutasi) ? payload.mutasi.slice(0, 30) : (Array.isArray(prev.mutasi) ? prev.mutasi : [])
+    };
+    localStorage.setItem(INTIP_SNAPSHOT_KEY, JSON.stringify(next));
+  } catch (e) {}
+}
+
+function loadIntipSnapshotFromStorage() {
+  try {
+    const raw = localStorage.getItem(INTIP_SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function hasSavedIntipSaldoEnabled() {
-  return Boolean(state.sayaPrefs?.intipSaldoAktif);
+  if (typeof state.sayaPrefs?.intipSaldoAktif === 'boolean' && state.activeSantri) {
+    return state.sayaPrefs.intipSaldoAktif;
+  }
+  const snap = loadIntipSnapshotFromStorage();
+  if (snap && typeof snap.enabled === 'boolean') {
+    return snap.enabled;
+  }
+  const savedNis = getSavedGlobalLogin()?.nis || state.activeSantri?.nis || '';
+  return readSavedIntipFlagFromStorage(savedNis);
 }
 
 function getIntipSantriFallback() {
+  const snap = loadIntipSnapshotFromStorage() || {};
   const santri = state.activeSantri || {};
-  const saldo = Number(state.dompet?.saldo || 0);
+  const nama = santri.nama || snap.nama || '-';
+  const nis = santri.nis || state.dompet?.nis || snap.nis || '-';
+  const saldo = state.activeSantri
+    ? Number(state.dompet?.saldo ?? snap.saldo ?? 0)
+    : Number(snap.saldo ?? state.dompet?.saldo ?? 0);
+
   return {
-    santri: {
-      nama: santri.nama || '-',
-      nis: santri.nis || state.dompet?.nis || '-'
-    },
-    saldo
+    santri: { nama, nis },
+    saldo,
+    snap
   };
 }
 
 function getIntipFourCardData() {
-  const { santri, saldo } = getIntipSantriFallback();
-  const mutasi = Array.isArray(state.mutasiSaldo) ? state.mutasiSaldo : [];
+  const { santri, saldo, snap } = getIntipSantriFallback();
+  const mutasi = (Array.isArray(state.mutasiSaldo) && state.mutasiSaldo.length)
+    ? state.mutasiSaldo
+    : (Array.isArray(snap?.mutasi) ? snap.mutasi : []);
 
   const sumMasukMutasi = mutasi
     .filter(m => isMutasiMasuk(m))
@@ -3226,12 +3290,14 @@ function getIntipFourCardData() {
     .filter(m => !isMutasiMasuk(m))
     .reduce((acc, m) => acc + Number(m.nominal || 0), 0);
 
-  const totalTopUpVal = Number(state.dompet?.totalTopUp || 0) || sumMasukMutasi;
-  const totalKeluarVal = Number(state.dompet?.totalKeluar || 0) || sumKeluarMutasi;
+  const rawTopUp = state.activeSantri ? state.dompet?.totalTopUp : (snap?.totalTopUp ?? state.dompet?.totalTopUp);
+  const rawKeluar = state.activeSantri ? state.dompet?.totalKeluar : (snap?.totalKeluar ?? state.dompet?.totalKeluar);
+  const rawUpdated = state.activeSantri ? state.dompet?.updated_at : (snap?.updated_at ?? state.dompet?.updated_at);
+
+  const totalTopUpVal = Number(rawTopUp || 0) || sumMasukMutasi;
+  const totalKeluarVal = Number(rawKeluar || 0) || sumKeluarMutasi;
   const saldoTerkiniVal = Number(saldo || 0);
-  const infoWaktu = state.dompet?.updated_at
-    ? formatMutasiDate(state.dompet.updated_at)
-    : 'Supabase';
+  const infoWaktu = rawUpdated ? formatMutasiDate(rawUpdated) : 'Data Tersimpan';
 
   const firstCard = {
     kartuLabel: `Nama santri: ${santri.nama || '-'}`,
@@ -3322,13 +3388,6 @@ async function openLoginIntipSaldoOverlay() {
     loginIntipCloseTimer = null;
   }
 
-  const nisAktif = state.activeSantri?.nis || state.dompet?.nis || '';
-  if (supabaseClient && nisAktif) {
-    const fresh = await fetchDompetAndMutasiByNis(nisAktif);
-    state.dompet = fresh.dompet;
-    state.mutasiSaldo = fresh.mutasi;
-  }
-
   stack.innerHTML = buildLoginIntipFourCardsHtml();
   overlay.classList.remove('is-closing');
   overlay.setAttribute('aria-hidden', 'false');
@@ -3338,6 +3397,25 @@ async function openLoginIntipSaldoOverlay() {
       overlay.classList.add('is-open');
     });
   });
+
+  const snap = loadIntipSnapshotFromStorage() || {};
+  const nisAktif = state.activeSantri?.nis || state.dompet?.nis || snap.nis || '';
+  if (supabaseClient && nisAktif) {
+    const fresh = await fetchDompetAndMutasiByNis(nisAktif);
+    state.dompet = fresh.dompet;
+    state.mutasiSaldo = fresh.mutasi;
+    saveIntipSnapshotToStorage({
+      enabled: true,
+      nis: nisAktif,
+      nama: state.activeSantri?.nama || snap.nama || '-',
+      saldo: fresh.dompet?.saldo ?? 0,
+      totalTopUp: fresh.dompet?.totalTopUp ?? 0,
+      totalKeluar: fresh.dompet?.totalKeluar ?? 0,
+      updated_at: fresh.dompet?.updated_at ?? null,
+      mutasi: fresh.mutasi
+    });
+    stack.innerHTML = buildLoginIntipFourCardsHtml();
+  }
 }
 
 function closeLoginIntipSaldoOverlay() {
@@ -3396,6 +3474,16 @@ function handleIntipSaldoToggleClick() {
       ...state.sayaPrefs,
       intipSaldoAktif: false
     });
+    saveIntipSnapshotToStorage({
+    enabled: true,
+    nis: state.activeSantri.nis || '',
+    nama: state.activeSantri.nama || '-',
+    saldo: state.dompet?.saldo ?? 0,
+    totalTopUp: state.dompet?.totalTopUp ?? 0,
+    totalKeluar: state.dompet?.totalKeluar ?? 0,
+    updated_at: state.dompet?.updated_at ?? null,
+    mutasi: state.mutasiSaldo || []
+  });
     state.hideSaldo = true;
     const l2 = document.getElementById('layerSayaLevel2');
     if (l2 && l2.classList.contains('is-visible')) {
@@ -3916,7 +4004,17 @@ function logoutWali() {
   state.dashMutasiSweeping = false;
   state.dashTagihanSweeping = false;
   state.dashModuleSweeping = false;
-  state.sayaPrefs = { simpanNamaPengguna: false, loginBiometrik: false, intipSaldoAktif: false };
+  const savedSnap = loadIntipSnapshotFromStorage();
+  const prevNis = state.activeSantri?.nis || getSavedGlobalLogin()?.nis || savedSnap?.nis || '';
+  const keepIntipSaldo = typeof savedSnap?.enabled === 'boolean'
+    ? savedSnap.enabled
+    : readSavedIntipFlagFromStorage(prevNis);
+
+  state.sayaPrefs = {
+    simpanNamaPengguna: false,
+    loginBiometrik: false,
+    intipSaldoAktif: keepIntipSaldo
+  };
   state.isLoading = false;
   applySessionShell();
   renderCurrentModule();
@@ -5533,6 +5631,12 @@ document.addEventListener('DOMContentLoaded', () => {
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
     });
   }
+
+  const snapInit = loadIntipSnapshotFromStorage();
+  const initialNis = getSavedGlobalLogin()?.nis || snapInit?.nis || '';
+  state.sayaPrefs.intipSaldoAktif = typeof snapInit?.enabled === 'boolean'
+    ? snapInit.enabled
+    : readSavedIntipFlagFromStorage(initialNis);
 
   applySessionShell();
   renderCurrentModule();
