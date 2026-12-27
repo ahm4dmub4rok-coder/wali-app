@@ -3431,6 +3431,7 @@ async function openLoginIntipSaldoOverlay() {
       stack.innerHTML = buildLoginIntipFourCardsHtml();
     }
   }
+}
 
 function closeLoginIntipSaldoOverlay() {
   const overlay = document.getElementById('loginIntipSaldoOverlay');
@@ -3474,6 +3475,57 @@ function buildIntipSaldoPageHtml() {
       </div>
     </div>
   `;
+}
+
+function openIntipSaldoSlide() {
+  if (!state.activeSantri) return;
+  openSubSlideLayer('layerSayaLevel2', buildIntipSaldoPageHtml());
+}
+
+function handleIntipSaldoToggleClick() {
+  if (!state.activeSantri) return;
+  if (state.sayaPrefs.intipSaldoAktif) {
+    saveSantriLocalPrefs(state.activeSantri.nis, {
+      ...state.sayaPrefs,
+      intipSaldoAktif: false
+    });
+    saveIntipSnapshotToStorage({
+      enabled: false,
+      nis: state.activeSantri.nis || '',
+      nama: state.activeSantri.nama || '-',
+      saldo: state.dompet?.saldo ?? 0,
+      totalTopUp: state.dompet?.totalTopUp ?? 0,
+      totalKeluar: state.dompet?.totalKeluar ?? 0,
+      updated_at: state.dompet?.updated_at ?? null,
+      mutasi: state.mutasiSaldo || []
+    });
+    state.hideSaldo = true;
+    const l2 = document.getElementById('layerSayaLevel2');
+    if (l2 && l2.classList.contains('is-visible')) {
+      l2.innerHTML = buildIntipSaldoPageHtml();
+      refreshIcons();
+    }
+    if (state.currentPage === 'dashboard') renderCurrentModule();
+    return;
+  }
+
+  state.intipSkScrolledBottom = false;
+  state.intipSkChecked = false;
+  openSubSlideLayer('layerSayaLevel3', buildIntipSaldoSkSlideHtml(), (layer) => {
+    const box = layer.querySelector('#intipSkScrollBox');
+    if (box) {
+      const checkBottom = () => {
+        if (box.scrollHeight - box.clientHeight <= 8 || box.scrollTop + box.clientHeight >= box.scrollHeight - 10) {
+          if (!state.intipSkScrolledBottom) {
+            state.intipSkScrolledBottom = true;
+            syncIntipSkControls();
+          }
+        }
+      };
+      box.addEventListener('scroll', checkBottom, { passive: true });
+      requestAnimationFrame(checkBottom);
+    }
+  });
 }
 
 function openIntipSaldoSlide() {
