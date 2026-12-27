@@ -478,8 +478,8 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 .login-top-badge {
-  height: 34px;
-  max-width: 132px;
+  height: 46px;
+  max-width: 185px;
   padding: 0;
   border-radius: 0;
   background-color: transparent;
@@ -488,6 +488,11 @@ input[type="date"]::-webkit-date-and-time-value {
   align-items: center;
   justify-content: center;
   overflow: visible;
+}
+
+#dashboardTopLogoBadge.login-top-badge {
+  height: 38px;
+  max-width: 148px;
 }
 
 .login-center-art-frame {
@@ -1365,7 +1370,7 @@ body.is-login-mode #smoothScrollRoot {
   </div>
 
   <!-- HEADER ATAS DASHBOARD -->
-  <header id="dashboardTopHeader" class="hidden shrink-0 px-[clamp(16px,4.8vw,24px)] h-[60px] flex items-center justify-between">
+  <header id="dashboardTopHeader" class="hidden shrink-0 px-[clamp(16px,4.8vw,24px)] h-[64px] flex items-center justify-between gap-3">
     <div class="flex items-center gap-2 min-w-0">
       <div id="dashboardTopLogoBadge" class="login-top-badge"></div>
     </div>
@@ -1710,7 +1715,7 @@ const ILUSTRASI_LOGIN_KOTAK_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/stor
 function getRumahKeduaLogoHtml(variant = 'splash') {
   if (LOGO_RUMAH_KEDUA_SRC) {
     if (variant === 'badge') {
-      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-7 w-auto max-w-[116px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-bold text-white px-1">Al-Inaroh</span>`;
+      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-full w-auto max-w-full object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-bold text-white px-1">Al-Inaroh</span>`;
     }
     return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full max-h-[150px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-center text-sm font-bold text-[#145A32]">Smart Al-Inaroh</div>`;
   }
