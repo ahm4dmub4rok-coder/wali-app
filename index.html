@@ -142,7 +142,7 @@ tailwind.config = {
   box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
 }
 
-/* Pop-Up ID Card Santri (Circle Reveal) */
+/* Pop-Up ID Card Santri (Morph Reveal + Flash Hijau) */
 .santri-idcard-backdrop {
   position: fixed;
   inset: 0;
@@ -155,7 +155,7 @@ tailwind.config = {
   padding: 20px clamp(18px, 5vw, 26px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .santri-idcard-backdrop.is-open {
@@ -167,44 +167,83 @@ tailwind.config = {
   width: 100%;
   max-width: 320px;
   background-color: #FFFFFF;
-  border-radius: 20px;
+  border-radius: 38px 20px 32px 24px;
   overflow: hidden;
   box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.35);
-  clip-path: circle(0% at 50% 24%);
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.58) translate3d(0, 18px, 0);
   transition:
-    clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s ease,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: clip-path, opacity, transform;
+    border-radius 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+  will-change: transform, opacity, border-radius;
 }
 
 .santri-idcard-backdrop.is-open .santri-idcard-card {
-  clip-path: circle(150% at 50% 24%);
+  border-radius: 20px;
   opacity: 1;
-  transform: scale(1);
+  transform: scale(1) translate3d(0, 0, 0);
 }
 
 .santri-idcard-backdrop.is-closing .santri-idcard-card {
-  clip-path: circle(0% at 50% 24%);
+  border-radius: 42px 24px 36px 28px;
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.68) translate3d(0, 12px, 0);
   transition:
-    clip-path 0.38s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.28s ease,
-    transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.26s ease;
 }
 
 .santri-idcard-top {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(160deg, #00A859 0%, #00894C 65%, #006B3B 100%);
-  padding: 16px 18px 54px;
+  padding: 18px 18px 66px;
   border-bottom-left-radius: 50% 28px;
   border-bottom-right-radius: 50% 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.santri-idcard-top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.28) 46%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0.28) 54%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  background-size: 230% 100%;
+  animation: greenCardFlash 2.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.santri-idcard-top > * {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes greenCardFlash {
+  0% {
+    background-position: 150% 0;
+    opacity: 0.45;
+  }
+  50% {
+    background-position: -150% 0;
+    opacity: 1;
+  }
+  100% {
+    background-position: -150% 0;
+    opacity: 0.45;
+  }
 }
 
 .santri-idcard-avatar-wrap {
@@ -439,16 +478,16 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 .login-top-badge {
-  height: 36px;
-  max-width: 120px;
-  padding: 4px 8px;
-  border-radius: 9px;
-  background-color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  height: 34px;
+  max-width: 132px;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .login-center-art-frame {
@@ -1665,17 +1704,17 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   : null;
 
 /* Aset Gambar Login (Gambar 1 & Gambar 2) */
-const LOGO_RUMAH_KEDUA_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM4OTExMSwiZXhwIjo0OTUxOTg5MTExfQ.CoAvFM4ZJd_8VDKpt4YAWa8Pvnw5iNjiQubKzqJIieQbUFRlmpftzcIOdhjyq7QbSqdAZYVD4T_8YK-OP-5jDw';
+const LOGO_RUMAH_KEDUA_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/logo-inaroh-smart-ringkas-HD.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL2xvZ28taW5hcm9oLXNtYXJ0LXJpbmdrYXMtSEQucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODQwMzY2NiwiZXhwIjozMzMzNDQwMzY2Nn0.Dec44AgBSMkY-BnzArABGgmv-3sU8mM0LT6_JuuQqfh8D2Xt-yzhfQxRq505aARZpb7cXaUYzZcAV0KlT1HG1A';
 const ILUSTRASI_LOGIN_KOTAK_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/aplikasi-inaroh-smart-jember-transparan.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL2FwbGlrYXNpLWluYXJvaC1zbWFydC1qZW1iZXItdHJhbnNwYXJhbi5wbmciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk4MzkzODI3LCJleHAiOjMzMzM0MzkzODI3fQ.VYpMCNo9KizWNjCIAsrhdzbQdyfgIrA3Bwdpf0yUODpZunyJh-F6t-qVD4Vgw_FzHemaWEjKM3XgCy7hWymsng';
 
 function getRumahKeduaLogoHtml(variant = 'splash') {
   if (LOGO_RUMAH_KEDUA_SRC) {
     if (variant === 'badge') {
-      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-6 w-auto max-w-[96px] object-contain select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-bold text-[#145A32] px-1">Al-Inaroh</span>`;
+      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-7 w-auto max-w-[116px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-bold text-white px-1">Al-Inaroh</span>`;
     }
-    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full max-h-[150px] object-contain select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-center text-sm font-bold text-[#145A32]">Smart Al-Inaroh</div>`;
+    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full max-h-[150px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-center text-sm font-bold text-[#145A32]">Smart Al-Inaroh</div>`;
   }
-
+  
   if (variant === 'badge') {
     return `
       <div class="flex items-center gap-1.5 px-0.5 select-none">
@@ -3445,8 +3484,8 @@ function getIntipFourCardData() {
   return { firstCard, nextThreeCards };
 }
 
-/* ==================== POP-UP KARTU SANTRI (GAMBAR 1 + LOGO GAMBAR 2) ==================== */
-const LOGO_INAROH_SMART_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM4OTExMSwiZXhwIjo0OTUxOTg5MTExfQ.CoAvFM4ZJd_8VDKpt4YAWa8Pvnw5iNjiQubKzqJIieQbUFRlmpftzcIOdhjyq7QbSqdAZYVD4T_8YK-OP-5jDw';
+/* ==================== POP-UP KARTU SANTRI (LOGO RINGKAS HD + MORPH + FLASH) ==================== */
+const LOGO_INAROH_SMART_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/logo-inaroh-smart-ringkas-HD.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL2xvZ28taW5hcm9oLXNtYXJ0LXJpbmdrYXMtSEQucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODQwMzY2NiwiZXhwIjozMzMzNDQwMzY2Nn0.Dec44AgBSMkY-BnzArABGgmv-3sU8mM0LT6_JuuQqfh8D2Xt-yzhfQxRq505aARZpb7cXaUYzZcAV0KlT1HG1A';
 let kartuSantriCloseTimer = null;
   
 function getKartuSantriLogoHtml() {
@@ -3469,12 +3508,11 @@ function getKartuSantriLogoHtml() {
 
   return `
     <div class="flex flex-col items-center justify-center">
-      <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-14 w-auto object-contain select-none drop-shadow-sm" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+      <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-12 w-auto max-w-[175px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
       <div class="hidden">${fallbackHtml}</div>
     </div>
   `;
-}
-
+  
 function getSantriKartuFields(santri) {
   const s = santri || {};
   const statusText = String(s.statusKamar || '').trim() || 'Aktif';
