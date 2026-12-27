@@ -2057,16 +2057,13 @@ function bindSwipeDismissToElement(el, onDismiss) {
 }
 
 function resetSaldoSessionIfNotIntip() {
-  if (!state.sayaPrefs?.intipSaldoAktif) {
-    state.hideSaldo = true;
-    state.saldoSweeping = false;
-    if (saldoSweepTimer) {
-      clearTimeout(saldoSweepTimer);
-      saldoSweepTimer = null;
-    }
+  state.saldoSweeping = false;
+  if (saldoSweepTimer) {
+    clearTimeout(saldoSweepTimer);
+    saldoSweepTimer = null;
   }
 }
-
+  
 function getSantriPrefStorageKey(nis) {
   return `${LOCAL_PREF_PREFIX}${String(nis || 'default').trim().toLowerCase()}`;
 }
@@ -2544,7 +2541,7 @@ async function loadSantriSubData(santri, rpcPayload = null) {
   }
 
   state.sayaPrefs = loadSantriLocalPrefs(nisStr);
-  state.hideSaldo = !state.sayaPrefs.intipSaldoAktif;
+  state.hideSaldo = true;
   state.saldoSweeping = false;
   state.dompet = dompetData;
   state.mutasiSaldo = mutasiData;
@@ -4051,7 +4048,7 @@ async function refreshSantriData() {
   const updated = pool.find(s => String(s.nis).toLowerCase() === String(state.activeSantri.nis).toLowerCase());
   if (updated) state.activeSantri = updated;
   await loadSantriSubData(state.activeSantri);
-  state.hideSaldo = state.sayaPrefs?.intipSaldoAktif ? false : prevHideSaldo;
+  state.hideSaldo = prevHideSaldo;
   renderCurrentModule();
   if (state.slideModuleKey) {
     refreshDashSlideModule(state.slideModuleKey);
