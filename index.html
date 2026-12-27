@@ -452,12 +452,39 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 .login-center-art-frame {
-  width: clamp(220px, 64vw, 276px);
-  max-height: clamp(275px, 38dvh, 335px);
+  position: relative;
+  width: clamp(230px, 68vw, 290px);
+  max-height: clamp(280px, 40dvh, 345px);
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 12px 22px rgba(6, 78, 59, 0.24));
+  z-index: 1;
+}
+
+.login-center-art-frame::before {
+  content: '';
+  position: absolute;
+  inset: 10% 8%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(22, 163, 74, 0.45) 0%,
+    rgba(34, 197, 94, 0.24) 52%,
+    rgba(34, 197, 94, 0) 76%
+  );
+  filter: blur(22px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.login-center-art-frame img {
+  width: 100%;
+  height: auto;
+  max-height: clamp(280px, 40dvh, 345px);
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 14px 24px rgba(6, 78, 59, 0.32))
+          drop-shadow(0 0 18px rgba(34, 197, 94, 0.35));
 }
 
 .login-bottom-sheet-card {
@@ -1638,7 +1665,7 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
 
 /* Aset Gambar Login (Gambar 1 & Gambar 2) */
 const LOGO_RUMAH_KEDUA_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM4OTExMSwiZXhwIjo0OTUxOTg5MTExfQ.CoAvFM4ZJd_8VDKpt4YAWa8Pvnw5iNjiQubKzqJIieQbUFRlmpftzcIOdhjyq7QbSqdAZYVD4T_8YK-OP-5jDw';
-const ILUSTRASI_LOGIN_KOTAK_SRC = '';
+const ILUSTRASI_LOGIN_KOTAK_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM5MTU0MiwiZXhwIjo0OTUxOTkxNTQyfQ.41fU8hTbfNKIdGVjDqHSmrzrh3jkb8MxpwzCoF6eF0j4GAvhiBpoPWOOWfxOeq_p5veX0OwpjaIAczGNhIrzLA';
 
 function getRumahKeduaLogoHtml(variant = 'splash') {
   if (LOGO_RUMAH_KEDUA_SRC) {
@@ -1690,52 +1717,13 @@ function syncDashboardTopBadge() {
 
 function getLoginBoxIllustrationHtml() {
   if (ILUSTRASI_LOGIN_KOTAK_SRC) {
-    return `<img src="${escapeHtml(ILUSTRASI_LOGIN_KOTAK_SRC)}" alt="Aplikasi Smart Al-Inaroh" class="w-full h-full max-h-[330px] object-contain select-none" />`;
+    return `<img src="${escapeHtml(ILUSTRASI_LOGIN_KOTAK_SRC)}" alt="Aplikasi Smart Al-Inaroh" class="w-full h-auto max-h-[340px] object-contain select-none" />`;
   }
 
   return `
     <svg width="240" height="296" viewBox="0 0 240 296" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full max-h-[325px] select-none">
       <path d="M12 284V86C12 52 56 32 120 8C184 32 228 52 228 86V284H12Z" fill="#F4F1EA" stroke="#145A32" stroke-width="2.5"/>
       <path d="M20 276V90C20 59 60 40 120 16C180 40 220 59 220 90V276H20Z" fill="#0F7A43"/>
-      <text x="120" y="76" text-anchor="middle" fill="#FFFFFF" stroke="#145A32" stroke-width="4" paint-order="stroke" font-size="22" font-weight="700" font-style="italic" font-family="Georgia, serif">Aplikasi</text>
-      <text x="120" y="103" text-anchor="middle" fill="#FFFFFF" stroke="#145A32" stroke-width="4.5" paint-order="stroke" font-size="23" font-weight="700" font-style="italic" font-family="Georgia, serif">Smart Al-Inaroh</text>
-      <text x="120" y="129" text-anchor="middle" fill="#FFFFFF" stroke="#145A32" stroke-width="4" paint-order="stroke" font-size="21" font-weight="700" font-style="italic" font-family="Georgia, serif">Jember</text>
-
-      <circle cx="64" cy="182" r="28" fill="#FACC15" stroke="#145A32" stroke-width="2.5"/>
-      <polygon points="184,152 188,162 198,166 188,170 184,180 180,170 170,166 180,162" fill="#FFFFFF"/>
-
-      <rect x="46" y="166" width="14" height="82" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
-      <rect x="42" y="188" width="22" height="6" rx="2" fill="#FACC15" stroke="#145A32" stroke-width="2"/>
-      <path d="M46 166C46 154 53 146 53 146C53 146 60 154 60 166H46Z" fill="#27AE60" stroke="#145A32" stroke-width="2.2"/>
-
-      <rect x="180" y="166" width="14" height="82" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
-      <rect x="176" y="188" width="22" height="6" rx="2" fill="#FACC15" stroke="#145A32" stroke-width="2"/>
-      <path d="M180 166C180 154 187 146 187 146C187 146 194 154 194 166H180Z" fill="#27AE60" stroke="#145A32" stroke-width="2.2"/>
-
-      <rect x="74" y="206" width="92" height="44" fill="#FBF9F5" stroke="#145A32" stroke-width="2.2"/>
-      <rect x="70" y="200" width="100" height="8" fill="#FACC15" stroke="#145A32" stroke-width="2.2"/>
-      <path d="M84 200C84 176 120 160 120 160C120 160 156 176 156 200H84Z" fill="#5BC0DE" stroke="#145A32" stroke-width="2.2"/>
-      <circle cx="120" cy="152" r="5.5" fill="#FACC15" stroke="#145A32" stroke-width="2.2"/>
-      <line x1="120" y1="157.5" x2="120" y2="161" stroke="#145A32" stroke-width="2.2"/>
-      <path d="M104 250V226C104 217 120 212 120 212C120 212 136 217 136 226V250H104Z" fill="#239B56" stroke="#145A32" stroke-width="2.2"/>
-      <rect x="82" y="222" width="14" height="18" rx="7" fill="#27AE60" stroke="#145A32" stroke-width="2"/>
-      <rect x="144" y="222" width="14" height="18" rx="7" fill="#27AE60" stroke="#145A32" stroke-width="2"/>
-
-      <path d="M24 276V242C55 232 92 234 120 245C148 234 185 232 216 242V276H24Z" fill="#8CD052" stroke="#145A32" stroke-width="2.2"/>
-      <path d="M106 276C106 261 114 252 120 245C130 254 156 262 158 276H106Z" fill="#EAD699" stroke="#145A32" stroke-width="2.2"/>
-
-      <circle cx="72" cy="233" r="8.5" fill="#F3C6A5" stroke="#145A32" stroke-width="2"/>
-      <path d="M62 233C62 225 66 221 72 221C78 221 82 225 82 233L85 247H59L62 233Z" fill="#FBF9F5" stroke="#145A32" stroke-width="2"/>
-      <path d="M63 247H81L83 266H61L63 247Z" fill="#239B56" stroke="#145A32" stroke-width="2"/>
-
-      <circle cx="174" cy="238" r="8.5" fill="#F3C6A5" stroke="#145A32" stroke-width="2"/>
-      <path d="M164 238C164 230 168 226 174 226C180 226 184 230 184 238L187 252H161L164 238Z" fill="#FBF9F5" stroke="#145A32" stroke-width="2"/>
-      <path d="M165 252H183L185 270H163L165 252Z" fill="#239B56" stroke="#145A32" stroke-width="2"/>
-
-      <path d="M16 276C16 264 27 256 40 256C44 256 48 257 51 259C55 253 62 250 70 250C82 250 92 259 92 276H16Z" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
-      <path d="M98 276C98 265 107 258 118 258C128 258 136 265 136 276H98Z" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
-      <path d="M144 276C144 260 154 251 167 251C172 251 177 253 181 256C185 252 190 250 197 250C211 250 222 260 222 276H144Z" fill="#FFFFFF" stroke="#145A32" stroke-width="2.2"/>
-      <rect x="12" y="275" width="216" height="9" fill="#0F6B3A"/>
     </svg>
   `;
 }
