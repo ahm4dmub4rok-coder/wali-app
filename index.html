@@ -1196,15 +1196,7 @@ body.is-login-mode #smoothScrollRoot {
       <div id="dashboardTopLogoBadge" class="login-top-badge"></div>
     </div>
     <div class="flex items-center gap-3 shrink-0">
-      <button type="button" onclick="refreshSantriData()" title="Segarkan Data" class="touch-press p-1 flex items-center justify-center">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="9.5" fill="#FBBF24" fill-opacity="0.22"/>
-          <path d="M19.5 12C19.5 7.85786 16.1421 4.5 12 4.5C9.35 4.5 7.02 5.88 5.68 7.95" stroke="#1E3A8A" stroke-width="2.3" stroke-linecap="round"/>
-          <path d="M4.5 12C4.5 16.1421 7.85786 19.5 12 19.5C14.65 19.5 16.98 18.12 18.32 16.05" stroke="#F59E0B" stroke-width="2.3" stroke-linecap="round"/>
-          <path d="M5.2 4.8L5.5 8.2L8.9 7.8" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M18.8 19.2L18.5 15.8L15.1 16.2" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+      <button type="button" disabled aria-hidden="true" class="hidden p-1 items-center justify-center pointer-events-none"></button>
 
       <button type="button" onclick="openNotifikasiSlidePage()" title="Notifikasi & Informasi" class="touch-press relative p-1 flex items-center justify-center">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2562,6 +2554,17 @@ async function loadSantriSubData(santri, rpcPayload = null) {
   state.riwayatSantri = riwayatList;
   state.informasi = informasiList;
   state.mapelKelas = mapelMap;
+
+  saveIntipSnapshotToStorage({
+    enabled: Boolean(state.sayaPrefs.intipSaldoAktif),
+    nis: nisStr,
+    nama: santri.nama || '-',
+    saldo: Number(dompetData?.saldo ?? 0),
+    totalTopUp: Number(dompetData?.totalTopUp ?? 0),
+    totalKeluar: Number(dompetData?.totalKeluar ?? 0),
+    updated_at: dompetData?.updated_at ?? null,
+    mutasi: mutasiData || []
+  });
   try {
     if (nisStr) {
       localStorage.setItem(
@@ -3298,8 +3301,8 @@ function getIntipFourCardData() {
   const rawKeluar = state.activeSantri ? state.dompet?.totalKeluar : (snap?.totalKeluar ?? state.dompet?.totalKeluar);
   const rawUpdated = state.activeSantri ? state.dompet?.updated_at : (snap?.updated_at ?? state.dompet?.updated_at);
 
-  const totalTopUpVal = Number(rawTopUp || 0) || sumMasukMutasi;
-  const totalKeluarVal = Number(rawKeluar || 0) || sumKeluarMutasi;
+  const totalTopUpVal = Number(rawTopUp || 0) > 0 ? Number(rawTopUp) : sumMasukMutasi;
+  const totalKeluarVal = Number(rawKeluar || 0) > 0 ? Number(rawKeluar) : sumKeluarMutasi;
   const saldoTerkiniVal = Number(saldo || 0);
   const infoWaktu = rawUpdated ? formatMutasiDate(rawUpdated) : 'Data Tersimpan';
 
@@ -3404,23 +3407,30 @@ async function openLoginIntipSaldoOverlay() {
 
   const snap = loadIntipSnapshotFromStorage() || {};
   const nisAktif = state.activeSantri?.nis || state.dompet?.nis || snap.nis || '';
-  if (supabaseClient && nisAktif) {
+  if (supabaseClient && nisAktif && state.activeSantri) {
     const fresh = await fetchDompetAndMutasiByNis(nisAktif);
-    state.dompet = fresh.dompet;
-    state.mutasiSaldo = fresh.mutasi;
-    saveIntipSnapshotToStorage({
-      enabled: true,
-      nis: nisAktif,
-      nama: state.activeSantri?.nama || snap.nama || '-',
-      saldo: fresh.dompet?.saldo ?? 0,
-      totalTopUp: fresh.dompet?.totalTopUp ?? 0,
-      totalKeluar: fresh.dompet?.totalKeluar ?? 0,
-      updated_at: fresh.dompet?.updated_at ?? null,
-      mutasi: fresh.mutasi
-    });
-    stack.innerHTML = buildLoginIntipFourCardsHtml();
+    const hasFreshSaldo =
+      Number(fresh.dompet?.saldo ?? 0) !== 0 ||
+      Number(fresh.dompet?.totalTopUp ?? 0) !== 0 ||
+      Number(fresh.dompet?.totalKeluar ?? 0) !== 0 ||
+      (Array.isArray(fresh.mutasi) && fresh.mutasi.length > 0);
+
+    if (hasFreshSaldo) {
+      state.dompet = fresh.dompet;
+      state.mutasiSaldo = fresh.mutasi;
+      saveIntipSnapshotToStorage({
+        enabled: true,
+        nis: nisAktif,
+        nama: state.activeSantri?.nama || snap.nama || '-',
+        saldo: fresh.dompet?.saldo ?? 0,
+        totalTopUp: fresh.dompet?.totalTopUp ?? 0,
+        totalKeluar: fresh.dompet?.totalKeluar ?? 0,
+        updated_at: fresh.dompet?.updated_at ?? null,
+        mutasi: fresh.mutasi
+      });
+      stack.innerHTML = buildLoginIntipFourCardsHtml();
+    }
   }
-}
 
 function closeLoginIntipSaldoOverlay() {
   const overlay = document.getElementById('loginIntipSaldoOverlay');
