@@ -3456,13 +3456,13 @@ function getIntipFourCardData() {
 }
 
 /* ==================== POP-UP KARTU SANTRI (GAMBAR 1 + LOGO GAMBAR 2) ==================== */
-const LOGO_INAROH_SMART_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/WhatsApp%20Image%202026-12-27%20at%2020.20.11.jpeg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL1doYXRzQXBwIEltYWdlIDIwMjYtMTItMjcgYXQgMjAuMjAuMTEuanBlZy5wbmciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk4Mzg4NzcwLCJleHAiOjQ5NTE5ODg3NzB9.w6ns6nDJABz0-huzAFtJZlW053-pYID0wygw9fTo5wlBMPiC9-24bCvz-DUzjl13IIw9w2aXxmml4DDAw9Kfpg';let kartuSantriCloseTimer = null;
+const LOGO_INAROH_SMART_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM4OTExMSwiZXhwIjo0OTUxOTg5MTExfQ.CoAvFM4ZJd_8VDKpt4YAWa8Pvnw5iNjiQubKzqJIieQbUFRlmpftzcIOdhjyq7QbSqdAZYVD4T_8YK-OP-5jDw';
 
 function getKartuSantriLogoHtml() {
   if (LOGO_INAROH_SMART_SRC) {
     return `
-      <div class="bg-white/95 rounded-[12px] px-3 py-1.5 shadow-sm flex items-center justify-center">
-        <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-11 w-auto object-contain select-none" onerror="this.parentElement.style.display='none';" />
+      <div class="flex items-center justify-center">
+        <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-14 w-auto object-contain select-none drop-shadow-sm" onerror="this.style.display='none';" />
       </div>
     `;
   }
