@@ -440,7 +440,8 @@ input[type="date"]::-webkit-date-and-time-value {
 
 .login-top-badge {
   height: 36px;
-  padding: 4px 10px;
+  max-width: 120px;
+  padding: 4px 8px;
   border-radius: 9px;
   background-color: #FFFFFF;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
@@ -1636,15 +1637,15 @@ const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   : null;
 
 /* Aset Gambar Login (Gambar 1 & Gambar 2) */
-const LOGO_RUMAH_KEDUA_SRC = '';
+const LOGO_RUMAH_KEDUA_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM4OTExMSwiZXhwIjo0OTUxOTg5MTExfQ.CoAvFM4ZJd_8VDKpt4YAWa8Pvnw5iNjiQubKzqJIieQbUFRlmpftzcIOdhjyq7QbSqdAZYVD4T_8YK-OP-5jDw';
 const ILUSTRASI_LOGIN_KOTAK_SRC = '';
 
 function getRumahKeduaLogoHtml(variant = 'splash') {
   if (LOGO_RUMAH_KEDUA_SRC) {
     if (variant === 'badge') {
-      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-7 w-auto object-contain select-none" />`;
+      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-6 w-auto max-w-[96px] object-contain select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-bold text-[#145A32] px-1">Al-Inaroh</span>`;
     }
-    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full h-auto object-contain select-none" />`;
+    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full max-h-[150px] object-contain select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-center text-sm font-bold text-[#145A32]">Smart Al-Inaroh</div>`;
   }
 
   if (variant === 'badge') {
