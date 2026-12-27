@@ -473,7 +473,9 @@ input[type="date"]::-webkit-date-and-time-value {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.16) 0%, rgba(0, 137, 76, 0) 68%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.34) 11%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.16) 0%, rgba(0, 137, 76, 0) 68%);
   pointer-events: none;
 }
 
@@ -1378,7 +1380,7 @@ body.is-login-mode #smoothScrollRoot {
       <button type="button" disabled aria-hidden="true" class="hidden p-1 items-center justify-center pointer-events-none"></button>
 
       <button type="button" onclick="openNotifikasiSlidePage()" title="Notifikasi & Informasi" class="touch-press relative p-1 flex items-center justify-center">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="bellGradTop" x1="12" y1="2" x2="12" y2="21" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#FDE047"/>
@@ -2242,8 +2244,18 @@ function saveSantriLocalPrefs(nis, prefs) {
   state.sayaPrefs = cleanPrefs;
   try {
     localStorage.setItem(getSantriPrefStorageKey(nis), JSON.stringify(cleanPrefs));
+    const cleanNis = String(nis || '').trim();
+    if (cleanNis) {
+      if (cleanPrefs.simpanNamaPengguna) {
+        localStorage.setItem(GLOBAL_LOGIN_KEY, JSON.stringify({ enabled: true, nis: cleanNis }));
+      } else {
+        const currentSaved = getSavedGlobalLogin();
+        if (currentSaved && currentSaved.nis.toLowerCase() === cleanNis.toLowerCase()) {
+          localStorage.removeItem(GLOBAL_LOGIN_KEY);
+        }
+      }
+    }
   } catch (e) {}
-
 }
 
 function getSavedGlobalLogin() {
@@ -3300,10 +3312,20 @@ function openPengaturanLoginBiometrikSlide() {
 function togglePrefSimpanNama() {
   if (!state.activeSantri) return;
   const nextVal = !state.sayaPrefs.simpanNamaPengguna;
-  saveSantriLocalPrefs(state.activeSantri.nis, {
+  const nisAktif = String(state.activeSantri.nis || '').trim();
+  saveSantriLocalPrefs(nisAktif, {
     ...state.sayaPrefs,
     simpanNamaPengguna: nextVal
   });
+  try {
+    if (nisAktif) {
+      if (nextVal) {
+        localStorage.setItem(GLOBAL_LOGIN_KEY, JSON.stringify({ enabled: true, nis: nisAktif }));
+      } else {
+        localStorage.removeItem(GLOBAL_LOGIN_KEY);
+      }
+    }
+  } catch (e) {}
   const layer = document.getElementById('layerSayaLevel2');
   if (layer && layer.classList.contains('is-visible')) {
     layer.innerHTML = buildPengaturanLoginBiometrikHtml();
@@ -4320,11 +4342,15 @@ function logoutWali() {
     ? savedSnap.enabled
     : readSavedIntipFlagFromStorage(prevNis);
 
+  const savedLoginAfterLogout = getSavedGlobalLogin();
+  const keepSimpanNama = Boolean(savedLoginAfterLogout && savedLoginAfterLogout.enabled && savedLoginAfterLogout.nis);
+
   state.sayaPrefs = {
-    simpanNamaPengguna: false,
+    simpanNamaPengguna: keepSimpanNama,
     loginBiometrik: false,
     intipSaldoAktif: keepIntipSaldo
   };
+  syncLoginFormSavedUserState();
   state.isLoading = false;
   applySessionShell();
   renderCurrentModule();
