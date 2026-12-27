@@ -979,11 +979,13 @@ body.is-login-mode #smoothScrollRoot {
   transform: translate3d(-50%, 0, 0);
   width: 100%;
   max-width: 460px;
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
   z-index: 65;
   background: #FFFFFF;
   border-top: 1px solid #F1F5F9;
   box-shadow: 0 -1px 3px rgba(15, 23, 42, 0.025);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
   backface-visibility: hidden;
 }
 
@@ -4169,9 +4171,11 @@ function navigateTo(page, options = {}) {
     state.mutasiFilterMode = 'none';
     state.mutasiMonthBarScrollLeft = 0;
     state.scrollPositions['saldo'] = 0;
-    const rootEl = document.getElementById('smoothScrollRoot');
-    if (rootEl) rootEl.scrollTop = 0;
     startPageSweep('mutasi');
+    requestAnimationFrame(() => {
+      const rootEl = document.getElementById('smoothScrollRoot');
+      if (rootEl) rootEl.scrollTop = 0;
+    });
   } else if (page === 'tagihan') {
     startPageSweep('tagihan');
   } else if (page === 'profil') {
@@ -4988,7 +4992,7 @@ function renderMutasiPage(container) {
     : renderMutasiListRowsHtml(filteredItems);
 
   container.innerHTML = `
-    <section class="w-full bg-white pb-4">
+    <section class="w-full bg-white pb-0">
       <div class="bg-white pt-4 pb-2 space-y-3">
         <h2 class="text-center text-[15px] font-bold text-brand tracking-wide uppercase">MUTASI</h2>
 
