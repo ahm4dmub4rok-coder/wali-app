@@ -3457,16 +3457,10 @@ function getIntipFourCardData() {
 
 /* ==================== POP-UP KARTU SANTRI (GAMBAR 1 + LOGO GAMBAR 2) ==================== */
 const LOGO_INAROH_SMART_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/tanpabg.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL3RhbnBhYmcucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODM4OTExMSwiZXhwIjo0OTUxOTg5MTExfQ.CoAvFM4ZJd_8VDKpt4YAWa8Pvnw5iNjiQubKzqJIieQbUFRlmpftzcIOdhjyq7QbSqdAZYVD4T_8YK-OP-5jDw';
-
+let kartuSantriCloseTimer = null;
+  
 function getKartuSantriLogoHtml() {
-  if (LOGO_INAROH_SMART_SRC) {
-    return `
-      <div class="flex items-center justify-center">
-        <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-14 w-auto object-contain select-none drop-shadow-sm" onerror="this.style.display='none';" />
-      </div>
-    `;
-  }
-  return `
+  const fallbackHtml = `
     <div class="bg-white rounded-[12px] px-3 py-1.5 flex items-center gap-2 text-[#006B3B]">
       <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M18 4C12 9 7 13 7 19V27H29V19C29 13 24 9 18 4Z" stroke="#006B3B" stroke-width="2.4" fill="#EBF7F0"/>
@@ -3476,6 +3470,17 @@ function getKartuSantriLogoHtml() {
         <div class="text-[11px] font-bold tracking-wider">INAROH</div>
         <div class="text-[8px] font-bold tracking-widest text-[#B45309] bg-[#FDE68A] px-1 py-0.5 rounded mt-0.5">SMART</div>
       </div>
+    </div>
+  `;
+
+  if (!LOGO_INAROH_SMART_SRC) {
+    return `<div class="flex items-center justify-center">${fallbackHtml}</div>`;
+  }
+
+  return `
+    <div class="flex flex-col items-center justify-center">
+      <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-14 w-auto object-contain select-none drop-shadow-sm" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+      <div class="hidden">${fallbackHtml}</div>
     </div>
   `;
 }
