@@ -3499,58 +3499,6 @@ function handleIntipSaldoToggleClick() {
       updated_at: state.dompet?.updated_at ?? null,
       mutasi: state.mutasiSaldo || []
     });
-    state.hideSaldo = true;
-    const l2 = document.getElementById('layerSayaLevel2');
-    if (l2 && l2.classList.contains('is-visible')) {
-      l2.innerHTML = buildIntipSaldoPageHtml();
-      refreshIcons();
-    }
-    if (state.currentPage === 'dashboard') renderCurrentModule();
-    return;
-  }
-
-  state.intipSkScrolledBottom = false;
-  state.intipSkChecked = false;
-  openSubSlideLayer('layerSayaLevel3', buildIntipSaldoSkSlideHtml(), (layer) => {
-    const box = layer.querySelector('#intipSkScrollBox');
-    if (box) {
-      const checkBottom = () => {
-        if (box.scrollHeight - box.clientHeight <= 8 || box.scrollTop + box.clientHeight >= box.scrollHeight - 10) {
-          if (!state.intipSkScrolledBottom) {
-            state.intipSkScrolledBottom = true;
-            syncIntipSkControls();
-          }
-        }
-      };
-      box.addEventListener('scroll', checkBottom, { passive: true });
-      requestAnimationFrame(checkBottom);
-    }
-  });
-}
-
-function openIntipSaldoSlide() {
-  if (!state.activeSantri) return;
-  openSubSlideLayer('layerSayaLevel2', buildIntipSaldoPageHtml());
-}
-
-function handleIntipSaldoToggleClick() {
-  if (!state.activeSantri) return;
-  if (state.sayaPrefs.intipSaldoAktif) {
-    saveSantriLocalPrefs(state.activeSantri.nis, {
-      ...state.sayaPrefs,
-      intipSaldoAktif: false
-    });
-    saveIntipSnapshotToStorage({
-    enabled: true,
-    nis: state.activeSantri.nis || '',
-    nama: state.activeSantri.nama || '-',
-    saldo: state.dompet?.saldo ?? 0,
-    totalTopUp: state.dompet?.totalTopUp ?? 0,
-    totalKeluar: state.dompet?.totalKeluar ?? 0,
-    updated_at: state.dompet?.updated_at ?? null,
-    mutasi: state.mutasiSaldo || []
-  });
-    state.hideSaldo = true;
     const l2 = document.getElementById('layerSayaLevel2');
     if (l2 && l2.classList.contains('is-visible')) {
       l2.innerHTML = buildIntipSaldoPageHtml();
@@ -3653,7 +3601,16 @@ function confirmActivateIntipSaldo() {
     ...state.sayaPrefs,
     intipSaldoAktif: true
   });
-  state.hideSaldo = false;
+  saveIntipSnapshotToStorage({
+    enabled: true,
+    nis: state.activeSantri.nis || '',
+    nama: state.activeSantri.nama || '-',
+    saldo: state.dompet?.saldo ?? 0,
+    totalTopUp: state.dompet?.totalTopUp ?? 0,
+    totalKeluar: state.dompet?.totalKeluar ?? 0,
+    updated_at: state.dompet?.updated_at ?? null,
+    mutasi: state.mutasiSaldo || []
+  });
 
   const l2 = document.getElementById('layerSayaLevel2');
   if (l2 && l2.classList.contains('is-visible')) {
@@ -3821,7 +3778,6 @@ function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
 }
 
 function toggleSaldoVisibility() {
-  if (state.sayaPrefs?.intipSaldoAktif) return;
   const valueEl = document.getElementById('saldoValueText');
   const eyeEl = document.getElementById('saldoEyeIcon');
   if (!valueEl || !eyeEl) return;
@@ -4784,8 +4740,7 @@ function renderDashboardWali(container) {
   const sisaTunggakan = Math.max(0, totalTagihan - totalTerbayar);
   const infoItems = getFilteredInformasiForSantri(s);
   const tunggakanNumber = formatPlainNumber(sisaTunggakan);
-  const intipAktif = Boolean(state.sayaPrefs?.intipSaldoAktif);
-  const effectiveHidden = intipAktif ? false : state.hideSaldo;
+  const effectiveHidden = state.hideSaldo;
 
   const saldoNominalHtml = getSaldoMarkup(effectiveHidden, state.saldoSweeping, false);
 
@@ -4822,11 +4777,9 @@ function renderDashboardWali(container) {
                 <div class="flex items-baseline gap-1 min-h-[22px] min-w-0">
                   <span class="saldo-amount-text shrink-0">Rp</span>
                   <span id="saldoValueText" class="saldo-amount-text min-w-0 truncate">${saldoNominalHtml}</span>
-                  ${!intipAktif ? `
-                    <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5 self-center">
+                  <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5 self-center">
                       <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-[clamp(14px,4vw,16px)] h-[clamp(14px,4vw,16px)]"></i>
                     </button>
-                  ` : ''}
                 </div>
               </div>
               <div class="text-right min-w-0">
@@ -5568,8 +5521,7 @@ function renderProfilSayaPage(container) {
        <div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-bold text-base items-center justify-center shrink-0 hidden">${escapeHtml(initial)}</div>`
     : `<div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-bold text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>`;
 
-  const intipAktif = Boolean(state.sayaPrefs?.intipSaldoAktif);
-  const effectiveHidden = intipAktif ? false : state.hideSaldo;
+  const effectiveHidden = state.hideSaldo;
   const saldoCardHtml = getSaldoMarkup(effectiveHidden, state.saldoSweeping, false);
 
   container.innerHTML = `
@@ -5590,11 +5542,9 @@ function renderProfilSayaPage(container) {
               <div class="flex items-baseline gap-1 mt-1 min-h-[22px]">
                 <span class="saldo-amount-text shrink-0">Rp</span>
                 <span id="saldoValueText" class="saldo-amount-text truncate">${saldoCardHtml}</span>
-                ${!intipAktif ? `
-                  <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5 self-center">
-                    <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
-                  </button>
-                ` : ''}
+                <button type="button" onclick="toggleSaldoVisibility()" aria-label="Tampilkan atau sembunyikan saldo" class="touch-press text-white/95 inline-flex items-center justify-center shrink-0 ml-0.5 self-center">
+                      <i id="saldoEyeIcon" data-lucide="${effectiveHidden ? 'eye-off' : 'eye'}" class="w-[clamp(14px,4vw,16px)] h-[clamp(14px,4vw,16px)]"></i>
+                    </button>
               </div>
             </div>
             <div class="text-right min-w-0">
