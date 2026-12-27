@@ -431,16 +431,16 @@ body.is-dashboard-mode #moduleContainer {
   padding: clamp(10px, 2.8vw, 12px) clamp(16px, 4.8vw, 24px) clamp(20px, 5vw, 28px);
 }
 
-#smoothScrollRoot {
+  #smoothScrollRoot {
   flex: 1 1 auto;
   width: 100%;
   min-height: 0;
   overflow-y: auto;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   touch-action: pan-y;
-  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
 }
 
 body.is-login-mode {
@@ -973,6 +973,7 @@ body.is-login-mode #smoothScrollRoot {
 
 .app-bottom-nav {
   position: fixed;
+  top: auto;
   bottom: 0;
   left: 50%;
   transform: translate3d(-50%, 0, 0);
@@ -983,6 +984,7 @@ body.is-login-mode #smoothScrollRoot {
   border-top: 1px solid #F1F5F9;
   box-shadow: 0 -1px 3px rgba(15, 23, 42, 0.025);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  backface-visibility: hidden;
 }
 
 @media (min-width: 768px) {
@@ -4166,6 +4168,9 @@ function navigateTo(page, options = {}) {
     state.mutasiSelectedMonth = null;
     state.mutasiFilterMode = 'none';
     state.mutasiMonthBarScrollLeft = 0;
+    state.scrollPositions['saldo'] = 0;
+    const rootEl = document.getElementById('smoothScrollRoot');
+    if (rootEl) rootEl.scrollTop = 0;
     startPageSweep('mutasi');
   } else if (page === 'tagihan') {
     startPageSweep('tagihan');
@@ -4983,7 +4988,7 @@ function renderMutasiPage(container) {
     : renderMutasiListRowsHtml(filteredItems);
 
   container.innerHTML = `
-    <section class="min-h-full bg-white pb-8">
+    <section class="w-full bg-white pb-4">
       <div class="bg-white pt-4 pb-2 space-y-3">
         <h2 class="text-center text-[15px] font-bold text-brand tracking-wide uppercase">MUTASI</h2>
 
