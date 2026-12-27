@@ -142,6 +142,112 @@ tailwind.config = {
   box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25);
 }
 
+/* Pop-Up ID Card Santri (Circle Reveal) */
+.santri-idcard-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px clamp(18px, 5vw, 26px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.santri-idcard-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.santri-idcard-card {
+  width: 100%;
+  max-width: 320px;
+  background-color: #FFFFFF;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.35);
+  clip-path: circle(0% at 50% 24%);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path, opacity, transform;
+}
+
+.santri-idcard-backdrop.is-open .santri-idcard-card {
+  clip-path: circle(150% at 50% 24%);
+  opacity: 1;
+  transform: scale(1);
+}
+
+.santri-idcard-backdrop.is-closing .santri-idcard-card {
+  clip-path: circle(0% at 50% 24%);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    clip-path 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.28s ease,
+    transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.santri-idcard-top {
+  background: linear-gradient(160deg, #00A859 0%, #00894C 65%, #006B3B 100%);
+  padding: 16px 18px 54px;
+  border-bottom-left-radius: 50% 28px;
+  border-bottom-right-radius: 50% 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.santri-idcard-avatar-wrap {
+  width: 104px;
+  height: 104px;
+  border-radius: 9999px;
+  background: #00894C;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 107, 59, 0.22);
+  margin-top: -48px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.santri-idcard-footer-strip {
+  border-top: 3px solid #FACC15;
+  background: linear-gradient(135deg, #00894C 0%, #006B3B 100%);
+  padding: 18px 16px 12px;
+  position: relative;
+  text-align: center;
+  color: #FFFFFF;
+}
+
+.santri-idcard-pin-badge {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background-color: #00894C;
+  border: 2px solid #FACC15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
 :root {
   --brand-primary: #00894C;
   --brand-dark: #006B3B;
@@ -1516,6 +1622,11 @@ body.is-login-mode #smoothScrollRoot {
   <div id="loginIntipSaldoStack" class="login-intip-stack"></div>
 </div>
 
+<!-- POP-UP KARTU IDENTITAS SANTRI (CIRCLE REVEAL) -->
+<div id="popupKartuSantri" class="santri-idcard-backdrop" aria-hidden="true" onclick="if(event.target===this) closeKartuSantriPopup()">
+  <div id="kartuSantriContent" class="santri-idcard-card"></div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://wykfwddsmgcmmikdrhge.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2GQ_sQi36fAQciSS7VBqhw_jgcpSLS6';
@@ -2398,28 +2509,33 @@ function getSantriBirthKey(santri) {
 function mapSupabaseSantriRow(row) {
   const base = {
     id: String(row.id || ''),
-    foto: '',
+    foto: String(row.foto || '').trim(),
     nis: String(row.nis || '').trim(),
     nama: String(row.nama || '').trim(),
-    desa: '', kecamatan: '', kabupaten: '', provinsi: '',
-    tempatTglLahir: String(row.ttl || '').trim(),
+    desa: String(row.desa || '').trim(),
+    kecamatan: String(row.kecamatan || '').trim(),
+    kabupaten: String(row.kabupaten || '').trim(),
+    provinsi: String(row.provinsi || '').trim(),
+    tempatTglLahir: String(row.tempat_tgl_lahir || row.ttl || '').trim(),
     tglLahirKey: '',
     namaWali: String(row.wali || '').trim(),
     kontakWali: String(row.hp || '').trim(),
-    statusKamar: row.aktif === false ? 'Nonaktif' : 'Aktif',
+    statusKamar: String(row.status_kamar || '').trim() || (row.aktif === false ? 'Nonaktif' : 'Aktif'),
     kamar: String(row.kamar || '').trim(),
     kelas: String(row.kelas || '').trim(),
-    tingkat: '',
-    ruangKelas: '',
-    ketUpdateKamar: ''
+    tingkat: String(row.tingkat || '').trim(),
+    ruangKelas: String(row.ruang_kelas || '').trim(),
+    ketUpdateKamar: String(row.ket_update_kamar || '').trim()
   };
+
   if (row.alamat) {
     try {
       const parsed = JSON.parse(row.alamat);
       if (parsed && typeof parsed === 'object') {
-        if (parsed.foto) base.foto = parsed.foto;
+        if (!base.foto && parsed.foto) base.foto = String(parsed.foto);
         const extra = parsed.col28 || parsed;
         Object.keys(base).forEach(k => {
+          if (base[k]) return;
           let val = extra[k];
           if (val === undefined && k === 'statusKamar') val = extra.statusDomisili;
           if (val === undefined && k === 'kamar') val = extra.domisili;
@@ -2427,8 +2543,13 @@ function mapSupabaseSantriRow(row) {
           if (val !== undefined && val !== null && String(val) !== '') base[k] = String(val);
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      if (!base.desa && !base.kecamatan && !base.kabupaten) {
+        base.desa = String(row.alamat).trim();
+      }
+    }
   }
+
   base.tglLahirKey = getSantriBirthKey(base);
   return base;
 }
@@ -3334,6 +3455,138 @@ function getIntipFourCardData() {
   return { firstCard, nextThreeCards };
 }
 
+/* ==================== POP-UP KARTU SANTRI (GAMBAR 1 + LOGO GAMBAR 2) ==================== */
+const LOGO_INAROH_SMART_SRC = 'WhatsApp Image 2026-12-27 at 20.20.11.jpeg.jpg';
+let kartuSantriCloseTimer = null;
+
+function getKartuSantriLogoHtml() {
+  if (LOGO_INAROH_SMART_SRC) {
+    return `
+      <div class="bg-white/95 rounded-[12px] px-3 py-1.5 shadow-sm flex items-center justify-center">
+        <img src="${escapeHtml(LOGO_INAROH_SMART_SRC)}" alt="Inaroh Smart" class="h-11 w-auto object-contain select-none" onerror="this.parentElement.style.display='none';" />
+      </div>
+    `;
+  }
+  return `
+    <div class="bg-white rounded-[12px] px-3 py-1.5 flex items-center gap-2 text-[#006B3B]">
+      <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 4C12 9 7 13 7 19V27H29V19C29 13 24 9 18 4Z" stroke="#006B3B" stroke-width="2.4" fill="#EBF7F0"/>
+        <path d="M11 23C14 21 17 21 18 23C19 21 22 21 25 23" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div class="text-left leading-none">
+        <div class="text-[11px] font-bold tracking-wider">INAROH</div>
+        <div class="text-[8px] font-bold tracking-widest text-[#B45309] bg-[#FDE68A] px-1 py-0.5 rounded mt-0.5">SMART</div>
+      </div>
+    </div>
+  `;
+}
+
+function getSantriKartuFields(santri) {
+  const s = santri || {};
+  const statusText = String(s.statusKamar || '').trim() || 'Aktif';
+  const nomorWali = String(s.kontakWali || state.dompet?.no_wali || '').trim() || '-';
+  const namaWali = String(s.namaWali || '').trim();
+  return { statusText, nomorWali, namaWali };
+}
+
+function buildKartuSantriHtml(santri) {
+  const s = santri || {};
+  const nama = String(s.nama || '-').trim();
+  const nis = String(s.nis || '-').trim();
+  const initial = (nama || 'S').charAt(0).toUpperCase();
+  const fotoUrl = String(s.foto || '').trim();
+  const { statusText, nomorWali, namaWali } = getSantriKartuFields(s);
+
+  const avatarInner = fotoUrl
+    ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(nama)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+       <span class="text-2xl font-bold text-white hidden">${escapeHtml(initial)}</span>`
+    : `<span class="text-2xl font-bold text-white">${escapeHtml(initial)}</span>`;
+
+  return `
+    <div class="santri-idcard-top relative">
+      <button type="button" onclick="closeKartuSantriPopup()" aria-label="Tutup kartu santri"
+        class="touch-press absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 text-white flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      ${getKartuSantriLogoHtml()}
+    </div>
+
+    <div class="px-5 flex flex-col items-center text-center bg-white">
+      <div class="santri-idcard-avatar-wrap">
+        ${avatarInner}
+      </div>
+
+      <h3 class="text-[17px] font-bold text-slate-900 mt-3 leading-snug break-words">
+        ${escapeHtml(nama)}
+      </h3>
+
+      <div class="text-[12.5px] font-medium text-slate-600 mt-0.5 tracking-wide">
+        NIS: ${escapeHtml(nis)}
+      </div>
+
+      <div class="mt-3 inline-flex items-center justify-center px-5 py-1.5 rounded-full bg-[#00894C] text-white text-[11.5px] font-bold tracking-wide shadow-sm">
+        ${escapeHtml(statusText)}
+      </div>
+
+      <div class="mt-5 mb-5">
+        <div class="text-[11px] font-medium text-slate-500">
+          Wali Santri${namaWali ? ` (${escapeHtml(namaWali)})` : ''}
+        </div>
+        <div class="text-[13.5px] font-bold text-slate-900 mt-0.5 tracking-wide">
+          ${escapeHtml(nomorWali)}
+        </div>
+      </div>
+    </div>
+
+    <div class="santri-idcard-footer-strip">
+      <div class="santri-idcard-pin-badge">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+      </div>
+      <div class="text-[10px] font-medium text-white/95 leading-snug">
+        Pondok Pesantren Al-Inaroh Banat
+      </div>
+    </div>
+  `;
+}
+
+function openKartuSantriPopup() {
+  const s = state.activeSantri;
+  const backdrop = document.getElementById('popupKartuSantri');
+  const content = document.getElementById('kartuSantriContent');
+  if (!s || !backdrop || !content) return;
+
+  if (kartuSantriCloseTimer) {
+    clearTimeout(kartuSantriCloseTimer);
+    kartuSantriCloseTimer = null;
+  }
+
+  content.innerHTML = buildKartuSantriHtml(s);
+  backdrop.classList.remove('is-closing');
+  backdrop.setAttribute('aria-hidden', 'false');
+  refreshIcons();
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      backdrop.classList.add('is-open');
+    });
+  });
+}
+
+function closeKartuSantriPopup() {
+  const backdrop = document.getElementById('popupKartuSantri');
+  if (!backdrop || !backdrop.classList.contains('is-open')) return;
+
+  backdrop.classList.add('is-closing');
+  backdrop.classList.remove('is-open');
+  backdrop.setAttribute('aria-hidden', 'true');
+
+  if (kartuSantriCloseTimer) clearTimeout(kartuSantriCloseTimer);
+  kartuSantriCloseTimer = setTimeout(() => {
+    backdrop.classList.remove('is-closing');
+    kartuSantriCloseTimer = null;
+  }, 400);
+}
+
 function buildLoginIntipFourCardsHtml() {
   const { firstCard, nextThreeCards } = getIntipFourCardData();
 
@@ -4208,6 +4461,12 @@ function goBackPage() {
   const intipOverlay = document.getElementById('loginIntipSaldoOverlay');
   if (intipOverlay && intipOverlay.classList.contains('is-open')) {
     closeLoginIntipSaldoOverlay();
+    return;
+  }
+
+  const kartuPopup = document.getElementById('popupKartuSantri');
+  if (kartuPopup && kartuPopup.classList.contains('is-open')) {
+    closeKartuSantriPopup();
     return;
   }
 
@@ -5525,7 +5784,13 @@ function renderProfilSayaPage(container) {
     <section class="min-h-full pb-8 gentle-reveal">
       <div class="bg-[#00894C] px-[clamp(16px,4.8vw,22px)] pt-5 pb-6 text-white">
         <div class="flex items-center gap-3.5">
-          ${avatarHtml}
+          <button type="button" onclick="openKartuSantriPopup()" aria-label="Lihat Kartu Santri"
+            class="touch-press w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+            ${fotoUrl
+              ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(s.nama || 'Santri')}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <span class="text-base font-bold text-[#00894C] hidden">${escapeHtml(initial)}</span>`
+              : `<span class="text-base font-bold text-[#00894C]">${escapeHtml(initial)}</span>`}
+          </button>
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-bold uppercase tracking-wide truncate">${escapeHtml(s.nama)}</div>
             <div class="text-[11.5px] font-normal text-white/85 mt-0.5">${escapeHtml(s.nis)}</div>
