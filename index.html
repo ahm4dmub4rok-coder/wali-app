@@ -305,7 +305,7 @@ tailwind.config = {
   --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --slider-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --flutter-curve: cubic-bezier(0.2, 0.9, 0.25, 1.02);
-  --page-trans-dur: 0.50s;
+  --page-trans-dur: 0.48s;
   --skeleton-fade-dur: 0.30s;
   --shimmer-cycle-dur: 1.45s;
 }
@@ -1703,6 +1703,28 @@ body::after { bottom: 0; height: var(--wls-safe-bottom); }
   transition: opacity .28s cubic-bezier(.22, 1, .36, 1) !important;
 }
 </style>
+
+<style id="gaya-bersama">
+html,body{background:#FFF!important}
+body::before,body::after{content:""!important;position:fixed!important;left:0!important;right:0!important;width:auto!important;transform:none!important;background:#FFF!important;z-index:2147483647!important;pointer-events:none}
+body::before{top:0;bottom:auto;height:env(safe-area-inset-top,0px)}
+body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
+.modal-backdrop-clean,.center-popup-backdrop,.login-intip-backdrop,.santri-idcard-backdrop,#loadingBackdropOverlay{top:env(safe-area-inset-top,0px)!important;bottom:env(safe-area-inset-bottom,0px)!important}
+.modal-backdrop-clean,.login-intip-backdrop,.santri-idcard-backdrop{background:rgba(15,23,42,.62)!important;-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important}
+#modalLoginForm{transition:opacity .42s ease!important}
+.login-screen-gradient::before{background:linear-gradient(180deg,#FFF 0,#FFF calc(env(safe-area-inset-top,0px) + 8px),rgba(255,255,255,0) 22%,rgba(255,255,255,0) 76%,rgba(255,255,255,.7) 90%,#FFF 100%)!important}
+.login-bottom-sheet-card{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,#FFF 28%)!important}
+#appShell.ghost-halaman{position:fixed!important;top:0;left:50%;transform:translateX(-50%)!important;pointer-events:none}
+#appShell.ghost-halaman *,#appShell.baru-masuk *{animation:none!important;transition:none!important}
+[onclick^="openPusatBantuanSlide"]{color:#006B3B!important}
+[onclick^="openPusatBantuanSlide"] svg [stroke]{stroke:#006B3B}
+[onclick^="openPusatBantuanSlide"] svg rect{fill:#006B3B}
+.login-center-art-frame::before{display:none!important}
+.login-center-art-frame img{filter:drop-shadow(0 12px 20px rgba(6,78,59,.22))!important}
+#modalLoginForm .login-help-row{overflow:hidden;max-height:48px;transition:max-height .55s cubic-bezier(.32,.72,0,1),opacity .35s ease,margin .55s cubic-bezier(.32,.72,0,1),padding .55s cubic-bezier(.32,.72,0,1)}
+#modalLoginForm.is-loading-compact .login-help-row{display:block!important;max-height:0;opacity:0;margin-top:0!important;padding-top:0!important}
+#modalLoginForm.is-loading-compact .modal-sheet-panel{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+</style>
 </head>
 <body class="is-login-mode antialiased">
 
@@ -1738,8 +1760,6 @@ body::after { bottom: 0; height: var(--wls-safe-bottom); }
 <!-- LATAR HIJAU MINT FIXED (~50% TINGGI LAYAR ATAS) -->
 <div id="fixedMintBg" aria-hidden="true"></div>
 
-<div id="appShell">
-
   <!-- OVERLAY LOADING BACKDROP HITAM + 3 TITIK HIJAU MEMANTUL -->
   <div id="loadingBackdropOverlay" aria-hidden="true">
     <div class="typing-dots-green">
@@ -1748,6 +1768,9 @@ body::after { bottom: 0; height: var(--wls-safe-bottom); }
       <span></span>
     </div>
   </div>
+
+<div id="appShell">
+
 
   <!-- HEADER ATAS DASHBOARD -->
   <header id="dashboardTopHeader" class="hidden shrink-0 px-[clamp(16px,4.8vw,24px)] h-[64px] flex items-center justify-between gap-3">
@@ -4694,79 +4717,24 @@ function startPageSweep(targetKey) {
 
 /* ==================== LOGIN -> DASHBOARD ==================== */
 function playStackSlideToDashboard() {
-  const slideOverlay = document.getElementById('stackSlideOverlay');
-  const slideHeader = document.getElementById('stackSlideHeader');
-  const slideBody = document.getElementById('stackSlideBody');
   const loader = document.getElementById('loadingBackdropOverlay');
-  const transitionDuration = 700;
-
-  if (!slideOverlay || !slideHeader || !slideBody) {
-    if (loader) loader.classList.remove('is-active', 'is-fading');
-    applySessionShell();
-    renderCurrentModule();
-    return;
-  }
-
-  syncDashboardTopBadge();
-  const dashboardHeader = document.getElementById('dashboardTopHeader');
-  slideHeader.innerHTML = dashboardHeader ? dashboardHeader.innerHTML : '';
-  const tempWrap = document.createElement('div');
-  renderDashboardWali(tempWrap);
-  slideBody.innerHTML = tempWrap.innerHTML;
-
-  // Siapkan navigasi lima tombol sebagai bagian dari layer dashboard yang ikut bergeser.
-  // Navigasi utama tetap tersembunyi sampai slide selesai agar tidak muncul dua kali.
-  renderBottomNav();
-  const liveBottomNav = document.getElementById('androidBottomNav');
-  const oldSlideNav = slideOverlay.querySelector('.login-transition-bottom-nav');
-  if (oldSlideNav) oldSlideNav.remove();
-  if (liveBottomNav) {
-    const slideNav = liveBottomNav.cloneNode(true);
-    slideNav.removeAttribute('id');
-    slideNav.classList.remove('hidden');
-    slideNav.classList.add('login-transition-bottom-nav');
-    slideNav.setAttribute('aria-hidden', 'true');
-    slideNav.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    slideOverlay.appendChild(slideNav);
-  }
-
-  // Modal sudah ditutup sebelum indikator loading dimunculkan.
-  slideOverlay.classList.remove('is-slid-in');
-  slideOverlay.classList.add('is-visible');
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      // Slide dashboard mulai; blur/loading di belakangnya memudar bersamaan.
-      slideOverlay.classList.add('is-slid-in');
-      if (loader) loader.classList.add('is-fading');
-      const loginSheet = document.getElementById('modalLoginForm');
-      if (loginSheet) {
-        loginSheet.classList.add('is-transition-fading');
-        setTimeout(() => closeModal('modalLoginForm', true), 260);
-      }
-    });
-  });
-
-  setTimeout(() => {
+  return geserMasukDasbor(() => {
     state.currentPage = 'dashboard';
     state.slideModuleKey = null;
     state.infoSlideIndex = 0;
     state.navHistory = ['dashboard'];
     state.scrollPositions = {};
     try { history.replaceState({ page: 'dashboard' }, '', '#dashboard'); } catch (err) {}
-
     applySessionShell();
     renderCurrentModule();
-
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (loader) loader.classList.remove('is-active', 'is-fading');
-      slideOverlay.classList.remove('is-slid-in', 'is-visible');
-      slideBody.innerHTML = '';
-      slideHeader.innerHTML = '';
-      const slideNav = slideOverlay.querySelector('.login-transition-bottom-nav');
-      if (slideNav) slideNav.remove();
-    }));
-  }, transitionDuration + 40);
+  }, () => {
+    const sheet = document.getElementById('modalLoginForm');
+    sheet.style.display = 'none';
+    closeModal('modalLoginForm', true);
+    sheet.classList.remove('is-loading-compact');
+    loader.classList.remove('is-active', 'is-fading');
+    requestAnimationFrame(() => { sheet.style.display = ''; });
+  });
 }
 
 async function handleWaliLoginSubmit(e) {
@@ -4791,34 +4759,16 @@ async function handleWaliLoginSubmit(e) {
 
   const loader = document.getElementById('loadingBackdropOverlay');
 
-  // Turunkan keyboard saja. Bottom-sheet tetap terbuka dan form NIS/Tanggal Lahir tetap terlihat.
+  // Urutan sama dengan BTQ: keyboard turun, lalu loading muncul.
   const loginSheet = document.getElementById('modalLoginForm');
   document.activeElement?.blur();
   document.documentElement.style.setProperty('--keyboard-lift', '0px');
-
-  // Tunggu keyboard benar-benar turun dan animasi sheet kembali ke posisi normal.
-  await new Promise(resolve => {
-    const vv = window.visualViewport;
-    const started = performance.now();
-    const check = () => {
-      const keyboardInset = vv
-        ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
-        : 0;
-      if (keyboardInset <= 40 || performance.now() - started >= 900) {
-        setTimeout(resolve, 480);
-        return;
-      }
-      requestAnimationFrame(check);
-    };
-    requestAnimationFrame(check);
-  });
-
   const loadingStartedAt = performance.now();
-  if (loginSheet) loginSheet.classList.add('is-loading-compact');
-  if (loader) {
-    loader.classList.remove('is-fading');
-    loader.classList.add('is-active');
-  }
+  const tampil = setTimeout(() => {
+    loginSheet?.classList.add('is-loading-compact');
+    loader?.classList.remove('is-fading');
+    loader?.classList.add('is-active');
+  }, 450);
 
   let found = null;
   let rpcPayload = null;
@@ -4850,6 +4800,7 @@ async function handleWaliLoginSubmit(e) {
   }
 
   if (!found) {
+    clearTimeout(tampil);
     if (loader) loader.classList.remove('is-active', 'is-fading');
     if (loginSheet) loginSheet.classList.remove('is-loading-compact');
     if (btn) btn.disabled = false;
@@ -4861,17 +4812,18 @@ async function handleWaliLoginSubmit(e) {
   state.activeSantri = found;
   await loadSantriSubData(found, rpcPayload);
 
-  // Jaga loading terlihat 5,5 detik setelah sheet selesai turun.
-  const minimumLoadingMs = 5000;
+  // Lama loading sama dengan BTQ.
+  const minimumLoadingMs = 4450;
   const elapsedLoadingMs = performance.now() - loadingStartedAt;
   const remainingLoadingMs = Math.max(0, minimumLoadingMs - elapsedLoadingMs);
   if (remainingLoadingMs > 0) {
     await new Promise(resolve => setTimeout(resolve, remainingLoadingMs));
   }
 
+  clearTimeout(tampil);
+  await playStackSlideToDashboard();
   state.isLoading = false;
   if (btn) btn.disabled = false;
-  playStackSlideToDashboard();
 }
 
 function logoutWali() {
@@ -6537,21 +6489,8 @@ renderMutasiSweepSkeletonHtml=()=>garisShimmer(9);
 renderTagihanSweepSkeletonHtml=(ringkas)=>garisShimmer(ringkas?6:9);
 renderGenericModuleSweepHtml=()=>garisShimmer(6);
 
-/* animasi keluar: dashboard bergeser pergi */
-logoutWali=(function(keluarAsli){return function(){
-  const layer=document.getElementById('stackSlideOverlay');
-  const head=document.getElementById('stackSlideHeader'), body=document.getElementById('stackSlideBody');
-  if(!layer||!head||!body) return keluarAsli();
-  head.innerHTML=document.getElementById('dashboardTopHeader').innerHTML;
-  body.innerHTML=document.getElementById('moduleContainer').innerHTML;
-  layer.style.transition='none';
-  layer.classList.add('is-visible','is-slid-in');
-  keluarAsli();
-  void layer.offsetWidth;
-  layer.style.transition='';
-  requestAnimationFrame(()=>layer.classList.remove('is-slid-in'));
-  setTimeout(()=>{layer.classList.remove('is-visible');head.innerHTML='';body.innerHTML='';},740);
-};})(logoutWali);
+/* animasi keluar: dasbor bergeser pergi (fungsi ada di skrip transisi-bersama) */
+logoutWali=(function(keluarAsli){return function(){ geserKeluarDasbor(keluarAsli); };})(logoutWali);
 
 /* Urutan loading login diatur langsung di handleWaliLoginSubmit. */
 
@@ -6603,14 +6542,15 @@ openModal=(function(asli){return function(id){
     const nis=document.getElementById('loginNis');
     const el=nis&&nis.offsetParent&&!nis.value?nis:document.getElementById('loginTglLahir');
     el?.focus({preventScroll:true});
-  },420);
+  },460);
 };})(openModal);
 
 /* panel login naik mengikuti keyboard */
 function angkatPanel(){
   const vv=window.visualViewport, m=document.getElementById('modalLoginForm');
   const n=vv&&m&&m.classList.contains('is-open')?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
-  document.documentElement.style.setProperty('--keyboard-lift',Math.round(n)+'px');
+  const lama=parseFloat(document.documentElement.style.getPropertyValue('--keyboard-lift'))||0;
+  if(n===0||Math.abs(n-lama)>24) document.documentElement.style.setProperty('--keyboard-lift',Math.round(n)+'px');
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',angkatPanel);visualViewport.addEventListener('scroll',angkatPanel);}
 closeModal=(function(asli){return function(id,instant=false){
@@ -6662,7 +6602,7 @@ bindInfoCarouselSwipe=function(){
   const tinggi=deck.offsetHeight||140;
   const kotak=document.createElement('div'); kotak.id='infoCardDeck'; kotak.className='papan';
   const rel=document.createElement('div'); rel.className='papan-rel'; kotak.appendChild(rel);
-  const n=data.length<3?data.length*3:data.length;
+  const n=data.length*Math.ceil(6/data.length);
   for(let i=0;i<n;i++){
     const k=i%data.length, w=getInfoCardPalette(k), el=document.createElement('div');
     el.className='papan-kartu';
@@ -6691,7 +6631,7 @@ bindInfoCarouselSwipe=function(){
     jalan();
   };
   kotak.addEventListener('pointerup',lepas); kotak.addEventListener('pointercancel',lepas);
-  requestAnimationFrame(()=>{taruh(tengah(),false);jalan();});
+  taruh(tengah(),false); jalan();
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -6716,6 +6656,66 @@ document.addEventListener('DOMContentLoaded', () => {
   applySessionShell();
   renderCurrentModule();
 });
+</script>
+
+<script id="transisi-bersama">
+const KURVA_HALUS='cubic-bezier(.32,.72,0,1)';
+
+/* salinan halaman lama, dipakai sebagai latar selama geseran */
+function salinHalaman(){
+  const asli=document.getElementById('appShell');
+  const salinan=asli.cloneNode(true);
+  salinan.classList.add('ghost-halaman');
+  salinan.querySelectorAll('.login-stagger-item').forEach(el=>el.classList.remove('login-stagger-item','login-stagger-pending','login-stagger-scale-in','login-stagger-slide-up','login-stagger-slide-down'));
+  const gulir=[...asli.querySelectorAll('.dash-scroll-area,.isi-gulir')].map(el=>el.scrollTop);
+  asli.after(salinan); /* diletakkan sesudah yang asli supaya getElementById tetap memilih yang asli */
+  salinan.querySelectorAll('.dash-scroll-area,.isi-gulir').forEach((el,i)=>el.scrollTop=gulir[i]||0);
+  return salinan;
+}
+
+/* dasbor digambar lengkap dulu, baru digeser masuk: tidak ada yang berubah setelah sampai */
+function geserMasukDasbor(gambar,bereskan){
+  const shell=document.getElementById('appShell');
+  const lama=salinHalaman();
+  shell.classList.add('baru-masuk');
+  shell.style.zIndex='200';
+  shell.style.setProperty('visibility','hidden');
+  gambar();
+  shell.style.setProperty('background','#F5F6F8','important');
+  return new Promise(selesai=>requestAnimationFrame(()=>{
+    shell.style.removeProperty('visibility');
+    const a=shell.animate([{transform:'translate3d(100%,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:650,easing:KURVA_HALUS,fill:'both'});
+    a.onfinish=()=>{
+      bereskan();
+      lama.remove();
+      a.cancel();
+      shell.style.zIndex='';
+      shell.style.removeProperty('background');
+      requestAnimationFrame(()=>shell.classList.remove('baru-masuk'));
+      selesai();
+    };
+  }));
+}
+
+function geserKeluarDasbor(gambar){
+  const lama=salinHalaman();
+  lama.style.zIndex='200';
+  lama.style.setProperty('background','#F5F6F8','important');
+  gambar();
+  const a=lama.animate([{transform:'translate3d(-50%,0,0)'},{transform:'translate3d(50%,0,0)',opacity:.0}],{duration:650,easing:KURVA_HALUS,fill:'forwards'});
+  lama.classList.remove('ghost-halaman');
+  Object.assign(lama.style,{position:'fixed',top:'0',left:'50%',pointerEvents:'none'});
+  a.onfinish=()=>lama.remove();
+}
+
+/* kotak login memanjang/memendek dengan halus saat isinya berubah */
+setLoginError=(function(asli){return function(pesan){
+  const panel=document.querySelector('#modalLoginForm .modal-sheet-panel');
+  const awal=panel?panel.offsetHeight:0;
+  asli(pesan);
+  const akhir=panel?panel.offsetHeight:0;
+  if(awal&&akhir&&awal!==akhir) panel.animate([{height:awal+'px'},{height:akhir+'px'}],{duration:420,easing:KURVA_HALUS});
+};})(setLoginError);
 </script>
 </body>
 </html>
