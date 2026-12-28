@@ -1556,54 +1556,56 @@ body[data-hal="profil"] #appShell{padding-top:env(safe-area-inset-top,0px);backg
 
 
 
-/* ===== FINAL: BATAS AREA APLIKASI + STATUS BAR PUTIH ===== */
+/* ===== FINAL: SEMUA OVERLAY DIBATASI AREA APLIKASI; SAFE AREA SELALU PUTIH ===== */
 :root {
   --wls-safe-top: env(safe-area-inset-top, 0px);
-  --wls-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --wls-app-width: 460px;
 }
 
-/* Area status bar berada di luar semua layer aplikasi dan selalu putih. */
+/* Lapisan putih permanen di safe-area; berada di atas seluruh modal, blur, dan slide. */
 body::before {
   content: "";
   position: fixed;
   top: 0;
   left: 50%;
-  width: min(100vw, 540px);
+  width: min(100vw, var(--wls-app-width));
   height: var(--wls-safe-top);
   transform: translateX(-50%);
-  background: #FFFFFF;
-  z-index: 2147483000;
+  background: #fff !important;
+  z-index: 2147483647;
   pointer-events: none;
 }
 
-/* Backdrop/pop-up dibatasi pada lebar aplikasi dan dimulai setelah safe-area atas. */
+/* Seluruh backdrop yang menggelapkan/memburamkan layar hanya menutupi bidang aplikasi. */
 .modal-backdrop-clean,
 .center-popup-backdrop,
 .login-intip-backdrop,
 .santri-idcard-backdrop,
 #loadingBackdropOverlay {
-  top: var(--wls-safe-top) !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  width: min(100vw, 460px) !important;
-  max-width: 460px !important;
+  position: fixed !important;
+  inset-block-start: var(--wls-safe-top) !important;
+  inset-block-end: 0 !important;
+  inset-inline-start: 0 !important;
+  inset-inline-end: 0 !important;
+  width: min(100vw, var(--wls-app-width)) !important;
+  max-width: var(--wls-app-width) !important;
   height: auto !important;
-  transform: none !important;
-  box-sizing: border-box;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
 }
 
+/* Loader berada di belakang form login agar form tetap terlihat selama lima detik. */
 #loadingBackdropOverlay {
-  background: rgba(15, 23, 42, .44);
+  z-index: 79 !important;
+  transform: none !important;
+  background: rgba(15, 23, 42, .42) !important;
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   transition:
     opacity .72s cubic-bezier(.22, 1, .36, 1),
     visibility .72s ease,
-    backdrop-filter .72s ease,
-    -webkit-backdrop-filter .72s ease !important;
+    -webkit-backdrop-filter .72s ease,
+    backdrop-filter .72s ease !important;
 }
 #loadingBackdropOverlay.is-fading {
   opacity: 0 !important;
@@ -1613,18 +1615,19 @@ body::before {
   visibility: visible;
 }
 
-@media (min-width: 768px) {
-  .modal-backdrop-clean,
-  .center-popup-backdrop,
-  .login-intip-backdrop,
-  .santri-idcard-backdrop,
-  #loadingBackdropOverlay {
-    width: min(100vw, 540px) !important;
-    max-width: 540px !important;
-  }
+/* Form login tetap terlihat saat keyboard turun; baru memudar ketika slide dashboard dimulai. */
+#modalLoginForm.is-transition-fading {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .26s ease !important;
+}
+#modalLoginForm.is-transition-fading .modal-sheet-panel {
+  opacity: 0 !important;
+  transform: translate3d(-50%, 10px, 0) !important;
+  transition: opacity .26s ease, transform .26s ease !important;
 }
 
-/* Semua halaman slide memakai batas vertikal aplikasi, tidak menutupi status bar. */
+/* Semua halaman slide dimulai tepat di bawah safe-area putih. */
 #dashModuleSlideLayer,
 .sub-slide-layer,
 #qrSliderPageOverlay,
@@ -1637,13 +1640,15 @@ body::before {
   transition: transform .7s cubic-bezier(.22, 1, .36, 1) !important;
   contain: layout paint;
 }
-#stackSlideOverlay .slide-mint-bg {
-  top: 0;
+#stackSlideOverlay .slide-mint-bg { top: 0; }
+
+@media (min-width: 768px) {
+  :root { --wls-app-width: 540px; }
 }
 
-/* Fade blur hanya terjadi ketika slide dashboard mulai masuk. */
-#loadingBackdropOverlay.is-active.is-fading {
-  opacity: 0 !important;
+/* Kurangi sisa efek gelap saat pergantian sesi/logout. */
+#popupKonfirmasiLogout {
+  transition: opacity .28s cubic-bezier(.22, 1, .36, 1) !important;
 }
 
 </style>
@@ -3272,9 +3277,10 @@ function closePopupLogout() {
 
 function confirmLogoutAction() {
   closePopupLogout();
+  // Beri waktu backdrop popup logout memudar sepenuhnya sebelum animasi logout dimulai.
   setTimeout(() => {
     logoutWali();
-  }, 240);
+  }, 420);
 }
 
 /* ==================== POP-UP PILIH BULAN & TANGGAL MUTASI DASHBOARD ==================== */
@@ -4665,6 +4671,11 @@ function playStackSlideToDashboard() {
       // Slide dashboard mulai; blur/loading di belakangnya memudar bersamaan.
       slideOverlay.classList.add('is-slid-in');
       if (loader) loader.classList.add('is-fading');
+      const loginSheet = document.getElementById('modalLoginForm');
+      if (loginSheet) {
+        loginSheet.classList.add('is-transition-fading');
+        setTimeout(() => closeModal('modalLoginForm', true), 260);
+      }
     });
   });
 
@@ -4710,9 +4721,27 @@ async function handleWaliLoginSubmit(e) {
 
   const loader = document.getElementById('loadingBackdropOverlay');
 
-  // Urutan yang diminta: bottom-sheet turun terlebih dahulu, baru loading tampil.
-  closeModal('modalLoginForm');
-  await new Promise(resolve => setTimeout(resolve, 390));
+  // Turunkan keyboard saja. Bottom-sheet tetap terbuka dan form NIS/Tanggal Lahir tetap terlihat.
+  const loginSheet = document.getElementById('modalLoginForm');
+  document.activeElement?.blur();
+  document.documentElement.style.setProperty('--keyboard-lift', '0px');
+
+  // Tunggu keyboard benar-benar turun dan animasi sheet kembali ke posisi normal.
+  await new Promise(resolve => {
+    const vv = window.visualViewport;
+    const started = performance.now();
+    const check = () => {
+      const keyboardInset = vv
+        ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+        : 0;
+      if (keyboardInset <= 40 || performance.now() - started >= 900) {
+        setTimeout(resolve, 480);
+        return;
+      }
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
 
   const loadingStartedAt = performance.now();
   if (loader) {
@@ -4753,7 +4782,6 @@ async function handleWaliLoginSubmit(e) {
     if (loader) loader.classList.remove('is-active', 'is-fading');
     if (btn) btn.disabled = false;
     state.isLoading = false;
-    openModal('modalLoginForm');
     setLoginError('NIS atau Tanggal Lahir (DDMMYYYY) tidak cocok dengan data santri.');
     return;
   }
@@ -4762,7 +4790,7 @@ async function handleWaliLoginSubmit(e) {
   await loadSantriSubData(found, rpcPayload);
 
   // Jaga loading terlihat 5,5 detik setelah sheet selesai turun.
-  const minimumLoadingMs = 5500;
+  const minimumLoadingMs = 5000;
   const elapsedLoadingMs = performance.now() - loadingStartedAt;
   const remainingLoadingMs = Math.max(0, minimumLoadingMs - elapsedLoadingMs);
   if (remainingLoadingMs > 0) {
@@ -6496,6 +6524,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   tgl.parentElement.insertAdjacentElement('afterend',info);
 });
 openModal=(function(asli){return function(id){
+  const target=document.getElementById(id);
+  if(target) target.classList.remove('is-transition-fading');
   asli(id);
   if(id==='modalLoginForm') setTimeout(()=>{
     const nis=document.getElementById('loginNis');
@@ -6617,4 +6647,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-
