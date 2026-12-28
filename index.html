@@ -8,7 +8,7 @@
 <!-- Google Fonts: Plus Jakarta Sans & Amiri (Arabic) -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
 
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -387,8 +387,8 @@ input[type="date"]::-webkit-date-and-time-value {
   }
 }
 
-/* ==================== SPLASH LOGO PUTIH POLOS (SCALE + FADE) ==================== */
-#appSplashOverlay {
+/* ==================== SPLASH INAROH SMART (SEBELUM LOGIN) ==================== */
+#splash {
   position: fixed;
   top: 0;
   left: 50%;
@@ -397,66 +397,167 @@ input[type="date"]::-webkit-date-and-time-value {
   max-width: 460px;
   height: 100dvh;
   z-index: 120;
-  background-color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  opacity: 1;
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-}
-
-@media (min-width: 768px) {
-  #appSplashOverlay {
-    max-width: 540px;
-  }
-}
-
-#appSplashOverlay.is-fading-out {
-  opacity: 0;
-  pointer-events: none;
-}
-
-#appSplashOverlay.is-done {
-  display: none;
-}
-
-.splash-logo-pop-zoom {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 152px;
-  max-width: 42vw;
-  transform: scale(0.72);
-  opacity: 0;
-  animation: splashLogoPopThenZoomAway 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  cursor: pointer;
+  color: #e9f3ec;
+  font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #1c7a47 0, #0a4a27 32%, #021f10 75%);
+  transition: opacity 0.6s ease-in, transform 0.6s ease-in, visibility 0.6s ease-in;
   will-change: transform, opacity;
 }
 
-@keyframes splashLogoPopThenZoomAway {
-  0% {
-    opacity: 0;
-    transform: scale(0.68);
-  }
-  26% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-  42% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  72% {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.68);
-  }
+@media (min-width: 768px) {
+  #splash { max-width: 540px; }
 }
+
+#splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .05;
+  background: linear-gradient(#fff 1px, transparent 1px) 0 0/42px 42px, linear-gradient(90deg, #fff 1px, transparent 1px) 0 0/42px 42px;
+  pointer-events: none;
+}
+
+#splash .kilau {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 45%;
+  left: -70%;
+  background: linear-gradient(90deg, transparent, #ffffff1f, transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+#splash .isi {
+  position: relative;
+  width: min(68vw, 40vh, 320px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#splash .cincin {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 118%;
+  aspect-ratio: 1;
+  border: 1px solid #e5aa1750;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+#splash .cincin.dua {
+  width: 142%;
+  border-color: #ffffff1c;
+}
+
+#splash svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px #ffe27a40);
+}
+
+#splash .bawah {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#splash .bar {
+  width: 34%;
+  height: 2px;
+  background: #ffffff26;
+}
+
+#splash .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e5aa17, #ffe27a);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+#splash .persen {
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#splash .lewati {
+  position: absolute;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: .55;
+}
+
+#splash.jalan .cincin { animation: splashCincin 2.8s .7s cubic-bezier(.2,.8,.2,1) forwards, splashPutar 8s linear infinite; }
+#splash.jalan .cincin.dua { animation: splashCincin 2.8s 1.2s cubic-bezier(.2,.8,.2,1) forwards, splashPutar 12s linear infinite reverse; }
+#splash.jalan .kilau { animation: splashKilau 2.6s .6s ease-in-out; }
+#splash.jalan .isi { animation: splashDekat 9s ease-out both; }
+
+#splash .gambar { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+#splash.jalan .gambar { animation: splashGambar 2.4s .2s ease-in-out forwards; }
+#splash.jalan .gambar.lambat { animation-delay: .8s; }
+
+#splash .pop, #splash .naik, #splash .sq { transform-box: fill-box; transform-origin: center; opacity: 0; }
+#splash .h { opacity: 0; }
+#splash.jalan .pop { animation: splashPop 1.2s var(--d) cubic-bezier(.2,1.4,.4,1) forwards; }
+#splash.jalan .naik { animation: splashNaik 1.4s var(--d) cubic-bezier(.2,.8,.2,1) forwards; }
+
+#splash .bentang { transform-box: fill-box; transform-origin: center; opacity: 0; }
+#splash.jalan .bentang { animation: splashBentang 1.3s var(--d) cubic-bezier(.3,1.25,.4,1) forwards; }
+
+#splash .sapu { opacity: 0; }
+#splash.jalan .sapu { animation: splashSapu 2.8s 4.2s ease-in-out infinite; }
+
+#splash .cincin::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid transparent; border-top-color: #ffe27a; }
+#splash .cincin::before { content: ""; position: absolute; left: 50%; top: -4px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 10px #ffe27a; }
+#splash .cincin.dua::after { border-top-color: #ffffff80; }
+
+#splash .singkap { clip-path: inset(-20% 100% -20% 0); transform-box: fill-box; }
+#splash.jalan .singkap { animation: splashSingkap 2s 5.8s cubic-bezier(.65,0,.35,1) forwards; }
+
+#splash.jalan .h { animation: splashMuncul .6s var(--d) forwards; }
+#splash.jalan .sq { animation: splashTerbang 1.4s var(--d) cubic-bezier(.2,.9,.3,1.3) forwards, splashMelayang 2.4s calc(var(--d) + 1.4s) ease-in-out 2; }
+
+#splash.keluar {
+  opacity: 0;
+  transform: translate3d(-50%, 0, 0) scale(1.12);
+  pointer-events: none;
+}
+#splash.keluar .kilau { animation: splashKilau .8s ease-in-out !important; }
+#splash.is-done { display: none; }
+
+@keyframes splashPutar { to { rotate: 360deg; } }
+@keyframes splashGambar { to { stroke-dashoffset: 0; } }
+@keyframes splashMuncul { to { opacity: 1; } }
+@keyframes splashPop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes splashNaik { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+@keyframes splashBentang { from { opacity: 0; transform: scaleX(.05); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes splashSapu { 0% { opacity: 1; transform: translateX(200px); } 55%, 100% { opacity: 1; transform: translateX(1300px); } }
+@keyframes splashSingkap { to { clip-path: inset(-20% 0 -20% 0); } }
+@keyframes splashTerbang { from { opacity: 0; transform: translate(170px, -150px) rotate(220deg); } to { opacity: 1; transform: none; } }
+@keyframes splashMelayang { 50% { transform: translateY(-12px); opacity: .6; } }
+@keyframes splashCincin { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes splashKilau { to { left: 150%; } }
+@keyframes splashDekat { from { transform: scale(.94); } to { transform: scale(1.02); } }
 
 /* ==================== HALAMAN LOGIN GRADASI & TRANSISI HALUS ==================== */
 .login-screen-gradient {
@@ -1356,9 +1457,70 @@ body.is-login-mode #smoothScrollRoot {
 </head>
 <body class="is-login-mode antialiased">
 
-<!-- SPLASH LOGO PUTIH POLOS (MUNCUL SETIAP BUKA APLIKASI: SCALE + FADE) -->
-<div id="appSplashOverlay" aria-hidden="true">
-  <div id="appSplashLogoWrap" class="splash-logo-pop-zoom"></div>
+<!-- SPLASH INAROH SMART (SEBELUM LOGIN) -->
+<div id="splash" role="button" tabindex="0" aria-label="Inaroh Smart, ketuk untuk masuk">
+  <div class="isi">
+    <div class="cincin"></div>
+    <div class="cincin dua"></div>
+    <svg viewBox="0 0 1254 1340" role="img" aria-label="Inaroh Smart, Pondok Pesantren Al-Inaroh Banat">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B7A3E"/><stop offset="1" stop-color="#003B1C"/></linearGradient>
+        <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".5" stop-color="#E5AA17"/><stop offset="1" stop-color="#B87900"/></linearGradient>
+      </defs>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#fff" stroke-width="28">
+          <path d="M627 170C590 250 520 270 455 300C390 330 368 365 378 410C325 425 295 455 295 500V650" class="gambar" pathLength="1"/>
+          <g transform="translate(1254,0) scale(-1,1)"><path d="M627 170C590 250 520 270 455 300C390 330 368 365 378 410C325 425 295 455 295 500V650" class="gambar" pathLength="1"/></g>
+        </g>
+        <g stroke="url(#o)" stroke-width="13">
+          <path d="M627 232C592 295 535 312 478 340C420 368 405 400 420 444C370 450 342 475 342 515V650" class="gambar lambat" pathLength="1"/>
+          <g transform="translate(1254,0) scale(-1,1)"><path d="M627 232C592 295 535 312 478 340C420 368 405 400 420 444C370 450 342 475 342 515V650" class="gambar lambat" pathLength="1"/></g>
+        </g>
+      </g>
+      <g class="pop" style="--d:1.62s" fill="#fff"><path d="M627 40C652 72 650 88 634 98C668 112 668 150 638 166H616C586 150 586 112 620 98C604 88 602 72 627 40Z"/></g>
+      <g class="naik" style="--d:0.99s" fill="#fff">
+        <path d="M620 594C560 520 490 505 438 512L400 558C490 552 560 570 620 620Z"/>
+        <g transform="translate(1254,0) scale(-1,1)"><path d="M620 594C560 520 490 505 438 512L400 558C490 552 560 570 620 620Z"/></g>
+        <path d="M627 668C540 610 430 616 325 645V678C440 650 540 648 627 700Z"/>
+        <g transform="translate(1254,0) scale(-1,1)"><path d="M627 668C540 610 430 616 325 645V678C440 650 540 648 627 700Z"/></g>
+      </g>
+      <g class="naik" style="--d:1.35s" fill="url(#o)">
+        <path d="M621 634C545 578 455 570 392 578L362 614C450 602 540 608 621 656Z"/>
+        <g transform="translate(1254,0) scale(-1,1)"><path d="M621 634C545 578 455 570 392 578L362 614C450 602 540 608 621 656Z"/></g>
+      </g>
+      <rect class="sq" style="--d:1.98s" x="772" y="506" width="28" height="28" rx="4" fill="#fff"/>
+      <rect class="sq" style="--d:2.14s" x="808" y="484" width="22" height="22" rx="4" fill="url(#o)"/>
+      <rect class="sq" style="--d:2.30s" x="806" y="526" width="18" height="18" rx="4" fill="#fff"/>
+      <rect class="sq" style="--d:2.47s" x="836" y="508" width="20" height="20" rx="4" fill="#fff"/>
+      <rect class="sq" style="--d:2.63s" x="774" y="474" width="18" height="18" rx="4" fill="url(#o)"/>
+      <rect class="sq" style="--d:2.79s" x="832" y="458" width="17" height="17" rx="4" fill="#fff"/>
+      <rect class="sq" style="--d:2.95s" x="800" y="446" width="13" height="13" rx="4" fill="url(#o)"/>
+      <text x="627" y="858" text-anchor="middle" font-weight="700" font-size="190" fill="#fff" letter-spacing="4"><tspan class="h" style="--d:2.34s">I</tspan><tspan class="h" style="--d:2.50s">N</tspan><tspan class="h" style="--d:2.66s">A</tspan><tspan class="h" style="--d:2.83s">R</tspan><tspan class="h" style="--d:2.99s">O</tspan><tspan class="h" style="--d:3.15s">H</tspan></text>
+      <g class="pop" style="--d:3.33s"><rect x="312" y="892" width="630" height="104" rx="52" fill="url(#o)"/></g>
+      <text x="644" y="970" text-anchor="middle" font-weight="500" font-size="72" fill="#00401F" letter-spacing="34"><tspan class="h" style="--d:3.60s">S</tspan><tspan class="h" style="--d:3.78s">M</tspan><tspan class="h" style="--d:3.96s">A</tspan><tspan class="h" style="--d:4.14s">R</tspan><tspan class="h" style="--d:4.32s">T</tspan></text>
+      <g class="bentang" style="--d:4.86s"><path d="M320 1048H586M668 1048H934" stroke="#D9A015" stroke-width="7" stroke-linecap="round"/><path d="M627 1024l24 24-24 24-24-24z" fill="url(#o)"/></g>
+      <g class="singkap"><text x="627" y="1120" text-anchor="middle" font-weight="500" font-size="39" fill="#E9F3EC">Integrated Pesantren Management System</text></g>
+      <g transform="translate(627 1220) scale(.78) translate(-627 -1220)">
+        <g class="bentang" style="--d:4.86s">
+          <g fill="#B87900"><path d="M235 1215L120 1238L160 1272L125 1312L262 1288Z"/><path d="M1019 1215L1134 1238L1094 1272L1129 1312L992 1288Z"/></g>
+          <path d="M190 1180Q627 1128 1064 1180Q1094 1184 1090 1214L1084 1252Q1080 1280 1050 1276Q627 1228 204 1276Q174 1280 170 1252L164 1214Q160 1184 190 1180Z" fill="url(#g)" stroke="url(#o)" stroke-width="8"/>
+        </g>
+        <g class="singkap">
+          <path id="arc" d="M190 1244Q627 1192 1064 1244" fill="none"/>
+          <text font-weight="600" font-size="43" fill="#fff" text-anchor="middle"><textPath href="#arc" startOffset="50%">Pondok Pesantren Al-Inaroh Banat</textPath></text>
+        </g>
+      </g>
+      <clipPath id="ci"><text x="627" y="858" text-anchor="middle" font-weight="700" font-size="190" letter-spacing="4">INAROH</text></clipPath>
+      <linearGradient id="k"><stop offset="0" stop-color="#FFD24A" stop-opacity="0"/><stop offset=".5" stop-color="#E5AA17"/><stop offset="1" stop-color="#FFD24A" stop-opacity="0"/></linearGradient>
+      <g clip-path="url(#ci)"><g class="sapu"><rect x="0" y="660" width="220" height="240" fill="url(#k)" transform="skewX(-18)"/></g></g>
+    </svg>
+    <div class="bawah">
+      <div class="bar"><i id="isiBar"></i></div>
+      <div class="persen" id="persen">0%</div>
+    </div>
+  </div>
+  <div class="kilau"></div>
+  <div class="lewati">KETUK UNTUK MASUK</div>
 </div>
 
 <!-- LATAR HIJAU MINT FIXED (~50% TINGGI LAYAR ATAS) -->
