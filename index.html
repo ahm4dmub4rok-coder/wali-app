@@ -426,7 +426,7 @@ input[type="date"]::-webkit-date-and-time-value {
 @keyframes sp-singkap{to{clip-path:inset(-20% 0 -20% 0)}}
 #appSplashOverlay.jalan .h{animation:sp-muncul 0.30s var(--d) forwards}
 #appSplashOverlay.jalan .sq{animation:sp-terbang 0.70s var(--d) cubic-bezier(.2,.9,.3,1.3) forwards,sp-melayang 2.4s calc(var(--d) + 0.70s) ease-in-out 2}
-#appSplashOverlay.keluar{translate:-150% 0;pointer-events:none;transition:translate .5s cubic-bezier(.22,1,.36,1)}
+#appSplashOverlay.keluar{pointer-events:none}
 #appSplashOverlay.keluar .kilau{animation:sp-kilau .8s ease-in-out!important}
 @keyframes sp-putar{to{rotate:360deg}}
 @keyframes sp-gambar{to{stroke-dashoffset:0}}
@@ -442,12 +442,28 @@ input[type="date"]::-webkit-date-and-time-value {
 #appSplashOverlay.is-done{display:none}
 
 #appSplashOverlay::before{opacity:.09;animation:sp-jalan 4s linear infinite}
-@keyframes sp-jalan{from{background-position:0 0,0 0}to{background-position:42px -42px,42px -42px}}
+@keyframes sp-jalan{from{background-position:0 0,0 0}to{background-position:-42px -42px,-42px -42px}}
 
 #appSplashOverlay{cursor:default}
 #appSplashOverlay .lewati{opacity:0;transition:opacity .6s}
 #appSplashOverlay.siap{cursor:pointer}
 #appSplashOverlay.siap .lewati{opacity:.6}
+
+/* Saat geser: hentikan efek berat agar mulus */
+#appSplashOverlay{will-change:transform}
+#appSplashOverlay.keluar *,#appSplashOverlay.keluar::before{animation-play-state:paused!important}
+#appSplashOverlay.keluar svg{filter:none}
+
+/* Posisi splash: lingkaran tepat di tengah logo, garis di bawah lingkaran luar */
+#appSplashOverlay .isi{width:min(68vw,40vh,320px);width:min(68vw,40dvh,320px)}
+#appSplashOverlay .cincin{top:49%}
+#appSplashOverlay .bawah{margin-top:30%}
+
+/* ==================== PAS DI SEMUA HP ==================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.login-screen-gradient>div:first-child{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+#dashboardTopHeader{height:calc(64px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+#dashModuleSlideLayer,.sub-slide-layer,#qrSliderPageOverlay,#stackSlideOverlay{padding-top:env(safe-area-inset-top,0px)}
 
 /* ==================== HALAMAN LOGIN GRADASI & TRANSISI HALUS ==================== */
 .login-screen-gradient {
@@ -1343,6 +1359,20 @@ body.is-login-mode #smoothScrollRoot {
   font-weight: 500;
   word-break: break-word;
 }
+
+@media (max-height:700px){
+  .login-center-art-frame,.login-center-art-frame img{max-height:36dvh}
+  .login-center-art-frame{min-height:0;margin-top:0;width:min(88vw,340px)}
+  .login-bottom-sheet-card{padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-height:580px){
+  .login-center-art-frame,.login-center-art-frame img{max-height:28dvh}
+}
+@media (max-width:340px){
+  .dash-menu-label{font-size:8px}
+  .nav-item{font-size:8px;letter-spacing:0}
+  .login-top-badge{max-width:140px}
+}
 </style>
 </head>
 <body class="is-login-mode antialiased">
@@ -1821,15 +1851,17 @@ function playAppOpenSplash() {
   };
 
   const masuk = () => {
+    if (splash.classList.contains('keluar')) return;
     splash.classList.add('keluar');
-    const shell = document.getElementById('appShell');
-    if (shell && shell.animate) {
-      shell.animate(
+    const opsi = { duration: 650, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' };
+    requestAnimationFrame(() => {
+      const geser = splash.animate(
+        [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-100%,0,0)' }], opsi);
+      document.getElementById('appShell').animate(
         [{ transform: 'translate3d(100%,0,0)' }, { transform: 'translate3d(0,0,0)' }],
-        { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' }
-      );
-    }
-    setTimeout(() => splash.classList.add('is-done'), 620);
+        { duration: opsi.duration, easing: opsi.easing });
+      geser.onfinish = () => splash.classList.add('is-done');
+    });
   };
   splash.addEventListener('click', () => {
     if (splash.classList.contains('siap')) masuk();
