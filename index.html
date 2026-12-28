@@ -1556,14 +1556,14 @@ body[data-hal="profil"] #appShell{padding-top:env(safe-area-inset-top,0px);backg
 
 
 
-/* ===== REVISI: SAFE AREA PUTIH, BLUR MENCAKUP POP-UP, LOGIN TANPA ANIMASI MASUK ===== */
+/* ===== FINAL REVISI: BURAM BTQ, FORM LOGIN RINGKAS SAAT LOADING, NAV TANPA POP-UP ===== */
 :root {
   --wls-safe-top: env(safe-area-inset-top, 0px);
   --wls-safe-bottom: env(safe-area-inset-bottom, 0px);
   --wls-app-width: 460px;
 }
 
-/* Area aman atas dan bawah selalu putih, berada di atas semua lapisan aplikasi. */
+/* Safe area selalu putih dan tidak pernah tertimpa overlay. */
 body::before,
 body::after {
   content: "";
@@ -1575,16 +1575,10 @@ body::after {
   pointer-events: none;
   z-index: 2147483647;
 }
-body::before {
-  top: 0;
-  height: var(--wls-safe-top);
-}
-body::after {
-  bottom: 0;
-  height: var(--wls-safe-bottom);
-}
+body::before { top: 0; height: var(--wls-safe-top); }
+body::after { bottom: 0; height: var(--wls-safe-bottom); }
 
-/* Backdrop hanya berada di dalam bidang aplikasi, di antara dua safe-area putih. */
+/* Seluruh backdrop dibatasi pada lebar aplikasi dan area di antara safe area. */
 .modal-backdrop-clean,
 .center-popup-backdrop,
 .login-intip-backdrop,
@@ -1603,31 +1597,38 @@ body::after {
   box-sizing: border-box !important;
 }
 
-/* Loading diletakkan DI ATAS modal login, sehingga pop-up ikut diburamkan.
-   Konten titik loading tetap tajam karena merupakan anak dari overlay. */
+/* Sama seperti BTQ: lapisan gelap transparan 45%, bukan backdrop-filter blur.
+   Karena overlay berada di atas konten login, seluruh aplikasi termasuk pop-up ikut buram. */
 #loadingBackdropOverlay {
   z-index: 110 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  background: rgba(15, 23, 42, .34) !important;
-  -webkit-backdrop-filter: blur(7px) saturate(.88) !important;
-  backdrop-filter: blur(7px) saturate(.88) !important;
-  transition:
-    opacity .72s cubic-bezier(.22, 1, .36, 1),
-    visibility .72s ease,
-    -webkit-backdrop-filter .72s ease,
-    backdrop-filter .72s ease !important;
+  background: rgba(0, 0, 0, .45) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: opacity .3s cubic-bezier(.22, 1, .36, 1), visibility .3s ease !important;
+}
+#loadingBackdropOverlay.is-active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
 #loadingBackdropOverlay.is-fading {
   opacity: 0 !important;
   pointer-events: none !important;
-  -webkit-backdrop-filter: blur(0) !important;
-  backdrop-filter: blur(0) !important;
   visibility: visible !important;
 }
 
-/* Pop-up login tetap tampak saat keyboard turun, lalu memudar ketika slide dimulai. */
+/* Saat loading, sembunyikan hanya baris bantuan; NIS, TTL, dan MASUK tetap terlihat. */
+#modalLoginForm.is-loading-compact .login-help-row {
+  display: none !important;
+}
+#modalLoginForm.is-loading-compact .modal-sheet-panel {
+  padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Login sheet memudar halus saat dashboard mulai masuk. */
 #modalLoginForm.is-transition-fading {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -1639,56 +1640,46 @@ body::after {
   transition: opacity .26s ease, transform .26s ease !important;
 }
 
-/* Semua layer perpindahan halaman berhenti sebelum safe-area bawah. */
+/* Area transisi halaman tidak masuk ke safe area putih. */
 #dashModuleSlideLayer,
 .sub-slide-layer,
 #qrSliderPageOverlay,
-#stackSlideOverlay {
+#stackSlideOverlay,
+#appSplashOverlay {
   top: var(--wls-safe-top) !important;
   bottom: var(--wls-safe-bottom) !important;
   height: auto !important;
-  padding-top: 0 !important;
 }
-#stackSlideOverlay {
-  transition: transform .7s cubic-bezier(.22, 1, .36, 1) !important;
-  contain: layout paint;
-}
-#stackSlideOverlay .slide-mint-bg { top: 0; }
 
-/* Saat halaman login tampil, elemen halaman termasuk bagian bawah tampil langsung.
-   Tidak ada stagger/slide-up/animasi masuk dari bawah pada keseluruhan layar login. */
-body.is-login-mode .login-screen-gradient,
-body.is-login-mode .login-screen-gradient *,
-body.is-login-mode .login-screen-gradient *::before,
-body.is-login-mode .login-screen-gradient *::after {
+/* Lima navigasi dan tombol QR langsung menjadi bagian halaman dashboard.
+   Tidak ada animasi/stagger/slide-up/pop-up saat dashboard pertama kali tampil. */
+.app-bottom-nav,
+.app-bottom-nav .nav-slider-track,
+.app-bottom-nav .nav-item,
+.app-bottom-nav .center-qr-btn,
+#androidBottomNav,
+#androidBottomNav .nav-slider-track,
+#androidBottomNav .nav-item,
+#androidBottomNav .center-qr-btn,
+#stackSlideOverlay .app-bottom-nav,
+#stackSlideOverlay .app-bottom-nav * {
   animation: none !important;
   animation-delay: 0s !important;
-  transition-delay: 0s !important;
+  animation-fill-mode: none !important;
+}
+.app-bottom-nav .nav-item,
+.app-bottom-nav .center-qr-btn,
+#androidBottomNav .nav-item,
+#androidBottomNav .center-qr-btn {
   opacity: 1 !important;
 }
-body.is-login-mode .login-screen-gradient {
-  transform: none !important;
-}
 
-/* Navigasi dashboard tidak diberi animasi masuk saat shell login pertama kali dirender. */
-body.is-login-mode #androidBottomNav {
-  animation: none !important;
-  transition: none !important;
-}
-
+/* Tidak mengubah animasi tekan saat pengguna benar-benar menekan tombol navigasi. */
 @media (min-width: 768px) {
   :root { --wls-app-width: 540px; }
 }
-
-/* Konfirmasi logout selesai memudar sebelum transisi keluar dimulai. */
 #popupKonfirmasiLogout {
   transition: opacity .28s cubic-bezier(.22, 1, .36, 1) !important;
-}
-
-#appSplashOverlay {
-  top: var(--wls-safe-top, env(safe-area-inset-top, 0px)) !important;
-  bottom: var(--wls-safe-bottom, env(safe-area-inset-bottom, 0px)) !important;
-  height: auto !important;
 }
 </style>
 </head>
@@ -1856,7 +1847,7 @@ body.is-login-mode #androidBottomNav {
       </button>
     </form>
 
-    <div class="text-center text-xs text-slate-500 font-normal pt-0.5">
+    <div class="login-help-row text-center text-xs text-slate-500 font-normal pt-0.5">
       Kesulitan Masuk? <button type="button" onclick="closeModal('modalLoginForm'); openModal('modalKomplain');" class="text-blue-600 font-normal hover:underline">Hubungi pengurus</button>
     </div>
   </div>
@@ -3260,6 +3251,7 @@ function restoreScrollPosition(page) {
 
 function openModal(id) {
   const el = document.getElementById(id);
+  if (id === 'modalLoginForm' && el) el.classList.remove('is-loading-compact', 'is-transition-fading');
   if (!el) return;
   el.classList.remove('is-closing');
   if (id === 'modalLoginForm') {
@@ -4783,6 +4775,7 @@ async function handleWaliLoginSubmit(e) {
   });
 
   const loadingStartedAt = performance.now();
+  if (loginSheet) loginSheet.classList.add('is-loading-compact');
   if (loader) {
     loader.classList.remove('is-fading');
     loader.classList.add('is-active');
@@ -4819,6 +4812,7 @@ async function handleWaliLoginSubmit(e) {
 
   if (!found) {
     if (loader) loader.classList.remove('is-active', 'is-fading');
+    if (loginSheet) loginSheet.classList.remove('is-loading-compact');
     if (btn) btn.disabled = false;
     state.isLoading = false;
     setLoginError('NIS atau Tanggal Lahir (DDMMYYYY) tidak cocok dengan data santri.');
