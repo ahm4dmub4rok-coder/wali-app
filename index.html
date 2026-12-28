@@ -1702,6 +1702,29 @@ body::after { bottom: 0; height: var(--wls-safe-bottom); }
 #popupKonfirmasiLogout {
   transition: opacity .28s cubic-bezier(.22, 1, .36, 1) !important;
 }
+
+/* ===== WLS: BACKDROP MODAL MULAI DI BAWAH HEADER ATAS ===== */
+/* Sisakan area status bar + header 64px agar tidak ikut tertutup backdrop modal. */
+.modal-backdrop-clean.is-open {
+  position: fixed !important;
+  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  right: auto !important;
+  bottom: var(--wls-safe-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  left: 50% !important;
+  width: min(100vw, var(--wls-app-width, 460px)) !important;
+  max-width: var(--wls-app-width, 460px) !important;
+  height: auto !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+  box-sizing: border-box !important;
+}
+
+/* Header dashboard berada di atas lapisan backdrop dan tetap terlihat terang. */
+#dashboardTopHeader {
+  position: relative !important;
+  z-index: 120 !important;
+}
+
 </style>
 </head>
 <body class="is-login-mode antialiased">
