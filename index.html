@@ -487,8 +487,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, #FFFFFF 0, #FFFFFF calc(env(safe-area-inset-top, 0px) + 8px), rgba(255,255,255,0) 22%, rgba(255,255,255,0) 76%, rgba(255,255,255,.7) 90%, #FFFFFF 100%),
-    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.16) 0%, rgba(0, 137, 76, 0) 68%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.24) 11%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.16) 0%, rgba(0, 137, 76, 0) 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 76%, rgba(255, 255, 255, 0.55) 92%, rgba(255, 255, 255, 0.92) 100%);
   pointer-events: none;
 }
 
@@ -1394,8 +1395,8 @@ body #moduleContainer{flex:1;min-height:0;display:flex;flex-direction:column}
 #moduleContainer>section{flex:1;min-height:0}
 .kunci-kolom{display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important}
 .kunci-kolom>*{flex-shrink:0}
-.kunci-kolom>.isi-gulir{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:16px}
-.dash-scroll-area,.module-scroll-area,.slide-content-body{overscroll-behavior-y:contain}
+.kunci-kolom>.isi-gulir{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+.dash-scroll-area,.slide-content-body{overscroll-behavior:none!important}
 @keyframes gentleContentReveal{from{opacity:0}to{opacity:1}}
 @keyframes slideTabPanelIn{from{opacity:0}to{opacity:1}}
 .gentle-reveal,.dash-tagihan-panel-anim,.skeleton-fade-wrap{animation-duration:.35s!important;animation-timing-function:ease-out!important}
@@ -1404,28 +1405,7 @@ body #moduleContainer{flex:1;min-height:0;display:flex;flex-direction:column}
 .petunjuk-tgl{font-size:11px;color:#64748B;margin:4px 2px 0}
 
 /* ===== PERBAIKAN 3 ===== */
-#modalLoginForm .modal-sheet-panel{
-  position: fixed;
-  left: 50%;
-  bottom: 0;
-  width: 100%;
-  max-width: 460px;
-  margin-bottom: 0 !important;
-  overflow: visible !important;
-  max-height: none !important;
-  transform: translate3d(-50%, calc(100% + var(--keyboard-lift, 0px)), 0);
-  transition: transform .45s cubic-bezier(.32,.72,0,1) !important;
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-#modalLoginForm.is-open .modal-sheet-panel {
-  transform: translate3d(-50%, calc(-1 * var(--keyboard-lift, 0px)), 0);
-}
-#modalLoginForm.is-closing .modal-sheet-panel {
-  transform: translate3d(-50%, calc(100% + var(--keyboard-lift, 0px)), 0) !important;
-  transition: transform .45s cubic-bezier(.32,.72,0,1) !important;
-}
+#modalLoginForm .modal-sheet-panel{margin-bottom:0!important;overflow:visible!important;max-height:none!important;translate:0 calc(-1 * var(--keyboard-lift,0px));transition:transform .55s cubic-bezier(.32,.72,0,1),translate .3s cubic-bezier(.32,.72,0,1)!important}
 #modalLoginForm .modal-sheet-panel::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 1px);height:100vh;background:#fff}
 .ikon-menu-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
 .dash-menu-tile{background:transparent!important;overflow:hidden}
@@ -1452,15 +1432,14 @@ body[data-hal="profil"] #appShell{padding-top:env(safe-area-inset-top,0px);backg
 #dashboardTopHeader{background-image:linear-gradient(#fff env(safe-area-inset-top,0px),transparent env(safe-area-inset-top,0px))}
 
 
-/* ===== SCROLL NATIF: MENGIKUTI POLA BITTOQOH ===== */
+/* ===== STANDAR SCROLL BITTOQOH: MOMENTUM + ELASTIC OVERSCROLL ===== */
 .dash-scroll-area,
 .module-scroll-area,
 .slide-content-body,
 .isi-gulir {
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
+  overflow-y: scroll !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
   touch-action: pan-y;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -1468,88 +1447,113 @@ body[data-hal="profil"] #appShell{padding-top:env(safe-area-inset-top,0px);backg
 .dash-scroll-area::-webkit-scrollbar,
 .module-scroll-area::-webkit-scrollbar,
 .slide-content-body::-webkit-scrollbar,
-.isi-gulir::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+.isi-gulir::-webkit-scrollbar,
+[class*="overflow-y-auto"]::-webkit-scrollbar,
+[class*="overflow-y-scroll"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
+[class*="overflow-y-auto"],
+[class*="overflow-y-scroll"],
 .modal-sheet-panel {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
 }
 
-/* ===== BOTTOM SHEET: TURUN HALUS SAAT DITUTUP ===== */
+/* ===== MODAL LOGIN: AREA STATUS BAR TETAP DI LUAR BACKDROP ===== */
+/* Sisakan safe-area atas agar lapisan gelap/buram tidak menimpa status bar iOS. */
+.modal-backdrop-clean,
+.login-intip-backdrop,
+.santri-idcard-backdrop {
+  top: env(safe-area-inset-top, 0px) !important;
+}
+
+/* Kurva dan tempo bottom-sheet mengikuti mekanisme BTQ. */
 .modal-backdrop-clean {
-  transition: opacity .42s cubic-bezier(.22, 1, .36, 1) !important;
+  align-items: flex-end;
+  transition: opacity .32s cubic-bezier(.22, 1, .36, 1) !important;
+  will-change: opacity;
+}
+.modal-sheet-panel {
+  margin-bottom: 0 !important;
+  transform: translate3d(0, calc(100% + var(--keyboard-lift, 0px)), 0);
+  transition: transform .45s cubic-bezier(.32, .72, 0, 1) !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+.modal-backdrop-clean.is-open .modal-sheet-panel {
+  transform: translate3d(0, 0, 0);
 }
 .modal-backdrop-clean.is-closing {
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: opacity .42s cubic-bezier(.22, 1, .36, 1) !important;
+  transition: opacity .32s cubic-bezier(.22, 1, .36, 1) !important;
 }
 .modal-backdrop-clean.is-closing .modal-sheet-panel {
   transform: translate3d(0, 100%, 0) !important;
-  transition: transform .55s cubic-bezier(.32, .72, 0, 1) !important;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-#modalLoginForm.is-closing .modal-sheet-panel {
-  transform: translate3d(0, 100%, 0) !important;
-  transition: transform .55s cubic-bezier(.32, .72, 0, 1), translate .3s cubic-bezier(.32, .72, 0, 1) !important;
+  transition: transform .36s cubic-bezier(.22, 1, .36, 1) !important;
 }
 
-/* ===== LOGIN -> DASHBOARD: SLIDE HORIZONTAL TANPA LAYOUT SHIFT ===== */
+/* Form login tetap terangkat mengikuti keyboard, tanpa properti translate terpisah. */
+#modalLoginForm .modal-sheet-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  max-width: 460px;
+  margin-bottom: 0 !important;
+  overflow: visible !important;
+  max-height: none !important;
+  translate: none !important;
+  transform: translate3d(-50%, calc(100% + var(--keyboard-lift, 0px)), 0);
+  transition: transform .45s cubic-bezier(.32, .72, 0, 1) !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+#modalLoginForm.is-open .modal-sheet-panel {
+  transform: translate3d(-50%, calc(-1 * var(--keyboard-lift, 0px)), 0);
+}
+#modalLoginForm.is-closing .modal-sheet-panel {
+  transform: translate3d(-50%, calc(100% + var(--keyboard-lift, 0px)), 0) !important;
+  transition: transform .36s cubic-bezier(.22, 1, .36, 1) !important;
+}
+#modalLoginForm .modal-sheet-panel::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: 100vh;
+  background: #fff;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  #modalLoginForm .modal-sheet-panel { max-width: 540px; }
+}
+
+/* Transisi halaman login -> dashboard tetap dipertahankan. */
 #stackSlideOverlay {
-  top: 0 !important;
-  height: 100dvh !important;
-  padding-top: 0 !important;
   transition: transform .7s cubic-bezier(.32, .72, 0, 1) !important;
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  contain: paint;
+  contain: layout paint;
 }
-#stackSlideHeader {
-  box-sizing: border-box;
-  flex: 0 0 calc(64px + env(safe-area-inset-top, 0px));
-  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
-  min-height: calc(64px + env(safe-area-inset-top, 0px));
-  padding-top: env(safe-area-inset-top, 0px);
-  background-color: var(--brand-mint) !important;
-}
-#stackSlideBody {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-}
-#stackSlideOverlay.is-slid-in {
-  transform: translate3d(-50%, 0, 0);
-}
+#stackSlideOverlay.is-slid-in { transform: translate3d(-50%, 0, 0); }
 @media (prefers-reduced-motion: reduce) {
   #stackSlideOverlay { transition-duration: .01ms !important; }
   .modal-backdrop-clean,
   .modal-backdrop-clean.is-closing,
-  .modal-backdrop-clean.is-closing .modal-sheet-panel {
+  .modal-backdrop-clean.is-closing .modal-sheet-panel,
+  #modalLoginForm .modal-sheet-panel,
+  #modalLoginForm.is-closing .modal-sheet-panel {
     transition-duration: .01ms !important;
   }
 }
 
-
-
-/* ===== SAFE AREA ATAS: PUTIH TETAP DI ATAS SEMUA LAYER ===== */
-html, body { color-scheme: light; }
-html::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top, 0px);
-  background: #FFFFFF;
-  z-index: 2147483647;
-  pointer-events: none;
-  transform: translateZ(0);
-}
 </style>
 </head>
 <body class="is-login-mode antialiased">
@@ -3138,7 +3142,7 @@ function closeModal(id, instant = false) {
   }
   el.classList.add('is-closing');
   el.classList.remove('is-open');
-  const closeDuration = 470;
+  const closeDuration = id === 'modalLoginForm' ? 360 : 440;
   setTimeout(() => {
     if (!el.classList.contains('is-open')) el.classList.remove('is-closing');
   }, closeDuration);
@@ -4548,64 +4552,45 @@ function playStackSlideToDashboard() {
 
   if (!slideOverlay || !slideHeader || !slideBody) {
     if (loader) loader.classList.remove('is-active');
-    state.currentPage = 'dashboard';
-    state.slideModuleKey = null;
     applySessionShell();
     renderCurrentModule();
     return;
   }
 
-  // Siapkan lapisan visual yang bergerak, dengan isi dashboard yang sama.
   syncDashboardTopBadge();
-  const header = document.getElementById('dashboardTopHeader');
-  slideHeader.innerHTML = header ? header.innerHTML : '';
+  slideHeader.innerHTML = document.getElementById('dashboardTopHeader').innerHTML;
   const tempWrap = document.createElement('div');
   renderDashboardWali(tempWrap);
   slideBody.innerHTML = tempWrap.innerHTML;
 
-  // Render dashboard asli DI BELAKANG overlay sebelum animasi dimulai.
-  // Dengan begitu, saat overlay selesai bergeser tidak ada pergantian layout mendadak.
-  state.currentPage = 'dashboard';
-  state.slideModuleKey = null;
-  state.infoSlideIndex = 0;
-  state.navHistory = ['dashboard'];
-  state.scrollPositions = {};
-  try { history.replaceState({ page: 'dashboard' }, '', '#dashboard'); } catch (err) {}
-
-  applySessionShell();
-  renderCurrentModule();
-
   closeModal('modalLoginForm');
 
-  slideOverlay.classList.remove('is-slid-in');
-  slideOverlay.setAttribute('aria-hidden', 'false');
   slideOverlay.classList.add('is-visible');
-  void slideOverlay.offsetWidth;
-
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       slideOverlay.classList.add('is-slid-in');
     });
   });
 
-  // Bersihkan tepat setelah animasi transform selesai agar tidak ada
-  // jeda frame yang menimbulkan efek turun/garis saat dashboard mengambil alih.
-  let slideCleaned = false;
-  const finishSlide = () => {
-    if (slideCleaned) return;
-    slideCleaned = true;
-    slideOverlay.removeEventListener('transitionend', onSlideTransitionEnd);
-    if (loader) loader.classList.remove('is-active');
-    slideOverlay.classList.remove('is-slid-in', 'is-visible');
-    slideOverlay.setAttribute('aria-hidden', 'true');
-    slideBody.innerHTML = '';
-    slideHeader.innerHTML = '';
-  };
-  const onSlideTransitionEnd = (event) => {
-    if (event.target === slideOverlay && event.propertyName === 'transform') finishSlide();
-  };
-  slideOverlay.addEventListener('transitionend', onSlideTransitionEnd);
-  setTimeout(finishSlide, transitionDuration + 180);
+  setTimeout(() => {
+    state.currentPage = 'dashboard';
+    state.slideModuleKey = null;
+    state.infoSlideIndex = 0;
+    state.navHistory = ['dashboard'];
+    state.scrollPositions = {};
+    try { history.replaceState({ page: 'dashboard' }, '', '#dashboard'); } catch (err) {}
+
+    applySessionShell();
+    renderCurrentModule();
+
+    // Let the real dashboard complete layout and paint underneath the matching slide layer.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (loader) loader.classList.remove('is-active');
+      slideOverlay.classList.remove('is-slid-in', 'is-visible');
+      slideBody.innerHTML = '';
+      slideHeader.innerHTML = '';
+    }));
+  }, transitionDuration + 40);
 }
 
 async function handleWaliLoginSubmit(e) {
