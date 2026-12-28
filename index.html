@@ -401,32 +401,32 @@ input[type="date"]::-webkit-date-and-time-value {
 #appSplashOverlay .bar i{display:block;height:100%;background:linear-gradient(90deg,#045C2D,#00A859);transform-origin:left;transform:scaleX(0)}
 #appSplashOverlay .persen{margin-top:8px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
 #appSplashOverlay .lewati{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:11px;letter-spacing:2px;opacity:.55}
-#appSplashOverlay.jalan .cincin{animation:sp-cincin 2.8s .7s cubic-bezier(.2,.8,.2,1) forwards,sp-putar 8s linear infinite}
-#appSplashOverlay.jalan .cincin.dua{animation:sp-cincin 2.8s 1.2s cubic-bezier(.2,.8,.2,1) forwards,sp-putar 12s linear infinite reverse}
-#appSplashOverlay.jalan .kilau{animation:sp-kilau 2.6s .6s ease-in-out}
-#appSplashOverlay.jalan .isi{animation:sp-dekat 9s ease-out both}
+#appSplashOverlay.jalan .cincin{animation:sp-cincin 1.40s 0.35s cubic-bezier(.2,.8,.2,1) forwards,sp-putar 8s linear infinite}
+#appSplashOverlay.jalan .cincin.dua{animation:sp-cincin 1.40s 0.60s cubic-bezier(.2,.8,.2,1) forwards,sp-putar 12s linear infinite reverse}
+#appSplashOverlay.jalan .kilau{animation:sp-kilau 1.30s 0.30s ease-in-out}
+#appSplashOverlay.jalan .isi{animation:sp-dekat 4.50s ease-out both}
 #appSplashOverlay .gambar{stroke-dasharray:1 2;stroke-dashoffset:1.01}
-#appSplashOverlay.jalan .gambar{animation:sp-gambar 2.4s .2s ease-in-out forwards}
-#appSplashOverlay.jalan .gambar.lambat{animation-delay:.8s}
+#appSplashOverlay.jalan .gambar{animation:sp-gambar 1.20s 0.10s ease-in-out forwards}
+#appSplashOverlay.jalan .gambar.lambat{animation-delay:0.40s}
 #appSplashOverlay .pop,#appSplashOverlay .naik,#appSplashOverlay .sq{transform-box:fill-box;transform-origin:center;opacity:0}
 #appSplashOverlay .h{opacity:0}
-#appSplashOverlay.jalan .pop{animation:sp-pop 1.2s var(--d) cubic-bezier(.2,1.4,.4,1) forwards}
-#appSplashOverlay.jalan .naik{animation:sp-naik 1.4s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
+#appSplashOverlay.jalan .pop{animation:sp-pop 0.60s var(--d) cubic-bezier(.2,1.4,.4,1) forwards}
+#appSplashOverlay.jalan .naik{animation:sp-naik 0.70s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
 #appSplashOverlay .bentang{transform-box:fill-box;transform-origin:center;opacity:0}
-#appSplashOverlay.jalan .bentang{animation:sp-bentang 1.3s var(--d) cubic-bezier(.3,1.25,.4,1) forwards}
+#appSplashOverlay.jalan .bentang{animation:sp-bentang 0.65s var(--d) cubic-bezier(.3,1.25,.4,1) forwards}
 @keyframes sp-bentang{from{opacity:0;transform:scaleX(.05)}30%{opacity:1}to{opacity:1;transform:none}}
 #appSplashOverlay .sapu{opacity:0}
-#appSplashOverlay.jalan .sapu{animation:sp-sapu 2.8s 4.2s ease-in-out infinite}
+#appSplashOverlay.jalan .sapu{animation:sp-sapu 2.8s 2.10s ease-in-out infinite}
 @keyframes sp-sapu{0%{opacity:1;transform:translateX(200px)}55%,100%{opacity:1;transform:translateX(1300px)}}
 #appSplashOverlay .cincin::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid transparent;border-top-color:#E5AA17}
 #appSplashOverlay .cincin::before{content:"";position:absolute;left:50%;top:-4px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#E5AA17;box-shadow:0 0 8px #E5AA1780}
 #appSplashOverlay .cincin.dua::after{border-top-color:#045C2D80}
 #appSplashOverlay .singkap{clip-path:inset(-20% 100% -20% 0);transform-box:fill-box}
-#appSplashOverlay.jalan .singkap{animation:sp-singkap 2s 5.8s cubic-bezier(.65,0,.35,1) forwards}
+#appSplashOverlay.jalan .singkap{animation:sp-singkap 1.00s 2.90s cubic-bezier(.65,0,.35,1) forwards}
 @keyframes sp-singkap{to{clip-path:inset(-20% 0 -20% 0)}}
-#appSplashOverlay.jalan .h{animation:sp-muncul .6s var(--d) forwards}
-#appSplashOverlay.jalan .sq{animation:sp-terbang 1.4s var(--d) cubic-bezier(.2,.9,.3,1.3) forwards,sp-melayang 2.4s calc(var(--d) + 1.4s) ease-in-out 2}
-#appSplashOverlay.keluar{opacity:0;scale:1.12;pointer-events:none;transition:opacity .6s ease-in,scale .6s ease-in}
+#appSplashOverlay.jalan .h{animation:sp-muncul 0.30s var(--d) forwards}
+#appSplashOverlay.jalan .sq{animation:sp-terbang 0.70s var(--d) cubic-bezier(.2,.9,.3,1.3) forwards,sp-melayang 2.4s calc(var(--d) + 0.70s) ease-in-out 2}
+#appSplashOverlay.keluar{translate:-150% 0;pointer-events:none;transition:translate .5s cubic-bezier(.22,1,.36,1)}
 #appSplashOverlay.keluar .kilau{animation:sp-kilau .8s ease-in-out!important}
 @keyframes sp-putar{to{rotate:360deg}}
 @keyframes sp-gambar{to{stroke-dashoffset:0}}
@@ -442,7 +442,7 @@ input[type="date"]::-webkit-date-and-time-value {
 #appSplashOverlay.is-done{display:none}
 
 #appSplashOverlay::before{opacity:.09;animation:sp-jalan 4s linear infinite}
-@keyframes sp-jalan{from{background-position:0 0,0 0}to{background-position:42px 42px,42px 42px}}
+@keyframes sp-jalan{from{background-position:0 0,0 0}to{background-position:42px -42px,42px -42px}}
 
 #appSplashOverlay{cursor:default}
 #appSplashOverlay .lewati{opacity:0;transition:opacity .6s}
@@ -1356,16 +1356,16 @@ body.is-login-mode #smoothScrollRoot {
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
 <g stroke="#045C2D" stroke-width="28"><path d="M627 170C590 250 520 270 455 300C390 330 368 365 378 410C325 425 295 455 295 500V650" class="gambar" pathLength="1"/><g transform="translate(1254,0) scale(-1,1)"><path d="M627 170C590 250 520 270 455 300C390 330 368 365 378 410C325 425 295 455 295 500V650" class="gambar" pathLength="1"/></g></g>
 <g stroke="url(#sp-o)" stroke-width="13"><path d="M627 232C592 295 535 312 478 340C420 368 405 400 420 444C370 450 342 475 342 515V650" class="gambar lambat" pathLength="1"/><g transform="translate(1254,0) scale(-1,1)"><path d="M627 232C592 295 535 312 478 340C420 368 405 400 420 444C370 450 342 475 342 515V650" class="gambar lambat" pathLength="1"/></g></g></g>
-<g class="pop" style="--d:1.62s" fill="url(#sp-g)"><path d="M627 40C652 72 650 88 634 98C668 112 668 150 638 166H616C586 150 586 112 620 98C604 88 602 72 627 40Z"/></g>
-<g class="naik" style="--d:0.99s" fill="url(#sp-g)"><path d="M620 594C560 520 490 505 438 512L400 558C490 552 560 570 620 620Z" /><g transform="translate(1254,0) scale(-1,1)"><path d="M620 594C560 520 490 505 438 512L400 558C490 552 560 570 620 620Z" /></g><path d="M627 668C540 610 430 616 325 645V678C440 650 540 648 627 700Z" /><g transform="translate(1254,0) scale(-1,1)"><path d="M627 668C540 610 430 616 325 645V678C440 650 540 648 627 700Z" /></g></g>
-<g class="naik" style="--d:1.35s" fill="url(#sp-o)"><path d="M621 634C545 578 455 570 392 578L362 614C450 602 540 608 621 656Z" /><g transform="translate(1254,0) scale(-1,1)"><path d="M621 634C545 578 455 570 392 578L362 614C450 602 540 608 621 656Z" /></g></g>
-<rect class="sq" style="--d:1.98s" x="772" y="506" width="28" height="28" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:2.14s" x="808" y="484" width="22" height="22" rx="4" fill="url(#sp-o)"/><rect class="sq" style="--d:2.30s" x="806" y="526" width="18" height="18" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:2.47s" x="836" y="508" width="20" height="20" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:2.63s" x="774" y="474" width="18" height="18" rx="4" fill="url(#sp-o)"/><rect class="sq" style="--d:2.79s" x="832" y="458" width="17" height="17" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:2.95s" x="800" y="446" width="13" height="13" rx="4" fill="url(#sp-o)"/>
-<text x="627" y="858" text-anchor="middle" font-weight="700" font-size="190" fill="url(#sp-g)" letter-spacing="4"><tspan class="h" style="--d:2.34s">I</tspan><tspan class="h" style="--d:2.50s">N</tspan><tspan class="h" style="--d:2.66s">A</tspan><tspan class="h" style="--d:2.83s">R</tspan><tspan class="h" style="--d:2.99s">O</tspan><tspan class="h" style="--d:3.15s">H</tspan></text>
-<g class="pop" style="--d:3.33s"><rect x="312" y="892" width="630" height="104" rx="52" fill="url(#sp-o)"/></g>
-<text x="644" y="970" text-anchor="middle" font-weight="500" font-size="72" fill="#00401F" letter-spacing="34"><tspan class="h" style="--d:3.60s">S</tspan><tspan class="h" style="--d:3.78s">M</tspan><tspan class="h" style="--d:3.96s">A</tspan><tspan class="h" style="--d:4.14s">R</tspan><tspan class="h" style="--d:4.32s">T</tspan></text>
-<g class="bentang" style="--d:4.86s"><path d="M320 1048H586M668 1048H934" stroke="#D9A015" stroke-width="7" stroke-linecap="round"/><path d="M627 1024l24 24-24 24-24-24z" fill="url(#sp-o)"/></g>
+<g class="pop" style="--d:0.81s" fill="url(#sp-g)"><path d="M627 40C652 72 650 88 634 98C668 112 668 150 638 166H616C586 150 586 112 620 98C604 88 602 72 627 40Z"/></g>
+<g class="naik" style="--d:0.49s" fill="url(#sp-g)"><path d="M620 594C560 520 490 505 438 512L400 558C490 552 560 570 620 620Z" /><g transform="translate(1254,0) scale(-1,1)"><path d="M620 594C560 520 490 505 438 512L400 558C490 552 560 570 620 620Z" /></g><path d="M627 668C540 610 430 616 325 645V678C440 650 540 648 627 700Z" /><g transform="translate(1254,0) scale(-1,1)"><path d="M627 668C540 610 430 616 325 645V678C440 650 540 648 627 700Z" /></g></g>
+<g class="naik" style="--d:0.68s" fill="url(#sp-o)"><path d="M621 634C545 578 455 570 392 578L362 614C450 602 540 608 621 656Z" /><g transform="translate(1254,0) scale(-1,1)"><path d="M621 634C545 578 455 570 392 578L362 614C450 602 540 608 621 656Z" /></g></g>
+<rect class="sq" style="--d:0.99s" x="772" y="506" width="28" height="28" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:1.07s" x="808" y="484" width="22" height="22" rx="4" fill="url(#sp-o)"/><rect class="sq" style="--d:1.15s" x="806" y="526" width="18" height="18" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:1.24s" x="836" y="508" width="20" height="20" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:1.31s" x="774" y="474" width="18" height="18" rx="4" fill="url(#sp-o)"/><rect class="sq" style="--d:1.40s" x="832" y="458" width="17" height="17" rx="4" fill="url(#sp-g)"/><rect class="sq" style="--d:1.48s" x="800" y="446" width="13" height="13" rx="4" fill="url(#sp-o)"/>
+<text x="627" y="858" text-anchor="middle" font-weight="700" font-size="190" fill="url(#sp-g)" letter-spacing="4"><tspan class="h" style="--d:1.17s">I</tspan><tspan class="h" style="--d:1.25s">N</tspan><tspan class="h" style="--d:1.33s">A</tspan><tspan class="h" style="--d:1.42s">R</tspan><tspan class="h" style="--d:1.50s">O</tspan><tspan class="h" style="--d:1.57s">H</tspan></text>
+<g class="pop" style="--d:1.67s"><rect x="312" y="892" width="630" height="104" rx="52" fill="url(#sp-o)"/></g>
+<text x="644" y="970" text-anchor="middle" font-weight="500" font-size="72" fill="#00401F" letter-spacing="34"><tspan class="h" style="--d:1.80s">S</tspan><tspan class="h" style="--d:1.89s">M</tspan><tspan class="h" style="--d:1.98s">A</tspan><tspan class="h" style="--d:2.07s">R</tspan><tspan class="h" style="--d:2.16s">T</tspan></text>
+<g class="bentang" style="--d:2.43s"><path d="M320 1048H586M668 1048H934" stroke="#D9A015" stroke-width="7" stroke-linecap="round"/><path d="M627 1024l24 24-24 24-24-24z" fill="url(#sp-o)"/></g>
 <g class="singkap"><text x="627" y="1120" text-anchor="middle" font-weight="500" font-size="39" fill="#0A5A30">Integrated Pesantren Management System</text></g>
-<g transform="translate(627 1220) scale(.78) translate(-627 -1220)"><g class="bentang" style="--d:4.86s"><g fill="#B87900"><path d="M235 1215L120 1238L160 1272L125 1312L262 1288Z"/><path d="M1019 1215L1134 1238L1094 1272L1129 1312L992 1288Z"/></g><path d="M190 1180Q627 1128 1064 1180Q1094 1184 1090 1214L1084 1252Q1080 1280 1050 1276Q627 1228 204 1276Q174 1280 170 1252L164 1214Q160 1184 190 1180Z" fill="url(#sp-g)" stroke="url(#sp-o)" stroke-width="8"/></g><g>
+<g transform="translate(627 1220) scale(.78) translate(-627 -1220)"><g class="bentang" style="--d:2.43s"><g fill="#B87900"><path d="M235 1215L120 1238L160 1272L125 1312L262 1288Z"/><path d="M1019 1215L1134 1238L1094 1272L1129 1312L992 1288Z"/></g><path d="M190 1180Q627 1128 1064 1180Q1094 1184 1090 1214L1084 1252Q1080 1280 1050 1276Q627 1228 204 1276Q174 1280 170 1252L164 1214Q160 1184 190 1180Z" fill="url(#sp-g)" stroke="url(#sp-o)" stroke-width="8"/></g><g>
 <g class="singkap"><path id="sp-arc" d="M190 1244Q627 1192 1064 1244" fill="none"/>
 <text font-weight="600" font-size="43" fill="#fff" text-anchor="middle"><textPath href="#sp-arc" startOffset="50%">Pondok Pesantren Al-Inaroh Banat</textPath></text></g></g></g>
 <clipPath id="sp-ci"><text x="627" y="858" text-anchor="middle" font-weight="700" font-size="190" letter-spacing="4">INAROH</text></clipPath><linearGradient id="sp-k"><stop offset="0" stop-color="#FFD24A" stop-opacity="0"/><stop offset=".5" stop-color="#E5AA17"/><stop offset="1" stop-color="#FFD24A" stop-opacity="0"/></linearGradient><g clip-path="url(#sp-ci)"><g class="sapu"><rect x="0" y="660" width="220" height="240" fill="url(#sp-k)" transform="skewX(-18)"/></g></g>
@@ -1807,7 +1807,7 @@ function playAppOpenSplash() {
     splash.classList.add('jalan');
     const awal = performance.now();
     (function hitung(t) {
-      const x = Math.min(Math.max((t - awal - 1000) / 5500, 0), 1);
+      const x = Math.min(Math.max((t - awal - 500) / 3200, 0), 1);
       const p = x * x * (3 - 2 * x);
       bar.style.transform = `scaleX(${p})`;
       teks.textContent = Math.round(p * 100) + '%';
@@ -1822,6 +1822,13 @@ function playAppOpenSplash() {
 
   const masuk = () => {
     splash.classList.add('keluar');
+    const shell = document.getElementById('appShell');
+    if (shell && shell.animate) {
+      shell.animate(
+        [{ transform: 'translate3d(100%,0,0)' }, { transform: 'translate3d(0,0,0)' }],
+        { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' }
+      );
+    }
     setTimeout(() => splash.classList.add('is-done'), 620);
   };
   splash.addEventListener('click', () => {
