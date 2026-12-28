@@ -1674,6 +1674,27 @@ body::after { bottom: 0; height: var(--wls-safe-bottom); }
   opacity: 1 !important;
 }
 
+/* Navigasi salinan berada di dalam stackSlideOverlay sehingga ikut bergerak bersama dashboard. */
+#stackSlideOverlay > .login-transition-bottom-nav {
+  position: absolute !important;
+  top: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  transform: none !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+#stackSlideOverlay > .login-transition-bottom-nav .nav-item,
+#stackSlideOverlay > .login-transition-bottom-nav .center-qr-btn {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* Tidak mengubah animasi tekan saat pengguna benar-benar menekan tombol navigasi. */
 @media (min-width: 768px) {
   :root { --wls-app-width: 540px; }
@@ -4693,6 +4714,22 @@ function playStackSlideToDashboard() {
   renderDashboardWali(tempWrap);
   slideBody.innerHTML = tempWrap.innerHTML;
 
+  // Siapkan navigasi lima tombol sebagai bagian dari layer dashboard yang ikut bergeser.
+  // Navigasi utama tetap tersembunyi sampai slide selesai agar tidak muncul dua kali.
+  renderBottomNav();
+  const liveBottomNav = document.getElementById('androidBottomNav');
+  const oldSlideNav = slideOverlay.querySelector('.login-transition-bottom-nav');
+  if (oldSlideNav) oldSlideNav.remove();
+  if (liveBottomNav) {
+    const slideNav = liveBottomNav.cloneNode(true);
+    slideNav.removeAttribute('id');
+    slideNav.classList.remove('hidden');
+    slideNav.classList.add('login-transition-bottom-nav');
+    slideNav.setAttribute('aria-hidden', 'true');
+    slideNav.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    slideOverlay.appendChild(slideNav);
+  }
+
   // Modal sudah ditutup sebelum indikator loading dimunculkan.
   slideOverlay.classList.remove('is-slid-in');
   slideOverlay.classList.add('is-visible');
@@ -4726,6 +4763,8 @@ function playStackSlideToDashboard() {
       slideOverlay.classList.remove('is-slid-in', 'is-visible');
       slideBody.innerHTML = '';
       slideHeader.innerHTML = '';
+      const slideNav = slideOverlay.querySelector('.login-transition-bottom-nav');
+      if (slideNav) slideNav.remove();
     }));
   }, transitionDuration + 40);
 }
