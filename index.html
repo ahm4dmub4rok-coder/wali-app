@@ -400,7 +400,7 @@ input[type="date"]::-webkit-date-and-time-value {
 #appSplashOverlay .bawah{position:absolute;top:100%;left:0;right:0;margin-top:18%;display:flex;flex-direction:column;align-items:center}
 #appSplashOverlay .bar{width:34%;height:2px;background:#045C2D1f}
 #appSplashOverlay .bar i{display:block;height:100%;background:linear-gradient(90deg,#045C2D,#00A859);transform-origin:left;transform:scaleX(0)}
-#appSplashOverlay .persen{margin-top:8px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+#appSplashOverlay .persen{margin-top:8px;font-size:10px;font-weight: 500;font-variant-numeric:tabular-nums}
 #appSplashOverlay .lewati{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:11px;letter-spacing:2px;opacity:.55}
 #appSplashOverlay.jalan .cincin{animation:sp-cincin 1.40s 0.35s cubic-bezier(.2,.8,.2,1) forwards,sp-putar 8s linear infinite}
 #appSplashOverlay.jalan .cincin.dua{animation:sp-cincin 1.40s 0.60s cubic-bezier(.2,.8,.2,1) forwards,sp-putar 12s linear infinite reverse}
@@ -965,7 +965,7 @@ body.is-login-mode #smoothScrollRoot {
   left: -10px;
   bottom: -44px;
   font-size: 165px;
-  font-weight: 700;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.08);
   line-height: 1;
   pointer-events: none;
@@ -974,7 +974,7 @@ body.is-login-mode #smoothScrollRoot {
 
 .saldo-amount-text {
   font-size: clamp(13px, 3.8vw, 16.5px);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.15;
   white-space: nowrap;
@@ -988,7 +988,7 @@ body.is-login-mode #smoothScrollRoot {
 }
 .saldo-stars-text {
   font-size: clamp(12px, 3.4vw, 14.5px);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 0.82;
   color: #FFFFFF;
@@ -1027,7 +1027,7 @@ body.is-login-mode #smoothScrollRoot {
   right: -8px;
   bottom: -36px;
   font-size: 120px;
-  font-weight: 700;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.08);
   line-height: 1;
   pointer-events: none;
@@ -1038,7 +1038,7 @@ body.is-login-mode #smoothScrollRoot {
   padding: 7px 14px;
   border-radius: 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   background-color: #FFFFFF;
   color: #334155;
   border: 1px solid #E2E8F0;
@@ -1059,7 +1059,7 @@ body.is-login-mode #smoothScrollRoot {
   flex: 1 1 0%;
   padding: 11px 6px 0;
   font-size: clamp(11.5px, 3.2vw, 12.5px);
-  font-weight: 600;
+  font-weight: 500;
   color: #94A3B8;
   background-color: transparent;
   transition: color 0.25s var(--smooth-ease), background-color var(--skeleton-fade-dur) var(--smooth-ease);
@@ -1352,7 +1352,7 @@ body.is-login-mode #smoothScrollRoot {
 }
 .dash-biodata-colon {
   text-align: center;
-  font-weight: 600;
+  font-weight: 500;
   color: #334155;
 }
 .dash-biodata-val {
@@ -1417,6 +1417,18 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 .papan{overflow:hidden;touch-action:pan-y;margin:0 -12px;padding:2px 0}
 .papan-rel{display:flex;gap:10px}
 .papan-kartu{flex:0 0 84%;position:relative;overflow:hidden;border-radius:14px;background:var(--info-card-bg);color:var(--info-card-fg);min-height:var(--tinggi,116px);padding:15px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px;user-select:none;-webkit-user-select:none}
+
+/* ===== GAYA KOTAK & HURUF SEPERTI BITTOQOH ===== */
+#fixedMintBg{display:none!important}
+body.is-dashboard-mode #appShell{background:#fff!important}
+body[data-hal="profil"] #appShell{padding-top:env(safe-area-inset-top,0px);background:#fff}
+*:has(> .dash-scroll-area){background:linear-gradient(var(--brand-mint) 270px,#ECEDEF 270px)!important}
+.dash-scroll-area{background:transparent!important}
+.dash-scroll-area>.balance-card,.dash-scroll-area>.bg-white,.tombol-cepat{border:1px solid rgba(15,23,42,.06)!important;box-shadow:0 2px 10px rgba(15,23,42,.09)!important;border-radius:16px!important}
+.balance-card,.balance-card .font-normal,.tombol-cepat span{font-weight:300!important}
+.saldo-amount-text{font-weight:500!important}
+.dash-menu-label{font-weight:300!important;font-size:clamp(10px,2.8vw,11.5px)!important}
+#dashboardTopHeader{background-image:linear-gradient(#fff env(safe-area-inset-top,0px),transparent env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body class="is-login-mode antialiased">
@@ -1470,6 +1482,8 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
       <div id="dashboardTopLogoBadge" class="login-top-badge"></div>
     </div>
     <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+      <button type="button" onclick="openPopupLogout()" title="KELUAR" aria-label="KELUAR" class="touch-press p-1.5 text-rose-600 flex items-center justify-center"><i data-lucide="log-out" class="w-5 h-5"></i></button>
       <button type="button" disabled aria-hidden="true" class="hidden p-1 items-center justify-center pointer-events-none"></button>
 
       <button type="button" onclick="openNotifikasiSlidePage()" title="Notifikasi & Informasi" class="touch-press relative p-1 flex items-center justify-center">
@@ -1485,6 +1499,7 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
         </svg>
         <span id="notifBadgeDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-brand-mint"></span>
       </button>
+    </div>
     </div>
   </header>
 
@@ -1516,14 +1531,14 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
     <button type="button" onclick="closeQrSliderPage()" aria-label="Kembali ke Dashboard" class="touch-press p-1.5 text-slate-700 flex items-center justify-center">
       <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </button>
-    <h2 class="text-[15px] font-bold text-slate-800 tracking-tight uppercase">QR NIS Santri</h2>
+    <h2 class="text-[15px] font-medium text-slate-800 tracking-tight uppercase">QR NIS Santri</h2>
     <div class="w-8"></div>
   </div>
 
   <div class="flex-1 px-6 flex flex-col items-center justify-center bg-white">
     <div class="w-full max-w-[330px] rounded-[18px] bg-[#E8F6EE] px-5 py-7 flex flex-col items-center text-center">
       <div id="qrFullCanvasWrap" class="bg-white p-3.5 rounded-[14px] inline-flex items-center justify-center"></div>
-      <div id="qrFullSantriNama" class="text-[13px] font-semibold text-slate-800 uppercase mt-4">-</div>
+      <div id="qrFullSantriNama" class="text-[13px] font-medium text-slate-800 uppercase mt-4">-</div>
       <div id="qrFullSantriNis" class="text-[11.5px] font-light text-slate-600 mt-0.5">NIS: -</div>
       <p class="text-[12px] font-light text-slate-700 leading-relaxed mt-3.5 max-w-[250px]">
         Gunakan kode QR ini untuk kebutuhan putri Anda di pesantren.
@@ -1558,7 +1573,7 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 
       <div id="loginSavedNisHint" class="hidden items-center justify-between px-3.5 py-2 rounded-[12px] bg-brand-light text-brand text-xs">
         <span>NIS tersimpan: <strong id="loginSavedNisText">-</strong></span>
-        <button type="button" onclick="clearSavedLoginNis()" class="underline font-semibold ml-2">Ganti</button>
+        <button type="button" onclick="clearSavedLoginNis()" class="underline font-medium ml-2">Ganti</button>
       </div>
 
       <div>
@@ -1569,19 +1584,19 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
         </div>
       </div>
 
-      <div id="loginErrorBox" class="hidden flex items-center gap-2 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-[14px]">
+      <div id="loginErrorBox" class="hidden flex items-center gap-2 text-xs font-normal text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-[14px]">
         <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
         <span id="loginErrorText"></span>
       </div>
 
       <button type="submit" id="loginSubmitBtn"
-        class="touch-press w-full py-3.5 rounded-[14px] text-sm font-semibold bg-brand hover:bg-brand-dark disabled:opacity-60 text-white flex items-center justify-center gap-2">
+        class="touch-press w-full py-3.5 rounded-[14px] text-sm font-medium bg-brand hover:bg-brand-dark disabled:opacity-60 text-white flex items-center justify-center gap-2">
         <span>MASUK</span>
       </button>
     </form>
 
     <div class="text-center text-xs text-slate-500 font-normal pt-0.5">
-      Kesulitan Masuk? <button type="button" onclick="closeModal('modalLoginForm'); openModal('modalKomplain');" class="text-blue-600 font-medium hover:underline">Hubungi pengurus</button>
+      Kesulitan Masuk? <button type="button" onclick="closeModal('modalLoginForm'); openModal('modalKomplain');" class="text-blue-600 font-normal hover:underline">Hubungi pengurus</button>
     </div>
   </div>
 </div>
@@ -1595,14 +1610,14 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
         <i data-lucide="fingerprint" class="w-5 h-5"></i>
       </div>
       <div class="flex-1 min-w-0">
-        <h3 class="text-sm font-bold text-slate-800">Login Biometrik</h3>
+        <h3 class="text-sm font-medium text-slate-800">Login Biometrik</h3>
         <p class="text-xs text-slate-600 leading-relaxed mt-1">
           Harap aktifkan Login dengan Biometrik Perangkat Anda
         </p>
       </div>
     </div>
     <button type="button" onclick="closeModal('modalBiometricNotice')"
-      class="touch-press w-full py-3 rounded-[14px] text-xs font-semibold bg-brand text-white">
+      class="touch-press w-full py-3 rounded-[14px] text-xs font-medium bg-brand text-white">
       Mengerti
     </button>
   </div>
@@ -1617,7 +1632,7 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
         <i data-lucide="shield-alert" class="w-5 h-5"></i>
       </div>
       <div class="flex-1 min-w-0 space-y-1">
-        <h3 class="text-sm font-bold text-slate-800">Waspada Penipuan</h3>
+        <h3 class="text-sm font-medium text-slate-800">Waspada Penipuan</h3>
         <p class="text-xs text-slate-600 leading-relaxed">
           Hati-hati terhadap pesan, telepon, atau WhatsApp yang mengatasnamakan pengurus pesantren. Selalu konfirmasi informasi tagihan, pembayaran, maupun data santri ke kontak resmi di bawah ini.
         </p>
@@ -1626,20 +1641,20 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 
     <div class="bg-slate-50 border border-slate-200/80 rounded-[14px] py-2.5 px-3 text-center">
       <div class="text-[10.5px] text-slate-500">Nomor Resmi Admin / Pengurus</div>
-      <div class="text-[16px] font-bold tracking-wide text-brand mt-0.5">081230072879</div>
+      <div class="text-[16px] font-medium tracking-wide text-brand mt-0.5">081230072879</div>
     </div>
 
     <div class="grid grid-cols-2 gap-2.5">
-      <a href="tel:081230072879" class="touch-press py-3 rounded-[12px] text-xs font-semibold bg-[#ECEEF2] text-slate-800 flex items-center justify-center gap-1.5">
+      <a href="tel:081230072879" class="touch-press py-3 rounded-[12px] text-xs font-medium bg-[#ECEEF2] text-slate-800 flex items-center justify-center gap-1.5">
         <i data-lucide="phone" class="w-3.5 h-3.5 text-brand"></i> Telepon
       </a>
-      <a href="https://wa.me/6281230072879" target="_blank" rel="noopener noreferrer" class="touch-press py-3 rounded-[12px] text-xs font-semibold bg-brand hover:bg-brand-dark text-white flex items-center justify-center gap-1.5">
+      <a href="https://wa.me/6281230072879" target="_blank" rel="noopener noreferrer" class="touch-press py-3 rounded-[12px] text-xs font-medium bg-brand hover:bg-brand-dark text-white flex items-center justify-center gap-1.5">
         <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
       </a>
     </div>
 
     <button type="button" onclick="closeModal('modalWaspadaPenipuan')"
-      class="touch-press w-full py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+      class="touch-press w-full py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-medium">
       Tutup
     </button>
   </div>
@@ -1649,17 +1664,17 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 <div id="popupPilihBulanMutasi" class="center-popup-backdrop" onclick="if(event.target===this) closePopupPilihBulan()">
   <div class="center-popup-card space-y-3.5">
     <div class="space-y-1">
-      <h3 class="text-sm font-bold text-slate-800">Sortir per Bulan</h3>
+      <h3 class="text-sm font-medium text-slate-800">Sortir per Bulan</h3>
       <p class="text-[11px] text-slate-500">Pilih bulan yang ingin ditampilkan lalu tekan Ya.</p>
     </div>
     <div id="bulanPopupGrid" class="grid grid-cols-3 gap-2 text-left"></div>
     <div class="grid grid-cols-2 gap-2 pt-1">
       <button type="button" onclick="closePopupPilihBulan()"
-        class="touch-press py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+        class="touch-press py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-medium">
         Batal
       </button>
       <button type="button" onclick="confirmPilihBulanMutasi()"
-        class="touch-press py-2.5 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+        class="touch-press py-2.5 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-medium">
         Ya
       </button>
     </div>
@@ -1670,28 +1685,28 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 <div id="popupPilihTanggalMutasi" class="center-popup-backdrop" onclick="if(event.target===this) closePopupPilihTanggal()">
   <div class="center-popup-card space-y-3.5 text-left min-w-0 overflow-hidden">
     <div class="text-center space-y-0.5">
-      <h3 class="text-sm font-bold text-slate-800">Sortir per Tanggal</h3>
+      <h3 class="text-sm font-medium text-slate-800">Sortir per Tanggal</h3>
       <p class="text-[11px] text-slate-500">Pilih rentang tanggal awal hingga tanggal akhir.</p>
     </div>
     <div class="space-y-3 min-w-0">
       <div class="min-w-0">
-        <label for="dashMutasiStartInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Dari Tanggal</label>
+        <label for="dashMutasiStartInput" class="block text-[11px] font-medium text-slate-700 mb-1">Dari Tanggal</label>
         <input type="date" id="dashMutasiStartInput"
-          class="w-full min-w-0 h-[42px] px-3 rounded-[10px] border border-slate-300 text-[12px] font-medium text-slate-800 bg-white focus:outline-none focus:border-brand" />
+          class="w-full min-w-0 h-[42px] px-3 rounded-[10px] border border-slate-300 text-[12px] font-normal text-slate-800 bg-white focus:outline-none focus:border-brand" />
       </div>
       <div class="min-w-0">
-        <label for="dashMutasiEndInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Sampai Tanggal</label>
+        <label for="dashMutasiEndInput" class="block text-[11px] font-medium text-slate-700 mb-1">Sampai Tanggal</label>
         <input type="date" id="dashMutasiEndInput"
-          class="w-full min-w-0 h-[42px] px-3 rounded-[10px] border border-slate-300 text-[12px] font-medium text-slate-800 bg-white focus:outline-none focus:border-brand" />
+          class="w-full min-w-0 h-[42px] px-3 rounded-[10px] border border-slate-300 text-[12px] font-normal text-slate-800 bg-white focus:outline-none focus:border-brand" />
       </div>
     </div>
     <div class="grid grid-cols-2 gap-2 pt-1 min-w-0">
       <button type="button" onclick="closePopupPilihTanggal()"
-        class="touch-press py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+        class="touch-press py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-medium">
         Batal
       </button>
       <button type="button" onclick="confirmPilihTanggalMutasi()"
-        class="touch-press py-2.5 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+        class="touch-press py-2.5 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-medium">
         Terapkan
       </button>
     </div>
@@ -1710,7 +1725,7 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
     </div>
 
     <div class="space-y-2">
-      <h3 class="text-base font-bold text-slate-800">Pusat Bantuan Pengurus</h3>
+      <h3 class="text-base font-medium text-slate-800">Pusat Bantuan Pengurus</h3>
 
       <div class="bg-amber-50 border border-amber-200 rounded-[14px] p-3 flex gap-2.5 items-start text-left">
         <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
@@ -1721,21 +1736,21 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 
       <div class="bg-white border border-slate-200 rounded-[14px] py-2.5 px-3 text-center">
         <div class="text-[10.5px] font-normal text-slate-500 mb-0.5">Nomor Resmi Admin / Pengurus</div>
-        <div class="text-[17px] font-semibold tracking-wide text-brand">081230072879</div>
+        <div class="text-[17px] font-medium tracking-wide text-brand">081230072879</div>
       </div>
     </div>
 
     <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-      <a href="tel:081230072879" class="touch-press py-2.5 rounded-[12px] text-xs font-semibold bg-[#ECEEF2] text-slate-800 flex items-center justify-center gap-1.5">
+      <a href="tel:081230072879" class="touch-press py-2.5 rounded-[12px] text-xs font-medium bg-[#ECEEF2] text-slate-800 flex items-center justify-center gap-1.5">
         <i data-lucide="phone" class="w-3.5 h-3.5 text-brand"></i> Telepon
       </a>
-      <a href="https://wa.me/6281230072879" target="_blank" rel="noopener noreferrer" class="touch-press py-2.5 rounded-[12px] text-xs font-semibold bg-brand hover:bg-brand-dark text-white flex items-center justify-center gap-1.5">
+      <a href="https://wa.me/6281230072879" target="_blank" rel="noopener noreferrer" class="touch-press py-2.5 rounded-[12px] text-xs font-medium bg-brand hover:bg-brand-dark text-white flex items-center justify-center gap-1.5">
         <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
       </a>
     </div>
 
     <button type="button" onclick="closeModal('modalKomplain')"
-      class="touch-press w-full py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+      class="touch-press w-full py-2.5 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-medium">
       Tutup
     </button>
   </div>
@@ -1748,16 +1763,16 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
       <i data-lucide="shield-check" class="w-7 h-7"></i>
     </div>
     <div class="space-y-1.5">
-      <h3 class="text-base font-bold text-slate-800">Tentang Aplikasi</h3>
+      <h3 class="text-base font-medium text-slate-800">Tentang Aplikasi</h3>
       <p class="text-xs text-slate-600 leading-relaxed">
         Aplikasi Wali Santri Al-Inaroh Banat (<span class="font-arabic text-sm text-brand">معهد الإنارة الإسلامي للبنات</span>) memudahkan pemantauan saldo, mutasi, tagihan, dan data putri Anda secara resmi.
       </p>
-      <div id="tentangSantriMeta" class="text-[11px] font-medium text-slate-500 pt-0.5"></div>
-      <div class="text-[11.5px] font-semibold text-slate-700 pt-1">Versi: 1.2.2</div>
+      <div id="tentangSantriMeta" class="text-[11px] font-normal text-slate-500 pt-0.5"></div>
+      <div class="text-[11.5px] font-medium text-slate-700 pt-1">Versi: 1.2.2</div>
       <div class="text-[10.5px] text-slate-400">Pondok Pesantren Al-Inaroh Banat</div>
     </div>
     <button type="button" onclick="closePopupTentang()"
-      class="touch-press w-full py-3 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+      class="touch-press w-full py-3 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-medium">
       OK
     </button>
   </div>
@@ -1767,19 +1782,19 @@ body.tanpa-animasi #appShell *{animation:none!important;transition:none!importan
 <div id="popupKonfirmasiLogout" class="center-popup-backdrop" onclick="if(event.target===this) closePopupLogout()">
   <div class="center-popup-card space-y-4">
     <div class="w-14 h-14 rounded-full bg-[#E6F5EE] text-brand flex items-center justify-center mx-auto">
-      <span class="text-2xl font-bold leading-none">?</span>
+      <span class="text-2xl font-medium leading-none">?</span>
     </div>
     <div class="space-y-1">
-      <h3 class="text-base font-bold text-slate-800">Konfirmasi Logout</h3>
+      <h3 class="text-base font-medium text-slate-800">Konfirmasi Logout</h3>
       <p class="text-xs text-slate-600">Apakah Anda yakin ingin logout?</p>
     </div>
     <div class="grid grid-cols-2 gap-2.5 pt-1">
       <button type="button" onclick="closePopupLogout()"
-        class="touch-press py-3 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-semibold">
+        class="touch-press py-3 rounded-[12px] bg-[#ECEEF2] text-slate-700 text-xs font-medium">
         Batal
       </button>
       <button type="button" onclick="confirmLogoutAction()"
-        class="touch-press py-3 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-semibold">
+        class="touch-press py-3 rounded-[12px] bg-brand hover:bg-brand-dark text-white text-xs font-medium">
         Logout
       </button>
     </div>
@@ -1810,9 +1825,9 @@ const ILUSTRASI_LOGIN_KOTAK_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/stor
 function getRumahKeduaLogoHtml(variant = 'splash') {
   if (LOGO_RUMAH_KEDUA_SRC) {
     if (variant === 'badge') {
-      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-full w-auto max-w-full object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-bold text-white px-1">Al-Inaroh</span>`;
+      return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="h-full w-auto max-w-full object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[11px] font-medium text-white px-1">Al-Inaroh</span>`;
     }
-    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full max-h-[150px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-center text-sm font-bold text-[#145A32]">Smart Al-Inaroh</div>`;
+    return `<img src="${escapeHtml(LOGO_RUMAH_KEDUA_SRC)}" alt="Smart Al-Inaroh" class="w-full max-h-[150px] object-contain bg-transparent select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-center text-sm font-medium text-[#145A32]">Smart Al-Inaroh</div>`;
   }
   
   if (variant === 'badge') {
@@ -1825,8 +1840,8 @@ function getRumahKeduaLogoHtml(variant = 'splash') {
           <path d="M42 61C42 61 28 53 28 43.5C28 39.2 31.3 36 35.3 36C38.1 36 40.5 37.5 42 39.8C43.5 37.5 45.9 36 48.7 36C52.7 36 56 39.2 56 43.5C56 53 42 61 42 61Z" fill="#27AE60"/>
         </svg>
         <div class="flex flex-col leading-none text-left">
-          <span class="text-[7px] font-bold tracking-[0.22em] text-[#1E8449] uppercase">SMART</span>
-          <span class="text-[11px] font-bold italic text-[#145A32] tracking-tight" style="font-family: Georgia, 'Times New Roman', serif;">Al-Inaroh</span>
+          <span class="text-[7px] font-medium tracking-[0.22em] text-[#1E8449] uppercase">SMART</span>
+          <span class="text-[11px] font-medium italic text-[#145A32] tracking-tight" style="font-family: Georgia, 'Times New Roman', serif;">Al-Inaroh</span>
         </div>
       </div>
     `;
@@ -1842,8 +1857,8 @@ function getRumahKeduaLogoHtml(variant = 'splash') {
         <path d="M50 72C50 72 33 62 33 50.5C33 45.5 37.1 41.5 41.8 41.5C45.2 41.5 48.2 43.3 50 46.1C51.8 43.3 54.8 41.5 58.2 41.5C62.9 41.5 67 45.5 67 50.5C67 62 50 72 50 72Z" fill="#27AE60"/>
         <circle cx="41" cy="48.5" r="2.6" fill="#FFFFFF" fill-opacity="0.65"/>
       </svg>
-      <div class="text-[11px] font-bold tracking-[0.28em] text-[#1E8449] uppercase mt-1.5">SMART</div>
-      <div class="text-[21px] font-bold italic text-[#145A32] leading-tight mt-0.5" style="font-family: Georgia, 'Times New Roman', serif;">Al-Inaroh</div>
+      <div class="text-[11px] font-medium tracking-[0.28em] text-[#1E8449] uppercase mt-1.5">SMART</div>
+      <div class="text-[21px] font-medium italic text-[#145A32] leading-tight mt-0.5" style="font-family: Georgia, 'Times New Roman', serif;">Al-Inaroh</div>
     </div>
   `;
 }
@@ -3044,7 +3059,7 @@ function openPopupPilihBulan() {
       const active = state.dashMutasiDraftMonth === b.key;
       return `
         <button type="button" onclick="selectDraftBulanMutasi('${b.key}')"
-          class="touch-press py-2 px-2 rounded-[10px] text-[11.5px] font-semibold border transition-colors ${
+          class="touch-press py-2 px-2 rounded-[10px] text-[11.5px] font-medium border transition-colors ${
             active
               ? 'bg-brand text-white border-brand'
               : 'bg-white text-slate-700 border-slate-200'
@@ -3064,7 +3079,7 @@ function selectDraftBulanMutasi(monthKey) {
     grid.querySelectorAll('button').forEach((btn, idx) => {
       const b = BULAN_LIST[idx];
       const active = b && b.key === monthKey;
-      btn.className = `touch-press py-2 px-2 rounded-[10px] text-[11.5px] font-semibold border transition-colors ${
+      btn.className = `touch-press py-2 px-2 rounded-[10px] text-[11.5px] font-medium border transition-colors ${
         active
           ? 'bg-brand text-white border-brand'
           : 'bg-white text-slate-700 border-slate-200'
@@ -3216,7 +3231,7 @@ function openDashboardSlideModule(moduleKey) {
             ${getMenuSvgIcon(meta.iconKey)}
           </div>
         </div>
-        <h2 class="text-[14px] font-bold text-slate-800 uppercase truncate leading-tight">${escapeHtml(meta.title)}</h2>
+        <h2 class="text-[14px] font-medium text-slate-800 uppercase truncate leading-tight">${escapeHtml(meta.title)}</h2>
       </div>
     </div>
     <div id="dashSlideContentBody" class="slide-content-body">
@@ -3345,7 +3360,7 @@ function renderSlideHeaderClean(title, onBackCall) {
       <button type="button" onclick="${onBackCall}" aria-label="Kembali" class="touch-press p-1.5 text-slate-800 flex items-center justify-center">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
       </button>
-      <h2 class="text-[15px] font-bold text-brand tracking-wide uppercase text-center truncate">${escapeHtml(title)}</h2>
+      <h2 class="text-[15px] font-medium text-brand tracking-wide uppercase text-center truncate">${escapeHtml(title)}</h2>
       <div class="w-8"></div>
     </div>
   `;
@@ -3361,17 +3376,17 @@ function openSayaProfileSlide() {
     ${renderSlideHeaderClean('PROFILE', "closeSubSlideLayer('layerSayaLevel1')")}
     <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-3 pb-8 space-y-3.5">
       <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
-        <div class="text-[13px] font-bold text-slate-800">Nama</div>
+        <div class="text-[13px] font-medium text-slate-800">Nama</div>
         <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-snug">${escapeHtml(s.nama || '-')}</div>
       </div>
 
       <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
-        <div class="text-[13px] font-bold text-slate-800">Nama Pengguna</div>
+        <div class="text-[13px] font-medium text-slate-800">Nama Pengguna</div>
         <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-snug">${escapeHtml(s.nis || '-')}</div>
       </div>
 
       <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5">
-        <div class="text-[13px] font-bold text-slate-800">Alamat</div>
+        <div class="text-[13px] font-medium text-slate-800">Alamat</div>
         <div class="text-[12.5px] font-normal text-slate-600 uppercase mt-1 leading-relaxed">${escapeHtml(alamatGabungan)}</div>
       </div>
     </div>
@@ -3393,7 +3408,7 @@ function openPusatBantuanSlide() {
           class="touch-press p-1.5 text-slate-800 flex items-center justify-center shrink-0">
           <i data-lucide="chevron-left" class="w-6 h-6"></i>
         </button>
-        <span class="text-[14px] font-bold text-slate-800 tracking-tight truncate">CS Data</span>
+        <span class="text-[14px] font-medium text-slate-800 tracking-tight truncate">CS Data</span>
       </div>
 
       <div class="flex items-center gap-3.5 shrink-0">
@@ -3436,7 +3451,7 @@ function openPusatBantuanSlide() {
       <div class="mb-3">
         ${get3dNiqabCsSvg()}
       </div>
-      <h3 class="text-[22px] font-bold text-slate-900 tracking-tight leading-snug">Admin Care</h3>
+      <h3 class="text-[22px] font-medium text-slate-900 tracking-tight leading-snug">Admin Care</h3>
       <p class="text-[12.5px] font-normal text-slate-500 mt-1 leading-relaxed">
         Siap Melayani Sobat Smart Al-Inaroh
       </p>
@@ -3458,13 +3473,13 @@ function openKeamananAkunSlide() {
     <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-3 pb-8 space-y-3.5">
       <button type="button" onclick="openPengaturanLoginBiometrikSlide()"
         class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-4 flex items-center justify-between text-left">
-        <span class="text-[13px] font-bold text-slate-800">Pengaturan Login &amp; Biometrik</span>
+        <span class="text-[13px] font-medium text-slate-800">Pengaturan Login &amp; Biometrik</span>
         <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
       </button>
 
       <button type="button" onclick="openIntipSaldoSlide()"
         class="touch-press w-full bg-[#F3F4F6] rounded-[14px] px-4 py-4 flex items-center justify-between text-left">
-        <span class="text-[13px] font-bold text-slate-800">Intip Saldo</span>
+        <span class="text-[13px] font-medium text-slate-800">Intip Saldo</span>
         <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700 shrink-0"></i>
       </button>
     </div>
@@ -3478,13 +3493,13 @@ function buildPengaturanLoginBiometrikHtml() {
     ${renderSlideHeaderClean('PENGATURAN LOGIN & BIOMETRIK', "closeSubSlideLayer('layerSayaLevel2')")}
     <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-3 pb-8">
       <div class="text-center mb-6">
-        <h3 class="text-[20px] font-bold text-slate-800 leading-snug">Pengaturan Login &amp; Biometrik</h3>
+        <h3 class="text-[20px] font-medium text-slate-800 leading-snug">Pengaturan Login &amp; Biometrik</h3>
         <p class="text-[12px] font-normal text-slate-500 mt-1">Login dan transaksi lebih cepat dan praktis!</p>
       </div>
 
       <div class="space-y-3.5">
         <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-[13px] font-bold text-slate-800">Simpan Nama Pengguna</span>
+          <span class="text-[13px] font-medium text-slate-800">Simpan Nama Pengguna</span>
           <button type="button" role="switch" aria-checked="${prefs.simpanNamaPengguna}" onclick="togglePrefSimpanNama()"
             class="ui-switch-btn ${prefs.simpanNamaPengguna ? 'is-on' : ''}">
             <span class="ui-switch-knob"></span>
@@ -3492,7 +3507,7 @@ function buildPengaturanLoginBiometrikHtml() {
         </div>
 
         <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-[13px] font-bold text-slate-800">Login dengan Biometrik</span>
+          <span class="text-[13px] font-medium text-slate-800">Login dengan Biometrik</span>
           <button type="button" role="switch" aria-checked="${prefs.loginBiometrik}" onclick="togglePrefLoginBiometrik()"
             class="ui-switch-btn ${prefs.loginBiometrik ? 'is-on' : ''}">
             <span class="ui-switch-knob"></span>
@@ -3722,8 +3737,8 @@ function getKartuSantriLogoHtml() {
         <path d="M11 23C14 21 17 21 18 23C19 21 22 21 25 23" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
       <div class="text-left leading-none">
-        <div class="text-[11px] font-bold tracking-wider">INAROH</div>
-        <div class="text-[8px] font-bold tracking-widest text-[#B45309] bg-[#FDE68A] px-1 py-0.5 rounded mt-0.5">SMART</div>
+        <div class="text-[11px] font-medium tracking-wider">INAROH</div>
+        <div class="text-[8px] font-medium tracking-widest text-[#B45309] bg-[#FDE68A] px-1 py-0.5 rounded mt-0.5">SMART</div>
       </div>
     </div>
   `;
@@ -3758,8 +3773,8 @@ function buildKartuSantriHtml(santri) {
 
   const avatarInner = fotoUrl
     ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(nama)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-       <span class="text-2xl font-bold text-white hidden">${escapeHtml(initial)}</span>`
-    : `<span class="text-2xl font-bold text-white">${escapeHtml(initial)}</span>`;
+       <span class="text-2xl font-medium text-white hidden">${escapeHtml(initial)}</span>`
+    : `<span class="text-2xl font-medium text-white">${escapeHtml(initial)}</span>`;
 
   return `
     <div class="santri-idcard-top relative">
@@ -3775,23 +3790,23 @@ function buildKartuSantriHtml(santri) {
         ${avatarInner}
       </div>
 
-      <h3 class="text-[17px] font-bold text-slate-900 mt-3 leading-snug break-words">
+      <h3 class="text-[17px] font-medium text-slate-900 mt-3 leading-snug break-words">
         ${escapeHtml(nama)}
       </h3>
 
-      <div class="text-[12.5px] font-medium text-slate-600 mt-0.5 tracking-wide">
+      <div class="text-[12.5px] font-normal text-slate-600 mt-0.5 tracking-wide">
         NIS: ${escapeHtml(nis)}
       </div>
 
-      <div class="mt-3 inline-flex items-center justify-center px-5 py-1.5 rounded-full bg-[#00894C] text-white text-[11.5px] font-bold tracking-wide shadow-sm">
+      <div class="mt-3 inline-flex items-center justify-center px-5 py-1.5 rounded-full bg-[#00894C] text-white text-[11.5px] font-medium tracking-wide shadow-sm">
         ${escapeHtml(statusText)}
       </div>
 
       <div class="mt-5 mb-5">
-        <div class="text-[11px] font-medium text-slate-500">
+        <div class="text-[11px] font-normal text-slate-500">
           Wali Santri${namaWali ? ` (${escapeHtml(namaWali)})` : ''}
         </div>
-        <div class="text-[13.5px] font-bold text-slate-900 mt-0.5 tracking-wide">
+        <div class="text-[13.5px] font-medium text-slate-900 mt-0.5 tracking-wide">
           ${escapeHtml(nomorWali)}
         </div>
       </div>
@@ -3801,7 +3816,7 @@ function buildKartuSantriHtml(santri) {
       <div class="santri-idcard-pin-badge">
         <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
       </div>
-      <div class="text-[10px] font-medium text-white/95 leading-snug">
+      <div class="text-[10px] font-normal text-white/95 leading-snug">
         Pondok Pesantren Al-Inaroh Banat
       </div>
     </div>
@@ -3853,18 +3868,18 @@ function buildLoginIntipFourCardsHtml() {
     <div class="intip-top-card relative z-10">
       <div class="relative z-10 flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
-          <div class="text-[12.5px] font-bold text-white truncate">
+          <div class="text-[12.5px] font-medium text-white truncate">
             ${escapeHtml(firstCard.kartuLabel)}
           </div>
-          <div class="text-[11.5px] font-medium text-white/90 truncate mt-1">
+          <div class="text-[11.5px] font-normal text-white/90 truncate mt-1">
             ${escapeHtml(firstCard.nomorLabel)}
           </div>
         </div>
         <div class="text-right shrink-0">
-          <div class="text-[12px] font-semibold text-white/90">
+          <div class="text-[12px] font-medium text-white/90">
             ${escapeHtml(firstCard.saldoLabel)}
           </div>
-          <div class="text-[14.5px] font-bold text-white tabular-nums mt-1">
+          <div class="text-[14.5px] font-medium text-white tabular-nums mt-1">
             ${escapeHtml(firstCard.nominalText)}
           </div>
         </div>
@@ -3874,21 +3889,21 @@ function buildLoginIntipFourCardsHtml() {
     ${nextThreeCards.map((item) => `
       <div class="intip-sub-card flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
-          <div class="text-[12px] font-semibold text-slate-800 leading-snug">
+          <div class="text-[12px] font-medium text-slate-800 leading-snug">
             ${escapeHtml(item.judul)}
           </div>
           <div class="text-[10.5px] font-normal text-slate-400 mt-0.5">
             ${escapeHtml(item.waktu)}
           </div>
         </div>
-        <div class="text-[12px] font-bold ${item.warna} tabular-nums shrink-0 text-right">
+        <div class="text-[12px] font-medium ${item.warna} tabular-nums shrink-0 text-right">
           ${escapeHtml(item.nominal)}
         </div>
       </div>
     `).join('')}
 
     <button type="button" onclick="closeLoginIntipSaldoOverlay()"
-      class="touch-press mt-2 py-2 text-center text-[13px] font-semibold text-white">
+      class="touch-press mt-2 py-2 text-center text-[13px] font-medium text-white">
       Tutup
     </button>
   `;
@@ -3964,7 +3979,7 @@ function buildIntipSaldoPageHtml() {
     <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-2 pb-7 flex flex-col justify-between">
       <div>
         <div class="text-center">
-          <h3 class="text-[20px] font-bold text-slate-800 leading-snug">Intip Saldo</h3>
+          <h3 class="text-[20px] font-medium text-slate-800 leading-snug">Intip Saldo</h3>
           <p class="text-[12px] font-normal text-slate-500 mt-1">
             Cek Saldo lebih cepat tanpa harus masuk ke halaman utama
           </p>
@@ -3976,7 +3991,7 @@ function buildIntipSaldoPageHtml() {
       </div>
 
       <div class="bg-[#F3F4F6] rounded-[14px] px-4 py-3.5 flex items-center justify-between gap-3">
-        <span class="text-[13px] font-bold text-slate-800">Intip Saldo</span>
+        <span class="text-[13px] font-medium text-slate-800">Intip Saldo</span>
         <button type="button" role="switch" aria-checked="${aktif}" onclick="handleIntipSaldoToggleClick()"
           class="ui-switch-btn ${aktif ? 'is-on' : ''}">
           <span class="ui-switch-knob"></span>
@@ -4045,7 +4060,7 @@ function buildIntipSaldoSkSlideHtml() {
     <div class="flex-1 min-h-0 bg-white px-[clamp(16px,4.8vw,22px)] pt-1 pb-5 flex flex-col gap-3">
       <div class="text-center shrink-0">
         <div class="inline-flex items-center justify-center gap-1.5">
-          <h3 class="text-[19px] font-bold text-slate-800 leading-tight">Intip Saldo</h3>
+          <h3 class="text-[19px] font-medium text-slate-800 leading-tight">Intip Saldo</h3>
           <span class="text-[16px] leading-none" aria-hidden="true">👀</span>
         </div>
         <p class="text-[11.5px] font-normal text-slate-500 mt-0.5 leading-snug">
@@ -4068,7 +4083,7 @@ function buildIntipSaldoSkSlideHtml() {
         </label>
 
         <button type="button" id="intipSkActivateBtn" ${!canActivate ? 'disabled' : ''} onclick="confirmActivateIntipSaldo()"
-          class="w-full py-3 rounded-[12px] text-xs font-bold transition-colors ${canActivate ? 'bg-brand text-white touch-press' : 'bg-[#D6D8DC] text-white cursor-not-allowed'}">
+          class="w-full py-3 rounded-[12px] text-xs font-medium transition-colors ${canActivate ? 'bg-brand text-white touch-press' : 'bg-[#D6D8DC] text-white cursor-not-allowed'}">
           Aktifkan
         </button>
       </div>
@@ -4092,7 +4107,7 @@ function syncIntipSkControls() {
   const canActivate = state.intipSkScrolledBottom && state.intipSkChecked;
   if (btnEl) {
     btnEl.disabled = !canActivate;
-    btnEl.className = `w-full py-3 rounded-[12px] text-xs font-bold transition-colors ${
+    btnEl.className = `w-full py-3 rounded-[12px] text-xs font-medium transition-colors ${
       canActivate ? 'bg-brand text-white touch-press' : 'bg-[#D6D8DC] text-white cursor-not-allowed'
     }`;
   }
@@ -4139,8 +4154,8 @@ function openSyaratKetentuanSlide() {
     <div class="flex-1 overflow-y-auto bg-white px-[clamp(16px,4.8vw,22px)] pt-2 pb-8">
       <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-[16px] p-4 space-y-3">
         <div class="text-center pb-2 border-b border-slate-200">
-          <div class="text-base font-bold text-[#1E3A8A] tracking-wide">KEBIJAKAN PRIVASI</div>
-          <div class="text-[11px] font-semibold text-brand mt-0.5">AL-INAROH BANAT</div>
+          <div class="text-base font-medium text-[#1E3A8A] tracking-wide">KEBIJAKAN PRIVASI</div>
+          <div class="text-[11px] font-medium text-brand mt-0.5">AL-INAROH BANAT</div>
         </div>
         <div class="text-[11.5px] text-slate-700 leading-relaxed whitespace-pre-line font-normal">${escapeHtml(TEKS_SYARAT_KETENTUAN_SAYA)}</div>
       </div>
@@ -4158,7 +4173,7 @@ function openNotifikasiSlidePage() {
     ? infoItems.map(item => `
         <div class="py-2 flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1 pr-2">
-            <div class="text-[12px] font-bold text-slate-800 leading-snug">
+            <div class="text-[12px] font-medium text-slate-800 leading-snug">
               ${escapeHtml(item.judul || 'Informasi')}
             </div>
             <div class="text-[11px] font-normal text-slate-600 leading-relaxed mt-0.5">
@@ -4234,7 +4249,7 @@ function openQrSantriFullPage() {
         correctLevel: QRCode.CorrectLevel.H
       });
     } else {
-      wrap.innerHTML = `<div class="p-6 text-xs font-medium text-slate-600">${escapeHtml(s.nis)}</div>`;
+      wrap.innerHTML = `<div class="p-6 text-xs font-normal text-slate-600">${escapeHtml(s.nis)}</div>`;
     }
   }
 
@@ -4847,7 +4862,7 @@ function renderLoginPage(container) {
             <rect x="17" y="11.5" width="4" height="6.5" rx="2" fill="#FFFFFF"/>
             <path d="M18.5 17.5C18.5 19.7 16.6 21 14 21" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <span class="text-[10.5px] font-bold leading-[1.15] tracking-wide uppercase">Butuh<br/>Bantuan?</span>
+          <span class="text-[10.5px] font-medium leading-[1.15] tracking-wide uppercase">Butuh<br/>Bantuan?</span>
         </button>
       </div>
 
@@ -4860,7 +4875,7 @@ function renderLoginPage(container) {
 
         ${hasSavedIntipSaldoEnabled() ? `
           <button type="button" onclick="openLoginIntipSaldoOverlay()"
-            class="touch-press mt-4 mb-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/65 text-[#064E3B] text-[13px] font-semibold tracking-wide shadow-sm">
+            class="touch-press mt-4 mb-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/65 text-[#064E3B] text-[13px] font-medium tracking-wide shadow-sm">
             <span>Intip Saldo</span>
             <span class="inline-flex items-center gap-1" aria-hidden="true">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -4873,7 +4888,7 @@ function renderLoginPage(container) {
       <div class="login-bottom-sheet-card space-y-4">
         <div class="flex items-center gap-3">
           <button type="button" onclick="openLoginFormSheet()"
-            class="touch-press flex-1 h-[50px] rounded-[12px] text-[14px] font-bold tracking-wide bg-[#009B55] hover:bg-[#007F45] text-white flex items-center justify-center">
+            class="touch-press flex-1 h-[50px] rounded-[12px] text-[14px] font-medium tracking-wide bg-[#009B55] hover:bg-[#007F45] text-white flex items-center justify-center">
             MASUK
           </button>
           <button type="button" onclick="handleLoginBiometrikButton()" aria-label="Login dengan Biometrik"
@@ -4889,7 +4904,7 @@ function renderLoginPage(container) {
         </div>
 
         <div class="text-center text-[12px] text-slate-600 font-normal">
-          Kesulitan Masuk? <button type="button" onclick="openModal('modalKomplain')" class="text-[#1D63DC] font-semibold hover:underline">Hubungi pengurus</button>
+          Kesulitan Masuk? <button type="button" onclick="openModal('modalKomplain')" class="text-[#1D63DC] font-medium hover:underline">Hubungi pengurus</button>
         </div>
 
         <div class="text-center text-[11px] text-slate-400 font-normal pt-0.5">
@@ -4936,7 +4951,11 @@ const INFO_CARD_PALETTES = [
     fg: '#FFFFFF',
     sub: 'rgba(255, 255, 255, 0.85)',
     body: 'rgba(255, 255, 255, 0.92)'
-  }
+  },
+  { bg: 'linear-gradient(135deg, #14B8A6 0%, #0F766E 100%)', fg: '#FFFFFF', sub: 'rgba(255,255,255,.85)', body: 'rgba(255,255,255,.92)' },
+  { bg: 'linear-gradient(135deg, #EC4899 0%, #BE185D 100%)', fg: '#FFFFFF', sub: 'rgba(255,255,255,.85)', body: 'rgba(255,255,255,.92)' },
+  { bg: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)', fg: '#FFFFFF', sub: 'rgba(255,255,255,.85)', body: 'rgba(255,255,255,.92)' },
+  { bg: 'linear-gradient(135deg, #6366F1 0%, #3730A3 100%)', fg: '#FFFFFF', sub: 'rgba(255,255,255,.85)', body: 'rgba(255,255,255,.92)' }
 ];
 
 function getInfoCardPalette(index) {
@@ -5026,7 +5045,7 @@ function renderInfoCardFaceHtml(item, paletteIndex = 0) {
   const palette = getInfoCardPalette(paletteIndex);
   return `
     <div class="flex items-center justify-between gap-2" style="color:${palette.fg};">
-      <span class="text-xs font-semibold truncate">${escapeHtml(item.judul || 'Informasi')}</span>
+      <span class="text-xs font-medium truncate">${escapeHtml(item.judul || 'Informasi')}</span>
       <span class="text-[10px] font-normal shrink-0" style="color:${palette.sub};">${escapeHtml(item.tanggal || '-')}</span>
     </div>
     <p class="text-[11.5px] font-light leading-relaxed line-clamp-2" style="color:${palette.body};">${escapeHtml(item.isi || '-')}</p>
@@ -5282,7 +5301,7 @@ function renderDashboardWali(container) {
           <div class="relative z-10">
             <div class="flex items-start justify-end mb-9">
               <div class="text-right min-w-0">
-                <button type="button" onclick="copyNisSantri('${escapeHtml(s.nis)}')" class="inline-flex items-center gap-1.5 text-[clamp(13px,3.8vw,15.5px)] font-medium tracking-wider text-white cursor-pointer">
+                <button type="button" onclick="copyNisSantri('${escapeHtml(s.nis)}')" class="inline-flex items-center gap-1.5 text-[clamp(13px,3.8vw,15.5px)] font-normal tracking-wider text-white cursor-pointer">
                   <span>${escapeHtml(s.nis)}</span>
                   <i id="nisCopyIcon" data-lucide="copy" class="w-4 h-4 text-white/95 shrink-0"></i>
                 </button>
@@ -5290,7 +5309,7 @@ function renderDashboardWali(container) {
               </div>
             </div>
 
-            <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-2 items-start">
+            <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-2 items-start pt-3 border-t border-white/20">
               <div class="min-w-0">
                 <div class="text-[clamp(10px,2.9vw,12px)] font-normal text-white/85 leading-tight mb-1.5">Saldo Santri</div>
                 <div class="flex items-baseline gap-1 min-h-[22px] min-w-0">
@@ -5314,11 +5333,11 @@ function renderDashboardWali(container) {
 
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="openDashboardSlideModule('saldo')" class="tombol-cepat touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
-            <img src="data:image/webp;base64,UklGRgAGAABXRUJQVlA4IPQFAACQHQCdASpuAFMAPkkejUOioaGVuq6oKASEtTX/Kn9k9RPun5Hc+3wz4C6W47vZ1+U+5LtO/lz0Hv9L/QOvL5gP2N/V33l/9B6ufQA/t39w60P0DP2g9Lb9r/hP/cD9xvafaOeAvV/jRvKAH1fg3NhVmGg1s3COADEmquNrrPp1/hCUYBsLMSRRuzjRjX0Bo5oArCPoYKjHMzf/9SyzwIDL/1hnSsZOgwFf8G9MyFr4j2RK6dN+IZDkeM++tgrf5pqMrIhNfHSEX5g/MPBRYtOh2SMUUt/MIuY+jzaUDn1nvc/wjy43PcFOeAQKPCRrcYEYUy/oAAD+/tfhBNjmuG/PTV7QHdlMsu4N8r/0YxmioyMCKqpH4GrqwCYt5OVBS7U7LHjiux7bhePvD6lppXtk3/Hejdw08ka1e1lhhNQ308t3DF/FP3VY867tfdxyOH7HPz3X7LdmOACFPj8DXnpng4nFUgUuZeHOWx/hsnlfUlh7scz2ivxilDX0kRBsqR95P+7hXTKnf8Ys52+33ZU8TCKT+d4DAqsFXHJd+0uyAuIwvXCjr/h95sfUZ10qE1Cl5Et9aZSToAP0MPaf4e1TctXWb/wbesWfOHO+uhUo4djhiXXt04sZ69wGom13wmxCr48dPCs/USx5C2SFawfNSF4nClb4/JDlgyAtxE9v+ZIBdXLLyvKZ1G+hA8YdQk60xQK/XyuiVVF5zCXgU0uGm2YgJ+W2+g1Ofl5cR3s4pZL3QV3H9mmJpCKHQUpPtU7mryhQDrRxYbRR//NgzN3//it8efQiKt//zQxV7t4e230zKPiISkM5izL7Duds4y4ZWRF0HljmoHxcc52brcBEWgoiQlrOrSlW/BHh7qBMBRv61GYBJAr6h6POOdlu+KQAHPMd8RVAfNqqnS0kcj3WuMuUJbY6JnaTa89pkDD+WUkjHKtUJ3J/JzkEXpw96pf7G4HsCiEQISh/i1RL/26sCHA2BtuAR6ePnUMdbenQ7QNM1hRwyLmU+lLPSYceGKfrH1JYkci7QK3sz1Due0iRJOgIkOkSRHNXpAJ6Lvm5kzMrCvfnrL7u/kIZx1ccuJCzoAHKH2yQ6GQJVnQp6OmbmfgQ9b2sk8k8VYDlQb8vhk65e6myhu7iKzgm9zuG5yyrjx4M9HixgI/4F8RAnVLsqrP5r1qFhAmHxskeiHWej1BW5b0Hrko6n2wkwi2feWadpiJL1fCPYVSMYMZmzGEkh+xAgn36n2X1c//exBaEbN42vnfZ34io1s77hYyFhAhvyXf9PsD54OQzff8kDLmXDiam0swuM94p5eY8uuCA6lY/f+mNUZdpCSGzGN2KwzI9g2ciPjOZVPjO6/J1d90w7TvMCrtEHYYfOsGY4tkizCACt5rs34d2tRL5rE0nxM3AbJGsUepM/ZEZsskiGmLi1wg/VO1pETOx9Uk+SjjD9UgvMtjXyE4TvOHbFkWu7bRXg8AmHxvSV22FWT+Dp4Qeg47FiNX8Ee+lplJ9CGI2RwkC2xDLgd8fT17Fnf3TzJT25/lZ88m/6AG8D+g/6uI8njIyPYbK9lXZYrzQKwfxmGTz3pB8UcCTGK79QlOJctne9VWoZqai9fnCRq+bMOj61HLmE4yTG4pn8kAVSQSsHL2qXrTaTQfdQJp4yLEP9PbEBPdHbj8JVKaCDzdk50dO6ZPjqeGbdHwY+OZjpE2o6z6w4nBL870srLyVwHg5nV2QaiKxZrHFfYNPPP9hFQUgHo/xtI72+1ZvsDh/+AbYV9f9pWE4QJKoGoj9x7CRSXRzWCw7VLGmyTZKPdldvHOKqqfntw1cSWk1B4Bm6SOKDzYpVAnRr1jnKgOSViLT4MzxUOPGtjDuXEXfdFbeeRErMMKeMY21VwhVPTQi6O35hypHKJYNRK3y8tgQqdJ4lvvtHs784PG3x2IChE3AQSifyphlej+rDuLwnkuVOVzm0p1myayGfjjRDDFoYFoUkU+n2zZzbzCSkyp4LfL//OVfS5HWQeGqRIQKjy+g9ols7IFwAAA=" alt="" class="ikon-dompet">
+            <img src="data:image/webp;base64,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" alt="" class="ikon-dompet">
             <span class="text-[clamp(10.5px,3vw,12.5px)] font-normal text-brand-sage tracking-wide uppercase truncate">MUTASI</span>
           </button>
           <button type="button" onclick="openDashboardSlideModule('tagihan')" class="tombol-cepat touch-press bg-white rounded-[12px] py-2.5 px-3 flex items-center justify-between gap-1.5 min-w-0">
-            <img src="data:image/webp;base64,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" alt="" class="ikon-dompet">
+            <img src="data:image/webp;base64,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" alt="" class="ikon-dompet">
             <span class="text-[clamp(10.5px,3vw,12.5px)] font-normal text-brand-sage tracking-wide uppercase truncate">TAGIHAN</span>
           </button>
         </div>
@@ -5332,7 +5351,7 @@ function renderDashboardWali(container) {
                     <div class="dash-menu-tile bg-slate-100">
                       ${getMenuSvgIcon(m.iconKey)}
                     </div>
-                    <span class="dash-menu-label font-medium text-slate-400 text-center tracking-wide truncate max-w-full">${m.label}</span>
+                    <span class="dash-menu-label font-normal text-slate-400 text-center tracking-wide truncate max-w-full">${m.label}</span>
                   </div>
                 `;
               }
@@ -5341,7 +5360,7 @@ function renderDashboardWali(container) {
                   <div class="dash-menu-tile bg-brand-light">
                     ${getMenuSvgIcon(m.iconKey)}
                   </div>
-                  <span class="dash-menu-label font-medium text-slate-700 text-center tracking-wide truncate max-w-full">${m.label}</span>
+                  <span class="dash-menu-label font-normal text-slate-700 text-center tracking-wide truncate max-w-full">${m.label}</span>
                 </button>
               `;
             }).join('')}
@@ -5353,16 +5372,16 @@ function renderDashboardWali(container) {
             <i data-lucide="shield-alert" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-[clamp(10.5px,2.9vw,11.5px)] font-semibold text-rose-600">Waspada Penipuan</div>
-            <div class="text-[clamp(9.5px,2.6vw,10.5px)] font-normal text-rose-600/90 leading-snug">Konfirmasi ke nomor resmi pengurus <span class="font-medium">081230072879</span>.</div>
+            <div class="text-[clamp(10.5px,2.9vw,11.5px)] font-medium text-rose-600">Waspada Penipuan</div>
+            <div class="text-[clamp(9.5px,2.6vw,10.5px)] font-normal text-rose-600/90 leading-snug">Konfirmasi ke nomor resmi pengurus <span class="font-normal">081230072879</span>.</div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
 
         <div class="space-y-2.5 pt-0.5">
           <div class="flex items-center justify-between px-0.5">
-            <h3 class="text-[13px] font-semibold text-slate-800">Papan Informasi</h3>
-            <button type="button" onclick="openNotifikasiSlidePage()" class="touch-press text-[12px] font-medium text-brand px-1 py-0.5">Lihat Semua</button>
+            <h3 class="text-[13px] font-medium text-slate-800">Papan Informasi</h3>
+            <button type="button" onclick="openNotifikasiSlidePage()" class="touch-press text-[12px] font-normal text-brand px-1 py-0.5">Lihat Semua</button>
           </div>
           ${renderInfoCarouselHtml(infoItems)}
         </div>
@@ -5382,7 +5401,7 @@ function renderSubHeader(title, subtitle = '') {
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
       </button>
       <div class="min-w-0 flex-1">
-        <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide truncate">${escapeHtml(title)}</h2>
+        <h2 class="text-sm font-medium text-slate-800 uppercase tracking-wide truncate">${escapeHtml(title)}</h2>
         ${subtitle ? `<p class="text-[10.5px] font-normal text-slate-500 truncate">${escapeHtml(subtitle)}</p>` : ''}
       </div>
     </div>
@@ -5476,7 +5495,7 @@ function renderMutasiListRowsHtml(items) {
         return `
           <div class="py-2 flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1 pr-2">
-              <div class="text-[12px] font-bold text-slate-800 uppercase leading-snug">
+              <div class="text-[12px] font-medium text-slate-800 uppercase leading-snug">
                 ${escapeHtml(m.keterangan || (masuk ? 'TOP UP SALDO' : 'TRANSAKSI KELUAR'))}
               </div>
               <div class="text-[11px] font-normal text-slate-400 mt-0.5">
@@ -5484,7 +5503,7 @@ function renderMutasiListRowsHtml(items) {
               </div>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-[12px] font-bold ${colorClass} tabular-nums">
+              <div class="text-[12px] font-medium ${colorClass} tabular-nums">
                 ${sign}${formatRupiah(m.nominal)}
               </div>
               <div class="text-[10.5px] font-normal text-slate-400 mt-0.5">
@@ -5518,7 +5537,7 @@ function renderMutasiPage(container) {
   container.innerHTML = `
     <section class="w-full bg-white pb-0">
       <div class="bg-white pt-4 pb-2 space-y-3">
-        <h2 class="text-center text-[15px] font-bold text-brand tracking-wide uppercase">MUTASI</h2>
+        <h2 class="text-center text-[15px] font-medium text-brand tracking-wide uppercase">MUTASI</h2>
 
         <div id="mutasiMonthScrollBar" class="flex items-center gap-2 overflow-x-auto px-[clamp(16px,4.8vw,22px)] pb-0.5">
           ${monthPillsHtml}
@@ -5533,14 +5552,14 @@ function renderMutasiPage(container) {
             ${getColoredCalendarSvg()}
             <input type="date" id="mutasiStartDateInput" value="${escapeHtml(state.mutasiStartDate)}"
               onchange="applyMutasiDateRange()"
-              class="w-full min-w-0 text-[11px] font-medium text-slate-700 bg-transparent focus:outline-none" />
+              class="w-full min-w-0 text-[11px] font-normal text-slate-700 bg-transparent focus:outline-none" />
           </div>
 
           <div class="flex-1 min-w-0 bg-white border border-slate-200 rounded-[10px] px-2.5 h-[40px] flex items-center gap-1.5">
             ${getColoredCalendarSvg()}
             <input type="date" id="mutasiEndDateInput" value="${escapeHtml(state.mutasiEndDate)}"
               onchange="applyMutasiDateRange()"
-              class="w-full min-w-0 text-[11px] font-medium text-slate-700 bg-transparent focus:outline-none" />
+              class="w-full min-w-0 text-[11px] font-normal text-slate-700 bg-transparent focus:outline-none" />
           </div>
 
           <button type="button" onclick="applyMutasiDateRange()" aria-label="Cari Mutasi"
@@ -5573,11 +5592,11 @@ function renderTagihanPage(container) {
               return `
                 <div class="py-2 flex items-center justify-between gap-3">
                   <div class="min-w-0 flex-1 pr-2">
-                    <div class="text-[12px] font-bold text-slate-800 uppercase truncate">${escapeHtml(formatJudulTagihan(t))}</div>
+                    <div class="text-[12px] font-medium text-slate-800 uppercase truncate">${escapeHtml(formatJudulTagihan(t))}</div>
                     <div class="text-[11px] font-normal text-slate-500 mt-0.5">Total ${formatRupiah(nom)} • Terbayar ${formatRupiah(bayar)}</div>
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-[12px] font-bold ${lunas ? 'text-[#16A34A]' : 'text-[#DC2626]'} tabular-nums">${lunas ? 'LUNAS' : formatRupiah(sisa)}</div>
+                    <div class="text-[12px] font-medium ${lunas ? 'text-[#16A34A]' : 'text-[#DC2626]'} tabular-nums">${lunas ? 'LUNAS' : formatRupiah(sisa)}</div>
                   </div>
                 </div>
               `;
@@ -5587,7 +5606,7 @@ function renderTagihanPage(container) {
   container.innerHTML = `
     <section class="min-h-full bg-white pb-8">
       <div class="bg-white pt-4 pb-2 px-[clamp(16px,4.8vw,22px)]">
-        <h2 class="text-center text-[15px] font-bold text-brand tracking-wide uppercase">TAGIHAN</h2>
+        <h2 class="text-center text-[15px] font-medium text-brand tracking-wide uppercase">TAGIHAN</h2>
       </div>
       ${bodyHtml}
     </section>
@@ -5634,7 +5653,7 @@ function renderDashMutasiListHtml(items) {
         return `
           <div class="py-2.5 flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1 pr-2">
-              <div class="text-[12px] font-bold text-slate-800 uppercase leading-snug">
+              <div class="text-[12px] font-medium text-slate-800 uppercase leading-snug">
                 ${escapeHtml(m.keterangan || (masuk ? 'TOP UP SALDO' : 'TRANSAKSI KELUAR'))}
               </div>
               <div class="text-[11px] font-normal text-slate-400 mt-0.5">
@@ -5642,7 +5661,7 @@ function renderDashMutasiListHtml(items) {
               </div>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-[12px] font-bold ${amtColor} tabular-nums">
+              <div class="text-[12px] font-medium ${amtColor} tabular-nums">
                 ${sign}${formatRupiah(m.nominal)}
               </div>
               <div class="text-[10.5px] font-normal text-slate-400 mt-0.5">
@@ -5731,11 +5750,11 @@ function renderDashTagihanBodyHtml() {
         return `
           <div class="py-2.5 flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1 pr-2">
-              <div class="text-[12px] font-bold text-slate-800 uppercase truncate">${escapeHtml(formatJudulTagihan(t))}</div>
+              <div class="text-[12px] font-medium text-slate-800 uppercase truncate">${escapeHtml(formatJudulTagihan(t))}</div>
               <div class="text-[11px] font-normal text-slate-500 mt-0.5">Total ${formatRupiah(nom)} • Terbayar ${formatRupiah(bayar)}</div>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-[12px] font-bold ${lunas ? 'text-[#16A34A]' : 'text-[#DC2626]'} tabular-nums">${lunas ? 'LUNAS' : formatRupiah(sisa)}</div>
+              <div class="text-[12px] font-medium ${lunas ? 'text-[#16A34A]' : 'text-[#DC2626]'} tabular-nums">${lunas ? 'LUNAS' : formatRupiah(sisa)}</div>
             </div>
           </div>
         `;
@@ -5794,7 +5813,7 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
       <div class="bg-white pb-6">
         <div class="px-5 pt-3 pb-3 grid grid-cols-3 gap-2">
           <button type="button" onclick="openPopupPilihBulan()"
-            class="touch-press py-2 px-2 rounded-[10px] border text-[11.5px] font-semibold flex items-center justify-between gap-1 transition-colors ${
+            class="touch-press py-2 px-2 rounded-[10px] border text-[11.5px] font-medium flex items-center justify-between gap-1 transition-colors ${
               isBulanActive
                 ? 'bg-brand text-white border-brand'
                 : 'bg-white text-slate-700 border-slate-200'
@@ -5804,7 +5823,7 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
           </button>
 
           <button type="button" onclick="openPopupPilihTanggal()"
-            class="touch-press py-2 px-2 rounded-[10px] border text-[11.5px] font-semibold flex items-center justify-between gap-1 transition-colors ${
+            class="touch-press py-2 px-2 rounded-[10px] border text-[11.5px] font-medium flex items-center justify-between gap-1 transition-colors ${
               isTanggalActive
                 ? 'bg-brand text-white border-brand'
                 : 'bg-white text-slate-700 border-slate-200'
@@ -5814,7 +5833,7 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
           </button>
 
           <button type="button" onclick="selectDashMutasiSemua()"
-            class="touch-press py-2 px-2 rounded-[10px] border text-[11.5px] font-semibold flex items-center justify-center transition-colors ${
+            class="touch-press py-2 px-2 rounded-[10px] border text-[11.5px] font-medium flex items-center justify-center transition-colors ${
               isSemuaActive
                 ? 'bg-brand text-white border-brand'
                 : 'bg-white text-slate-700 border-slate-200'
@@ -5862,10 +5881,10 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
           : state.pembayaran.map(p => `
               <div class="p-3.5 rounded-[12px] bg-[#F8FAFC] flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(p.judul || p.keterangan || 'Pembayaran')}</div>
+                  <div class="text-xs font-medium text-slate-800 truncate">${escapeHtml(p.judul || p.keterangan || 'Pembayaran')}</div>
                   <div class="text-[10.5px] text-slate-500 mt-0.5">${escapeHtml(p.tanggal || '-')} • ${escapeHtml(p.metode || 'Tunai/Transfer')}</div>
                 </div>
-                <div class="text-xs font-bold text-brand shrink-0">+${formatRupiah(p.nominal)}</div>
+                <div class="text-xs font-medium text-brand shrink-0">+${formatRupiah(p.nominal)}</div>
               </div>
             `).join('')}
       </div>
@@ -5882,17 +5901,17 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
           : state.raport.map(r => `
               <div class="p-3.5 rounded-[12px] bg-[#F8FAFC] space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-800">${escapeHtml(r.semester || 'Semester')}</span>
-                  <span class="text-xs font-semibold text-brand">Rata-rata: ${escapeHtml(r.rata_rata || r.nilai || '-')}</span>
+                  <span class="text-xs font-medium text-slate-800">${escapeHtml(r.semester || 'Semester')}</span>
+                  <span class="text-xs font-medium text-brand">Rata-rata: ${escapeHtml(r.rata_rata || r.nilai || '-')}</span>
                 </div>
                 <p class="text-[11px] text-slate-500">${escapeHtml(r.catatan || '-')}</p>
               </div>
             `).join('')}
         ${mapelList.length ? `
           <div class="pt-1">
-            <div class="text-xs font-semibold text-slate-700 mb-2">Mata Pelajaran Kelas ${escapeHtml(s.kelas || '')}</div>
+            <div class="text-xs font-medium text-slate-700 mb-2">Mata Pelajaran Kelas ${escapeHtml(s.kelas || '')}</div>
             <div class="flex flex-wrap gap-1.5">
-              ${mapelList.map(mp => `<span class="px-2.5 py-1 rounded-[10px] bg-brand-light text-brand text-[11px] font-medium">${escapeHtml(mp)}</span>`).join('')}
+              ${mapelList.map(mp => `<span class="px-2.5 py-1 rounded-[10px] bg-brand-light text-brand text-[11px] font-normal">${escapeHtml(mp)}</span>`).join('')}
             </div>
           </div>
         ` : ''}
@@ -5909,7 +5928,7 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
           : state.riwayatSantri.map(rw => `
               <div class="p-3.5 rounded-[12px] bg-[#F8FAFC] space-y-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-800">${escapeHtml(rw.judul || rw.kategori || 'Catatan')}</span>
+                  <span class="text-xs font-medium text-slate-800">${escapeHtml(rw.judul || rw.kategori || 'Catatan')}</span>
                   <span class="text-[10px] text-slate-400">${escapeHtml(rw.tanggal || '-')}</span>
                 </div>
                 <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(rw.keterangan || rw.catatan || '-')}</p>
@@ -5929,7 +5948,7 @@ function renderDashboardSlideModuleContent(moduleKey, targetEl) {
           : infoItems.map(item => `
               <div class="p-3.5 rounded-[12px] bg-[#F8FAFC] space-y-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-800">${escapeHtml(item.judul || 'Informasi')}</span>
+                  <span class="text-xs font-medium text-slate-800">${escapeHtml(item.judul || 'Informasi')}</span>
                   <span class="text-[10px] text-slate-400">${escapeHtml(item.tanggal || '-')}</span>
                 </div>
                 <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(item.isi || '-')}</p>
@@ -6027,8 +6046,8 @@ function renderProfilSayaPage(container) {
   const fotoUrl = String(s.foto || '').trim();
   const avatarHtml = fotoUrl
     ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(s.nama || 'Santri')}" class="w-12 h-12 rounded-full object-cover bg-white shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-       <div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-bold text-base items-center justify-center shrink-0 hidden">${escapeHtml(initial)}</div>`
-    : `<div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-bold text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>`;
+       <div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-medium text-base items-center justify-center shrink-0 hidden">${escapeHtml(initial)}</div>`
+    : `<div class="w-12 h-12 rounded-full bg-white text-[#00894C] font-medium text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>`;
 
   const effectiveHidden = state.hideSaldo;
   const saldoCardHtml = getSaldoMarkup(effectiveHidden, state.saldoSweeping, false);
@@ -6041,11 +6060,11 @@ function renderProfilSayaPage(container) {
             class="touch-press w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
             ${fotoUrl
               ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(s.nama || 'Santri')}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                 <span class="text-base font-bold text-[#00894C] hidden">${escapeHtml(initial)}</span>`
-              : `<span class="text-base font-bold text-[#00894C]">${escapeHtml(initial)}</span>`}
+                 <span class="text-base font-medium text-[#00894C] hidden">${escapeHtml(initial)}</span>`
+              : `<span class="text-base font-medium text-[#00894C]">${escapeHtml(initial)}</span>`}
           </button>
           <div class="min-w-0 flex-1">
-            <div class="text-[13.5px] font-bold uppercase tracking-wide truncate">${escapeHtml(s.nama)}</div>
+            <div class="text-[13.5px] font-medium uppercase tracking-wide truncate">${escapeHtml(s.nama)}</div>
             <div class="text-[11.5px] font-normal text-white/85 mt-0.5">${escapeHtml(s.nis)}</div>
           </div>
         </div>
@@ -6064,13 +6083,13 @@ function renderProfilSayaPage(container) {
             </div>
             <div class="text-right min-w-0">
               <div class="text-[11px] font-normal text-white/85">Kamar &amp; Kelas</div>
-              <div class="text-[12px] font-semibold mt-1 truncate">${escapeHtml(s.kamar || '-')} • ${escapeHtml(s.kelas || '-')}</div>
+              <div class="text-[12px] font-medium mt-1 truncate">${escapeHtml(s.kamar || '-')} • ${escapeHtml(s.kelas || '-')}</div>
             </div>
           </div>
 
           <div class="relative z-10 mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] text-white/85">
             <span>Status Santri</span>
-            <span class="font-semibold text-white">${escapeHtml(s.statusKamar || 'Aktif')}</span>
+            <span class="font-medium text-white">${escapeHtml(s.statusKamar || 'Aktif')}</span>
           </div>
         </div>
       </div>
@@ -6079,7 +6098,7 @@ function renderProfilSayaPage(container) {
         <button type="button" onclick="openSayaProfileSlide()" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5 min-w-0">
             ${getSayaLineIconSvg('profil')}
-            <span class="text-[13px] font-medium text-slate-800 truncate">Profile</span>
+            <span class="text-[13px] font-normal text-slate-800 truncate">Profile</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
@@ -6087,7 +6106,7 @@ function renderProfilSayaPage(container) {
         <button type="button" onclick="openKeamananAkunSlide()" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5 min-w-0">
             ${getSayaLineIconSvg('keamanan')}
-            <span class="text-[13px] font-medium text-slate-800 truncate">Keamanan Akun</span>
+            <span class="text-[13px] font-normal text-slate-800 truncate">Keamanan Akun</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
@@ -6095,7 +6114,7 @@ function renderProfilSayaPage(container) {
         <button type="button" onclick="openPusatBantuanSlide()" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5 min-w-0">
             ${getSayaLineIconSvg('bantuan')}
-            <span class="text-[13px] font-medium text-slate-800 truncate">Pusat Bantuan</span>
+            <span class="text-[13px] font-normal text-slate-800 truncate">Pusat Bantuan</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
@@ -6103,7 +6122,7 @@ function renderProfilSayaPage(container) {
         <button type="button" onclick="openSyaratKetentuanSlide()" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5 min-w-0">
             ${getSayaLineIconSvg('syarat')}
-            <span class="text-[13px] font-medium text-slate-800 truncate">Syarat dan Ketentuan</span>
+            <span class="text-[13px] font-normal text-slate-800 truncate">Syarat dan Ketentuan</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
@@ -6111,7 +6130,7 @@ function renderProfilSayaPage(container) {
         <button type="button" onclick="openPopupTentang()" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5 min-w-0">
             ${getSayaLineIconSvg('tentang')}
-            <span class="text-[13px] font-medium text-slate-800 truncate">Tentang Aplikasi</span>
+            <span class="text-[13px] font-normal text-slate-800 truncate">Tentang Aplikasi</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
@@ -6119,7 +6138,7 @@ function renderProfilSayaPage(container) {
         <button type="button" onclick="openPopupLogout()" class="touch-press w-full py-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5 min-w-0">
             ${getSayaLineIconSvg('logout')}
-            <span class="text-[13px] font-medium text-rose-600 truncate">Logout</span>
+            <span class="text-[13px] font-normal text-rose-600 truncate">Logout</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
@@ -6281,22 +6300,10 @@ bindSwipeDismissToElement=function(){};
 
 /* warna bilah atas mengikuti header; latar dashboard abu muda */
 function warnaiHalaman(){
-  const dash=state.activeSantri&&state.currentPage==='dashboard';
-  let w='#FFFFFF';
-  if(state.activeSantri&&state.currentPage==='profil') w='#00894C';
-  if(dash){
-    const h=document.getElementById('dashboardTopHeader');
-    const c=h&&getComputedStyle(h).backgroundColor;
-    w=c&&c!=='rgba(0, 0, 0, 0)'?c:'#C9E2D2';
-    const area=document.querySelector('.dash-scroll-area');
-    if(area){
-      area.style.background='#EFF1F5';
-      area.querySelectorAll('.bg-white').forEach(el=>{if(el.offsetWidth>=area.clientWidth-2) el.style.setProperty('background','#EFF1F5','important');});
-    }
-  }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',w);
-  document.documentElement.style.setProperty('background',w,'important');
-  document.body.style.setProperty('background',w,'important');
+  document.body.dataset.hal=state.activeSantri?state.currentPage:'';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#FFFFFF');
+  document.documentElement.style.setProperty('background','#FFFFFF','important');
+  document.body.style.setProperty('background','#FFFFFF','important');
 }
 
 /* halaman Saya: tampilan tetap, shimmer hanya pada data */
@@ -6324,7 +6331,7 @@ bindInfoCarouselSwipe=function(){
   clearInterval(papanJam);
   const deck=document.getElementById('infoCardDeck'), s=state.activeSantri;
   if(!deck||!s) return;
-  const data=getFilteredInformasiForSantri(s); if(!data.length) return;
+  let data=getFilteredInformasiForSantri(s); if(!data.length) data=[{kosong:1},{kosong:1},{kosong:1}];
   const tinggi=deck.offsetHeight||140;
   const kotak=document.createElement('div'); kotak.id='infoCardDeck'; kotak.className='papan';
   const rel=document.createElement('div'); rel.className='papan-rel'; kotak.appendChild(rel);
@@ -6333,7 +6340,7 @@ bindInfoCarouselSwipe=function(){
     const k=i%data.length, w=getInfoCardPalette(k), el=document.createElement('div');
     el.className='papan-kartu';
     el.style.cssText=`--info-card-bg:${w.bg};--info-card-fg:${w.fg};--tinggi:${tinggi}px`;
-    el.innerHTML=renderInfoCardFaceHtml(data[k],k); rel.appendChild(el);
+    el.innerHTML=data[k].kosong?'<div style="margin:auto;font-size:13px;text-align:center">Tidak ada informasi</div>':renderInfoCardFaceHtml(data[k],k); rel.appendChild(el);
   }
   deck.replaceWith(kotak);
   rel.prepend(rel.lastElementChild);
