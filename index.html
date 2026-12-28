@@ -1556,51 +1556,63 @@ body[data-hal="profil"] #appShell{padding-top:env(safe-area-inset-top,0px);backg
 
 
 
-/* ===== FINAL: SEMUA OVERLAY DIBATASI AREA APLIKASI; SAFE AREA SELALU PUTIH ===== */
+/* ===== REVISI: SAFE AREA PUTIH, BLUR MENCAKUP POP-UP, LOGIN TANPA ANIMASI MASUK ===== */
 :root {
   --wls-safe-top: env(safe-area-inset-top, 0px);
+  --wls-safe-bottom: env(safe-area-inset-bottom, 0px);
   --wls-app-width: 460px;
 }
 
-/* Lapisan putih permanen di safe-area; berada di atas seluruh modal, blur, dan slide. */
-body::before {
+/* Area aman atas dan bawah selalu putih, berada di atas semua lapisan aplikasi. */
+body::before,
+body::after {
   content: "";
   position: fixed;
-  top: 0;
   left: 50%;
   width: min(100vw, var(--wls-app-width));
-  height: var(--wls-safe-top);
   transform: translateX(-50%);
   background: #fff !important;
-  z-index: 2147483647;
   pointer-events: none;
+  z-index: 2147483647;
+}
+body::before {
+  top: 0;
+  height: var(--wls-safe-top);
+}
+body::after {
+  bottom: 0;
+  height: var(--wls-safe-bottom);
 }
 
-/* Seluruh backdrop yang menggelapkan/memburamkan layar hanya menutupi bidang aplikasi. */
+/* Backdrop hanya berada di dalam bidang aplikasi, di antara dua safe-area putih. */
 .modal-backdrop-clean,
 .center-popup-backdrop,
 .login-intip-backdrop,
 .santri-idcard-backdrop,
 #loadingBackdropOverlay {
   position: fixed !important;
-  inset-block-start: var(--wls-safe-top) !important;
-  inset-block-end: 0 !important;
-  inset-inline-start: 0 !important;
-  inset-inline-end: 0 !important;
+  top: var(--wls-safe-top) !important;
+  bottom: var(--wls-safe-bottom) !important;
+  left: 50% !important;
+  right: auto !important;
   width: min(100vw, var(--wls-app-width)) !important;
   max-width: var(--wls-app-width) !important;
   height: auto !important;
-  margin-inline: auto !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
   box-sizing: border-box !important;
 }
 
-/* Loader berada di belakang form login agar form tetap terlihat selama lima detik. */
+/* Loading diletakkan DI ATAS modal login, sehingga pop-up ikut diburamkan.
+   Konten titik loading tetap tajam karena merupakan anak dari overlay. */
 #loadingBackdropOverlay {
-  z-index: 79 !important;
-  transform: none !important;
-  background: rgba(15, 23, 42, .42) !important;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  z-index: 110 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(15, 23, 42, .34) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(.88) !important;
+  backdrop-filter: blur(7px) saturate(.88) !important;
   transition:
     opacity .72s cubic-bezier(.22, 1, .36, 1),
     visibility .72s ease,
@@ -1610,12 +1622,12 @@ body::before {
 #loadingBackdropOverlay.is-fading {
   opacity: 0 !important;
   pointer-events: none !important;
-  -webkit-backdrop-filter: blur(0);
-  backdrop-filter: blur(0);
-  visibility: visible;
+  -webkit-backdrop-filter: blur(0) !important;
+  backdrop-filter: blur(0) !important;
+  visibility: visible !important;
 }
 
-/* Form login tetap terlihat saat keyboard turun; baru memudar ketika slide dashboard dimulai. */
+/* Pop-up login tetap tampak saat keyboard turun, lalu memudar ketika slide dimulai. */
 #modalLoginForm.is-transition-fading {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -1627,13 +1639,14 @@ body::before {
   transition: opacity .26s ease, transform .26s ease !important;
 }
 
-/* Semua halaman slide dimulai tepat di bawah safe-area putih. */
+/* Semua layer perpindahan halaman berhenti sebelum safe-area bawah. */
 #dashModuleSlideLayer,
 .sub-slide-layer,
 #qrSliderPageOverlay,
 #stackSlideOverlay {
   top: var(--wls-safe-top) !important;
-  height: calc(100dvh - var(--wls-safe-top)) !important;
+  bottom: var(--wls-safe-bottom) !important;
+  height: auto !important;
   padding-top: 0 !important;
 }
 #stackSlideOverlay {
@@ -1642,15 +1655,41 @@ body::before {
 }
 #stackSlideOverlay .slide-mint-bg { top: 0; }
 
+/* Saat halaman login tampil, elemen halaman termasuk bagian bawah tampil langsung.
+   Tidak ada stagger/slide-up/animasi masuk dari bawah pada keseluruhan layar login. */
+body.is-login-mode .login-screen-gradient,
+body.is-login-mode .login-screen-gradient *,
+body.is-login-mode .login-screen-gradient *::before,
+body.is-login-mode .login-screen-gradient *::after {
+  animation: none !important;
+  animation-delay: 0s !important;
+  transition-delay: 0s !important;
+  opacity: 1 !important;
+}
+body.is-login-mode .login-screen-gradient {
+  transform: none !important;
+}
+
+/* Navigasi dashboard tidak diberi animasi masuk saat shell login pertama kali dirender. */
+body.is-login-mode #androidBottomNav {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (min-width: 768px) {
   :root { --wls-app-width: 540px; }
 }
 
-/* Kurangi sisa efek gelap saat pergantian sesi/logout. */
+/* Konfirmasi logout selesai memudar sebelum transisi keluar dimulai. */
 #popupKonfirmasiLogout {
   transition: opacity .28s cubic-bezier(.22, 1, .36, 1) !important;
 }
 
+#appSplashOverlay {
+  top: var(--wls-safe-top, env(safe-area-inset-top, 0px)) !important;
+  bottom: var(--wls-safe-bottom, env(safe-area-inset-bottom, 0px)) !important;
+  height: auto !important;
+}
 </style>
 </head>
 <body class="is-login-mode antialiased">
