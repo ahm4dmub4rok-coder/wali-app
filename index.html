@@ -1632,12 +1632,12 @@ body::after { bottom: 0; height: var(--wls-safe-bottom); }
 #modalLoginForm.is-transition-fading {
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: opacity .26s ease !important;
+  transition: opacity .48s cubic-bezier(.22,1,.36,1) !important;
 }
 #modalLoginForm.is-transition-fading .modal-sheet-panel {
   opacity: 0 !important;
-  transform: translate3d(-50%, 10px, 0) !important;
-  transition: opacity .26s ease, transform .26s ease !important;
+  transform: translate3d(-50%, 16px, 0) !important;
+  transition: opacity .48s cubic-bezier(.22,1,.36,1), transform .48s cubic-bezier(.22,1,.36,1) !important;
 }
 
 /* Area transisi halaman tidak masuk ke safe area putih. */
@@ -1714,7 +1714,20 @@ body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
 #modalLoginForm{transition:opacity .42s ease!important}
 .login-screen-gradient::before{background:linear-gradient(180deg,#FFF 0,#FFF calc(env(safe-area-inset-top,0px) + 8px),rgba(255,255,255,0) 22%,rgba(255,255,255,0) 76%,rgba(255,255,255,.7) 90%,#FFF 100%)!important}
 .login-bottom-sheet-card{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,#FFF 28%)!important}
-#appShell.ghost-halaman{position:fixed!important;top:0;left:50%;transform:translateX(-50%)!important;pointer-events:none}
+#appShell.ghost-halaman{
+  position:fixed!important;
+  top:0!important;
+  bottom:0!important;
+  left:50%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  margin:0!important;
+  transform:translate3d(-50%,0,0)!important;
+  animation:none!important;
+  transition:none!important;
+  pointer-events:none!important;
+  will-change:auto!important;
+}
 #appShell.ghost-halaman *,#appShell.baru-masuk *{animation:none!important;transition:none!important}
 [onclick^="openPusatBantuanSlide"]{color:#006B3B!important}
 [onclick^="openPusatBantuanSlide"] svg [stroke]{stroke:#006B3B}
@@ -4736,13 +4749,15 @@ async function playStackSlideToDashboard() {
   const loader = document.getElementById('loadingBackdropOverlay');
   const sheet = document.getElementById('modalLoginForm');
 
-  // Selesaikan animasi keluar pop-up dan backdrop SEBELUM snapshot/dashboard dibuat.
-  // Ini mencegah salinan halaman login membawa overlay gelap ke atas dashboard.
+  // Mulai keluarkan pop-up dan redupkan overlay bersamaan dengan awal
+  // pergeseran dashboard, bukan menghilangkannya sebelum dashboard bergerak.
   sheet?.classList.add('is-transition-fading');
   loader?.classList.remove('is-active');
   loader?.classList.add('is-fading');
 
-  await new Promise(resolve => setTimeout(resolve, 320));
+  // Jeda sangat singkat memberi browser kesempatan memulai fade,
+  // lalu dashboard masuk ketika pop-up masih dalam proses bergerak keluar.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   await geserMasukDasbor(() => {
     state.currentPage = 'dashboard';
