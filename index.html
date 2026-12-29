@@ -3136,13 +3136,14 @@ async function fetchDompetAndMutasiByNis(nisStr) {
         no_wali: String(dRow.no_wali || ''),
         updated_at: dRow.updated_at || null
       };
+      dompetObj.__found = true;
     }
   } catch (e) {}
   try {
     const { data: mRows } = await supabaseClient.from('bittoqoh_mutasi').select('id, nis, jenis, nominal, keterangan, created_at').ilike('nis', cleanNis).order('created_at', { ascending: false });
     if (Array.isArray(mRows)) mutasiArr = mRows.filter(m => String(m.nis || '').trim().toLowerCase() === cleanNis.toLowerCase());
   } catch (e) {}
-  return { dompet: dompetObj, mutasi: mutasiArr };
+  return { dompet: dompetObj, mutasi: mutasiArr, dompetFound: Boolean(dompetObj.__found) };
 }
 
 async function loadSantriSubData(santri, rpcPayload = null) {
@@ -4241,13 +4242,7 @@ async function openLoginIntipSaldoOverlay() {
   const nisAktif = state.activeSantri?.nis || state.dompet?.nis || snap.nis || '';
   if (supabaseClient && nisAktif && state.activeSantri) {
     const fresh = await fetchDompetAndMutasiByNis(nisAktif);
-    const hasFreshSaldo =
-      Number(fresh.dompet?.saldo ?? 0) !== 0 ||
-      Number(fresh.dompet?.totalTopUp ?? 0) !== 0 ||
-      Number(fresh.dompet?.totalKeluar ?? 0) !== 0 ||
-      (Array.isArray(fresh.mutasi) && fresh.mutasi.length > 0);
-
-    if (hasFreshSaldo) {
+    if (fresh.dompetFound) {
       state.dompet = fresh.dompet;
       state.mutasiSaldo = fresh.mutasi;
       saveIntipSnapshotToStorage({
@@ -4598,15 +4593,35 @@ function copyNisSantri(nis) {
   }
 }
 
-function getSaldoMarkup(hidden, sweeping = false, reveal = false) {
+function getSaldoMarkup(hidden, sweeping = false, reveal = false, countUp = false) {
   if (sweeping) {
     return `<span class="sweep-once-saldo" aria-label="Memuat saldo"></span>`;
   }
-  const revClass = reveal ? 'gentle-reveal inline-flex items-start' : 'inline-flex items-start';
   if (hidden) {
+    const revClass = reveal ? 'gentle-reveal inline-flex items-start' : 'inline-flex items-start';
     return `<span class="${revClass}"><span class="saldo-masked-wrap"><span class="saldo-stars-text">***********</span></span></span>`;
   }
-  return `<span class="${revClass}"><span>${formatPlainNumber(state.dompet?.saldo || 0)}</span></span>`;
+  const saldo = Math.max(0, Number(state.dompet?.saldo || 0));
+  const angka = countUp ? '0' : formatPlainNumber(saldo);
+  return `<span class="inline-flex items-start"><span${countUp ? ` data-saldo-count-up="${saldo}"` : ''}>${angka}</span></span>`;
+}
+
+function animateSaldoCountUp(root = document) {
+  const el = root?.querySelector?.('[data-saldo-count-up]');
+  if (!el) return;
+  const target = Math.max(0, Number(el.getAttribute('data-saldo-count-up') || 0));
+  const duration = 950;
+  const start = performance.now();
+  const frame = (now) => {
+    if (!el.isConnected) return;
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = formatPlainNumber(Math.round(target * eased));
+    if (progress < 1) requestAnimationFrame(frame);
+    else el.textContent = formatPlainNumber(target);
+  };
+  el.textContent = '0';
+  requestAnimationFrame(frame);
 }
 
 function toggleSaldoVisibility() {
@@ -4626,8 +4641,9 @@ function toggleSaldoVisibility() {
   saldoSweepTimer = setTimeout(() => {
     state.hideSaldo = nextHidden;
     state.saldoSweeping = false;
-    valueEl.innerHTML = getSaldoMarkup(nextHidden, false, true);
+    valueEl.innerHTML = getSaldoMarkup(nextHidden, false, true, !nextHidden);
     eyeEl.setAttribute('data-lucide', nextHidden ? 'eye-off' : 'eye');
+    if (!nextHidden) animateSaldoCountUp(valueEl);
     refreshIcons();
     saldoSweepTimer = null;
   }, SHIMMER_CYCLE_MS);
@@ -5045,6 +5061,9 @@ function navigateTo(page, options = {}) {
 
   applySessionShell();
   renderCurrentModule();
+  if (!state.hideSaldo && (page === 'dashboard' || page === 'profil')) {
+    requestAnimationFrame(() => animateSaldoCountUp(document.getElementById('moduleContainer')));
+  }
   restoreScrollPosition(page);
 }
 
