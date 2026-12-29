@@ -1903,21 +1903,16 @@ body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
     <form onsubmit="handleWaliLoginSubmit(event)" class="space-y-3.5">
       <div id="loginNisFieldWrap">
         <div class="relative">
-          <input type="text" id="loginNis" required placeholder="Masukkan NIS Santri"
+          <input type="tel" inputmode="tel" autocomplete="tel" id="loginPhone" required maxlength="30" placeholder="Nomor HP Wali Santri"
             class="w-full px-4 py-3.5 rounded-[14px] text-[16px] font-normal bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors" />
         </div>
       </div>
 
-      <div id="loginSavedNisHint" class="hidden items-center justify-between px-3.5 py-2 rounded-[12px] bg-brand-light text-brand text-xs">
-        <span>NIS tersimpan: <strong id="loginSavedNisText">-</strong></span>
-        <button type="button" onclick="clearSavedLoginNis()" class="underline font-medium ml-2">Ganti</button>
-      </div>
-
       <div>
         <div class="relative">
-          <input type="text" inputmode="numeric" maxlength="8" id="loginTglLahir" required placeholder="Tanggal Lahir (DDMMYYYY)"
-            class="w-full px-4 py-3.5 pr-11 rounded-[14px] text-[16px] font-normal tracking-wider bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors" />
-          <i data-lucide="calendar" class="w-4 h-4 text-slate-400 right-4 top-1/2 -translate-y-1/2 pointer-events-none absolute"></i>
+          <input type="password" autocomplete="current-password" id="loginPassword" required maxlength="256" placeholder="Password akun wali"
+            class="w-full px-4 py-3.5 pr-11 rounded-[14px] text-[16px] font-normal bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-colors" />
+          <button type="button" id="toggleWaliPassword" aria-label="Tampilkan password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">Lihat</button>
         </div>
       </div>
 
@@ -2105,7 +2100,7 @@ body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
         Aplikasi Wali Santri Al-Inaroh Banat (<span class="font-arabic text-sm text-brand">معهد الإنارة الإسلامي للبنات</span>) memudahkan pemantauan saldo, mutasi, tagihan, dan data putri Anda secara resmi.
       </p>
       <div id="tentangSantriMeta" class="text-[11px] font-normal text-slate-500 pt-0.5"></div>
-      <div class="text-[11.5px] font-medium text-slate-700 pt-1">Versi: 1.2.2</div>
+      <div class="text-[11.5px] font-medium text-slate-700 pt-1">Versi: 1.3.0</div>
       <div class="text-[10.5px] text-slate-400">Pondok Pesantren Al-Inaroh Banat</div>
     </div>
     <button type="button" onclick="closePopupTentang()"
@@ -2154,6 +2149,47 @@ const SUPABASE_ANON_KEY = 'sb_publishable_2GQ_sQi36fAQciSS7VBqhw_jgcpSLS6';
 const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('http'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
+
+/* WALI AUTH SESSION — token sesi wali, bukan JWT Supabase. */
+const WALI_AUTH_URL = `${SUPABASE_URL}/functions/v1/wali-auth`;
+const WALI_DATA_URL = `${SUPABASE_URL}/functions/v1/wali-data`;
+const WALI_SESSION_KEY = 'alin_wali_session_v1';
+let waliSessionToken = '';
+let waliSessionNis = [];
+
+async function callWaliFunction(url, payload) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+    body: JSON.stringify(payload)
+  });
+  let data = {};
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok || data.success === false || data.error) {
+    const err = new Error(data.error || `Permintaan gagal (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function saveWaliSession(token, expiresAt, nisList) {
+  waliSessionToken = String(token || '');
+  waliSessionNis = Array.isArray(nisList) ? nisList.map(x => String(x).trim()).filter(Boolean) : [];
+  try { sessionStorage.setItem(WALI_SESSION_KEY, JSON.stringify({ token: waliSessionToken, expires_at: expiresAt, santri_nis: waliSessionNis })); } catch (_) {}
+}
+
+function clearWaliSession() {
+  waliSessionToken = '';
+  waliSessionNis = [];
+  try { sessionStorage.removeItem(WALI_SESSION_KEY); } catch (_) {}
+}
+
+async function fetchWaliSantriData(nis) {
+  if (!waliSessionToken) throw new Error('Sesi wali tidak ditemukan. Silakan login kembali.');
+  return await callWaliFunction(WALI_DATA_URL, { action: 'data', token: waliSessionToken, santri_nis: String(nis || '') });
+}
+
 
 /* Aset Gambar Login (Gambar 1 & Gambar 2) */
 const LOGO_RUMAH_KEDUA_SRC = 'https://wykfwddsmgcmmikdrhge.supabase.co/storage/v1/object/sign/aset-aplikasi/logo-inaroh-smart-ringkas-HD.png?token=eyJraWQiOiI5ZWMzOWIwNS0wOTY0LTQ3ZDAtOTFjZi02YzUwZTRkZjQ3ODAiLCJhbGciOiJFUzI1NiJ9.eyJ1cmwiOiJhc2V0LWFwbGlrYXNpL2xvZ28taW5hcm9oLXNtYXJ0LXJpbmdrYXMtSEQucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5ODQwMzY2NiwiZXhwIjozMzMzNDQwMzY2Nn0.Dec44AgBSMkY-BnzArABGgmv-3sU8mM0LT6_JuuQqfh8D2Xt-yzhfQxRq505aARZpb7cXaUYzZcAV0KlT1HG1A';
@@ -2809,54 +2845,11 @@ function saveSantriLocalPrefs(nis, prefs) {
   } catch (e) {}
 }
 
-function getSavedGlobalLogin() {
-  try {
-    const raw = localStorage.getItem(GLOBAL_LOGIN_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.enabled && parsed.nis) {
-      return { nis: String(parsed.nis).trim(), enabled: true };
-    }
-  } catch (e) {}
-  return null;
-}
-
-function clearSavedLoginNis() {
-  try { localStorage.removeItem(GLOBAL_LOGIN_KEY); } catch (e) {}
-  if (state.activeSantri?.nis) {
-    saveSantriLocalPrefs(state.activeSantri.nis, {
-      ...state.sayaPrefs,
-      simpanNamaPengguna: false
-    });
-  }
-  syncLoginFormSavedUserState();
-}
-
+function getSavedGlobalLogin() { return null; }
+function clearSavedLoginNis() { try { localStorage.removeItem(GLOBAL_LOGIN_KEY); } catch (_) {} }
 function syncLoginFormSavedUserState() {
-  const nisWrap = document.getElementById('loginNisFieldWrap');
-  const nisInput = document.getElementById('loginNis');
-  const hintBox = document.getElementById('loginSavedNisHint');
-  const hintText = document.getElementById('loginSavedNisText');
-  if (!nisWrap || !nisInput) return;
-
-  const saved = getSavedGlobalLogin();
-  if (saved && saved.nis) {
-    nisWrap.classList.add('hidden');
-    nisInput.required = false;
-    nisInput.value = saved.nis;
-    if (hintBox && hintText) {
-      hintText.textContent = saved.nis;
-      hintBox.classList.remove('hidden');
-      hintBox.classList.add('flex');
-    }
-  } else {
-    nisWrap.classList.remove('hidden');
-    nisInput.required = true;
-    if (hintBox) {
-      hintBox.classList.add('hidden');
-      hintBox.classList.remove('flex');
-    }
-  }
+  const wrap = document.getElementById('loginNisFieldWrap');
+  if (wrap) wrap.classList.remove('hidden');
 }
 
 function isDeviceBiometricReady() {
@@ -3152,112 +3145,46 @@ function mapSupabaseSantriRow(row) {
 }
 
 async function fetchAllSantriSources() {
-  if (!supabaseClient) return [];
-  try {
-    const { data, error } = await supabaseClient.from('santri').select('*');
-    if (error || !Array.isArray(data)) return [];
-    return data.map(mapSupabaseSantriRow);
-  } catch (e) { return []; }
+  // Data santri tidak lagi dibaca secara massal dari browser.
+  return [];
 }
 
 async function fetchDompetAndMutasiByNis(nisStr) {
-  const cleanNis = String(nisStr || '').trim();
-  const fallbackDompet = { nis: cleanNis, saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
-  if (!supabaseClient || !cleanNis) return { dompet: fallbackDompet, mutasi: [] };
-  let dompetObj = { ...fallbackDompet };
-  let mutasiArr = [];
-  try {
-    const { data: dRow } = await supabaseClient.from('bittoqoh_dompet').select('nis, saldo, "totalTopUp", "totalKeluar", no_wali, updated_at').ilike('nis', cleanNis).maybeSingle();
-    if (dRow) {
-      dompetObj = {
-        nis: String(dRow.nis || cleanNis).trim(),
-        saldo: Number(dRow.saldo || 0),
-        totalTopUp: Number(dRow.totalTopUp || 0),
-        totalKeluar: Number(dRow.totalKeluar || 0),
-        no_wali: String(dRow.no_wali || ''),
-        updated_at: dRow.updated_at || null
-      };
-      dompetObj.__found = true;
-    }
-  } catch (e) {}
-  try {
-    const { data: mRows } = await supabaseClient.from('bittoqoh_mutasi').select('id, nis, jenis, nominal, keterangan, created_at').ilike('nis', cleanNis).order('created_at', { ascending: false });
-    if (Array.isArray(mRows)) mutasiArr = mRows.filter(m => String(m.nis || '').trim().toLowerCase() === cleanNis.toLowerCase());
-  } catch (e) {}
-  return { dompet: dompetObj, mutasi: mutasiArr, dompetFound: Boolean(dompetObj.__found) };
+  const data = await fetchWaliSantriData(nisStr);
+  const dompet = data.dompet || { nis: nisStr, saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
+  return { dompet, mutasi: Array.isArray(data.mutasi) ? data.mutasi : [], dompetFound: true };
 }
 
-async function loadSantriSubData(santri, rpcPayload = null) {
-  const santriIdStr = String(santri.id || '');
-  const nisStr = String(santri.nis || '').trim();
-  let tagihanList = [], pembayaranList = [], raportList = [], riwayatList = [], informasiList = [], mapelMap = {};
+function mapWaliDataSantri(row) {
+  const base = mapSupabaseSantriRow(row || {});
+  base.id = String(row?.id || base.id || '');
+  base.nis = String(row?.nis || base.nis || '').trim();
+  base.nama = String(row?.nama || base.nama || '').trim();
+  base.kamar = String(row?.kamar || base.kamar || '').trim();
+  base.kelas = String(row?.kelas || base.kelas || '').trim();
+  base.namaWali = String(row?.wali || base.namaWali || '').trim();
+  base.statusKamar = row?.aktif === false ? 'Nonaktif' : String(row?.status_kamar || base.statusKamar || 'Aktif');
+  return base;
+}
 
-  if (supabaseClient) {
-    try {
-      const { data } = await supabaseClient.from('tagihan').select('*');
-      if (Array.isArray(data)) tagihanList = data.filter(t => String(t.santri_id || t.santriId || '') === santriIdStr || (nisStr && String(t.nis || '').trim() === nisStr));
-    } catch (e) {}
-    try {
-      const { data } = await supabaseClient.from('pembayaran').select('*');
-      if (Array.isArray(data)) pembayaranList = data.filter(p => String(p.santri_id || p.santriId || '') === santriIdStr || (nisStr && String(p.nis || '').trim() === nisStr));
-    } catch (e) {}
-    try {
-      const { data } = await supabaseClient.from('raport').select('*');
-      if (Array.isArray(data)) raportList = data.filter(r => String(r.santri_id || r.santriId || '') === santriIdStr || (nisStr && String(r.nis || '').trim() === nisStr));
-    } catch (e) {}
-    try {
-      const { data } = await supabaseClient.from('riwayat_santri').select('*');
-      if (Array.isArray(data)) riwayatList = data.filter(rw => String(rw.santri_id || rw.santriId || '') === santriIdStr || (nisStr && String(rw.nis || '').trim() === nisStr));
-    } catch (e) {}
-    try {
-      const { data } = await supabaseClient.from('papan_informasi').select('*');
-      if (Array.isArray(data)) {
-        informasiList = data.map(row => ({
-          id: String(row.id),
-          targetMode: String(row.target_mode || row.targetMode || (row.nis ? 'nis' : 'all')).toLowerCase(),
-          nis: String(row.nis || '').trim(),
-          judul: String(row.judul || '').trim(),
-          isi: String(row.isi || row.keterangan || '').trim(),
-          tanggal: String(row.tanggal || row.created_at || new Date().toLocaleDateString('id-ID')).trim()
-        }));
-      }
-    } catch (e) {}
-    try {
-      const { data } = await supabaseClient.from('mapel_kelas').select('*');
-      if (Array.isArray(data)) {
-        data.forEach(m => {
-          const kls = String(m.kelas || m.nama_kelas || 'Umum');
-          let listMapel = [];
-          if (Array.isArray(m.mapel)) listMapel = m.mapel;
-          else if (Array.isArray(m.daftar_mapel)) listMapel = m.daftar_mapel;
-          else if (typeof m.mapel === 'string') {
-            try { listMapel = JSON.parse(m.mapel); } catch (e) { listMapel = m.mapel.split(',').map(x => x.trim()).filter(Boolean); }
-          }
-          mapelMap[kls] = listMapel;
-        });
-      }
-    } catch (e) {}
-  }
-
-  let dompetData = { nis: nisStr, saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
-  let mutasiData = [];
-  if (rpcPayload && typeof rpcPayload === 'object') {
-    if (rpcPayload.dompet) {
-      dompetData = {
-        nis: String(rpcPayload.dompet.nis || nisStr).trim(),
-        saldo: Number(rpcPayload.dompet.saldo || 0),
-        totalTopUp: Number(rpcPayload.dompet.totalTopUp || 0),
-        totalKeluar: Number(rpcPayload.dompet.totalKeluar || 0),
-        no_wali: String(rpcPayload.dompet.no_wali || ''),
-        updated_at: rpcPayload.dompet.updated_at || null
-      };
-    }
-    if (Array.isArray(rpcPayload.mutasi)) mutasiData = rpcPayload.mutasi.filter(m => String(m.nis || nisStr).trim().toLowerCase() === nisStr.toLowerCase());
-  } else {
-    const fetched = await fetchDompetAndMutasiByNis(nisStr);
-    dompetData = fetched.dompet;
-    mutasiData = fetched.mutasi;
-  }
+async function loadSantriSubData(santri, dataPayload = null) {
+  const nisStr = String(santri?.nis || '').trim();
+  const payload = dataPayload || await fetchWaliSantriData(nisStr);
+  const dompetData = payload.dompet || { nis: nisStr, saldo: 0, totalTopUp: 0, totalKeluar: 0, no_wali: '', updated_at: null };
+  const mutasiData = Array.isArray(payload.mutasi) ? payload.mutasi : [];
+  const tagihanList = Array.isArray(payload.tagihan) ? payload.tagihan : [];
+  const pembayaranList = Array.isArray(payload.pembayaran) ? payload.pembayaran : [];
+  const raportList = Array.isArray(payload.raport) ? payload.raport : [];
+  const riwayatList = Array.isArray(payload.riwayat) ? payload.riwayat : [];
+  const informasiList = (Array.isArray(payload.informasi) ? payload.informasi : []).map(row => ({
+    id: String(row.id || ''),
+    targetMode: String(row.target_mode || row.targetMode || (row.nis ? 'nis' : 'all')).toLowerCase(),
+    nis: String(row.nis || '').trim(),
+    judul: String(row.judul || '').trim(),
+    isi: String(row.isi || row.keterangan || '').trim(),
+    tanggal: String(row.tanggal || row.created_at || new Date().toLocaleDateString('id-ID')).trim()
+  }));
+  const mapelMap = payload.mapel && typeof payload.mapel === 'object' ? payload.mapel : {};
 
   state.sayaPrefs = loadSantriLocalPrefs(nisStr);
   state.hideSaldo = true;
@@ -3272,27 +3199,14 @@ async function loadSantriSubData(santri, rpcPayload = null) {
   state.mapelKelas = mapelMap;
 
   saveIntipSnapshotToStorage({
-    enabled: Boolean(state.sayaPrefs.intipSaldoAktif),
-    nis: nisStr,
-    nama: santri.nama || '-',
-    saldo: Number(dompetData?.saldo ?? 0),
-    totalTopUp: Number(dompetData?.totalTopUp ?? 0),
-    totalKeluar: Number(dompetData?.totalKeluar ?? 0),
-    updated_at: dompetData?.updated_at ?? null,
-    mutasi: mutasiData || []
+    enabled: Boolean(state.sayaPrefs.intipSaldoAktif), nis: nisStr,
+    nama: santri.nama || '-', saldo: Number(dompetData?.saldo ?? 0),
+    totalTopUp: Number(dompetData?.totalTopUp ?? 0), totalKeluar: Number(dompetData?.totalKeluar ?? 0),
+    updated_at: dompetData?.updated_at ?? null, mutasi: mutasiData
   });
   try {
-    if (nisStr) {
-      localStorage.setItem(
-        `alin_wali_dompet_v1_${nisStr.toLowerCase()}`,
-        JSON.stringify({
-          nis: nisStr,
-          nama: santri.nama || '-',
-          saldo: Number(dompetData?.saldo || 0)
-        })
-      );
-    }
-  } catch (e) {}
+    if (nisStr) localStorage.setItem(`alin_wali_dompet_v1_${nisStr.toLowerCase()}`, JSON.stringify({ nis: nisStr, nama: santri.nama || '-', saldo: Number(dompetData?.saldo || 0) }));
+  } catch (_) {}
 }
 
 function refreshIcons() {
@@ -4811,25 +4725,15 @@ async function handleWaliLoginSubmit(e) {
   e.preventDefault();
   if (state.isLoading) return;
 
-  const savedLogin = getSavedGlobalLogin();
-  const nisInputEl = document.getElementById('loginNis');
-  const nisRaw = (savedLogin?.nis || nisInputEl?.value || '').trim();
-  const nisInput = nisRaw.toLowerCase();
-  const tglInputDigits = (document.getElementById('loginTglLahir').value || '').replace(/\D/g, '');
-
-  if (!nisInput || tglInputDigits.length !== 8) {
-    setLoginError('Masukkan NIS dan Tanggal Lahir 8 digit (contoh: 18062006).');
-    return;
-  }
+  const phone = String(document.getElementById('loginPhone')?.value || '').trim();
+  const password = String(document.getElementById('loginPassword')?.value || '');
+  if (!phone || !password) { setLoginError('Masukkan nomor HP dan password akun wali.'); return; }
 
   state.isLoading = true;
   setLoginError('');
   const btn = document.getElementById('loginSubmitBtn');
   if (btn) btn.disabled = true;
-
   const loader = document.getElementById('loadingBackdropOverlay');
-
-  // Urutan sama dengan BTQ: keyboard turun, lalu loading muncul.
   const loginSheet = document.getElementById('modalLoginForm');
   document.activeElement?.blur();
   document.documentElement.style.setProperty('--keyboard-lift', '0px');
@@ -4840,63 +4744,54 @@ async function handleWaliLoginSubmit(e) {
     loader?.classList.add('is-active');
   }, 450);
 
-  let found = null;
-  let rpcPayload = null;
+  let issuedToken = '';
+  try {
+    const auth = await callWaliFunction(WALI_AUTH_URL, { action: 'login', phone, password });
+    if (!auth.success || !auth.token) throw new Error('Login tidak menghasilkan sesi yang valid.');
+    issuedToken = auth.token;
+    const nisList = Array.isArray(auth.santri_nis) ? auth.santri_nis.map(x => String(x).trim()).filter(Boolean) : [];
+    saveWaliSession(auth.token, auth.expires_at, nisList);
 
-  if (supabaseClient) {
-    try {
-      const { data: rpcData, error: rpcError } = await supabaseClient.rpc('wali_login_mutasi', { p_nis: nisRaw, p_ttl: tglInputDigits });
-      if (!rpcError && rpcData && rpcData.ok && rpcData.santri) {
-        rpcPayload = rpcData;
-        const allPool = await fetchAllSantriSources();
-        const extraFromPool = allPool.find(x => String(x.nis || '').trim().toLowerCase() === nisInput);
-        found = {
-          ...(extraFromPool || {}),
-          id: String(rpcData.santri.id || extraFromPool?.id || ''),
-          nis: String(rpcData.santri.nis || nisRaw).trim(),
-          nama: String(rpcData.santri.nama || extraFromPool?.nama || '').trim(),
-          kamar: String(rpcData.santri.kamar || extraFromPool?.kamar || '').trim(),
-          kelas: String(rpcData.santri.kelas || extraFromPool?.kelas || '').trim(),
-          namaWali: String(rpcData.santri.wali || extraFromPool?.namaWali || '').trim(),
-          statusKamar: rpcData.santri.aktif === false ? 'Nonaktif' : (extraFromPool?.statusKamar || 'Aktif')
-        };
-      }
-    } catch (err) {}
-  }
+    if (!nisList.length) {
+      throw new Error('Akun berhasil login, tetapi belum terhubung dengan data santri. Hubungi admin untuk verifikasi relasi wali-santri.');
+    }
 
-  if (!found) {
-    const pool = await fetchAllSantriSources();
-    found = pool.find(s => String(s.nis || '').trim().toLowerCase() === nisInput && getSantriBirthKey(s) === tglInputDigits);
-  }
+    const nis = nisList[0];
+    const payload = await fetchWaliSantriData(nis);
+    if (!payload.success || !payload.santri) throw new Error('Data santri tidak berhasil dimuat.');
+    const found = mapWaliDataSantri(payload.santri);
+    state.activeSantri = found;
+    await loadSantriSubData(found, payload);
 
-  if (!found) {
+    const minimumLoadingMs = 4450;
+    const elapsedLoadingMs = performance.now() - loadingStartedAt;
+    const remainingLoadingMs = Math.max(0, minimumLoadingMs - elapsedLoadingMs);
+    if (remainingLoadingMs > 0) await new Promise(resolve => setTimeout(resolve, remainingLoadingMs));
+
     clearTimeout(tampil);
+    await playStackSlideToDashboard();
+  } catch (err) {
+    clearTimeout(tampil);
+    if (issuedToken) {
+      try { await callWaliFunction(WALI_AUTH_URL, { action: 'logout', token: issuedToken }); } catch (_) {}
+    }
+    clearWaliSession();
     if (loader) loader.classList.remove('is-active', 'is-fading');
     if (loginSheet) loginSheet.classList.remove('is-loading-compact');
-    if (btn) btn.disabled = false;
+    setLoginError(err?.message || 'Login gagal. Silakan coba lagi.');
+  } finally {
     state.isLoading = false;
-    setLoginError('NIS atau Tanggal Lahir (DDMMYYYY) tidak cocok dengan data santri.');
-    return;
+    if (btn) btn.disabled = false;
   }
-
-  state.activeSantri = found;
-  await loadSantriSubData(found, rpcPayload);
-
-  // Lama loading sama dengan BTQ.
-  const minimumLoadingMs = 4450;
-  const elapsedLoadingMs = performance.now() - loadingStartedAt;
-  const remainingLoadingMs = Math.max(0, minimumLoadingMs - elapsedLoadingMs);
-  if (remainingLoadingMs > 0) {
-    await new Promise(resolve => setTimeout(resolve, remainingLoadingMs));
-  }
-
-  clearTimeout(tampil);
-  await playStackSlideToDashboard();
-  state.isLoading = false;
-  if (btn) btn.disabled = false;
 }
 
-function logoutWali() {
+async function logoutWali() {
+  const tokenToRevoke = waliSessionToken;
+  if (tokenToRevoke) {
+    try { await callWaliFunction(WALI_AUTH_URL, { action: 'logout', token: tokenToRevoke }); }
+    catch (err) { console.warn('Logout server-side tidak terkonfirmasi.'); }
+  }
+  clearWaliSession();
   stopInfoAutoSwipeTimer();
   closeDashboardSlideModuleImmediate();
   closeAllSubSlideLayersImmediate();
@@ -4949,16 +4844,18 @@ async function refreshSantriData() {
   const prevHideSaldo = state.hideSaldo;
   const loader = document.getElementById('loadingBackdropOverlay');
   if (loader) loader.classList.add('is-active');
-  const pool = await fetchAllSantriSources();
-  const updated = pool.find(s => String(s.nis).toLowerCase() === String(state.activeSantri.nis).toLowerCase());
-  if (updated) state.activeSantri = updated;
-  await loadSantriSubData(state.activeSantri);
-  state.hideSaldo = prevHideSaldo;
-  renderCurrentModule();
-  if (state.slideModuleKey) {
-    refreshDashSlideModule(state.slideModuleKey);
+  try {
+    const payload = await fetchWaliSantriData(state.activeSantri.nis);
+    if (payload?.santri) state.activeSantri = mapWaliDataSantri(payload.santri);
+    await loadSantriSubData(state.activeSantri, payload);
+    state.hideSaldo = prevHideSaldo;
+    renderCurrentModule();
+    if (state.slideModuleKey) refreshDashSlideModule(state.slideModuleKey);
+  } catch (err) {
+    setLoginError(err?.message || 'Gagal memperbarui data.');
+  } finally {
+    if (loader) setTimeout(() => loader.classList.remove('is-active'), SKELETON_FADE_MS);
   }
-  if (loader) setTimeout(() => loader.classList.remove('is-active'), SKELETON_FADE_MS);
 }
 
 function applySessionShell() {
@@ -6596,27 +6493,26 @@ openDashboardSlideModule=(function(asli){return function(key){
 
 /* Layout dashboard disiapkan di bawah slide overlay; tidak ada pemadaman animasi global. */
 
-/* alur isian NIS -> tanggal lahir */
-document.addEventListener('DOMContentLoaded',()=>{
-  const nis=document.getElementById('loginNis'), tgl=document.getElementById('loginTglLahir');
-  if(!nis||!tgl) return;
-  nis.setAttribute('enterkeyhint','next'); tgl.setAttribute('enterkeyhint','go'); tgl.setAttribute('inputmode','numeric');
-  nis.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tgl.focus();}});
-  const info=document.createElement('p'); info.className='petunjuk-tgl';
-  const tulis=()=>info.textContent=`Tanggal, bulan, tahun tanpa spasi (contoh 18062006): ${tgl.value.length}/8`;
-  tgl.addEventListener('input',tulis); tulis();
-  tgl.parentElement.insertAdjacentElement('afterend',info);
+/* Alur fokus login wali: nomor HP -> password. */
+document.addEventListener('DOMContentLoaded', () => {
+  const phone = document.getElementById('loginPhone');
+  const password = document.getElementById('loginPassword');
+  phone?.setAttribute('enterkeyhint', 'next');
+  password?.setAttribute('enterkeyhint', 'go');
+  phone?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); password?.focus(); }
+  });
 });
-openModal=(function(asli){return function(id){
-  const target=document.getElementById(id);
-  if(target) target.classList.remove('is-transition-fading');
+openModal = (function(asli) { return function(id) {
+  const target = document.getElementById(id);
+  if (target) target.classList.remove('is-transition-fading');
   asli(id);
-  if(id==='modalLoginForm') setTimeout(()=>{
-    const nis=document.getElementById('loginNis');
-    const el=nis&&nis.offsetParent&&!nis.value?nis:document.getElementById('loginTglLahir');
-    el?.focus({preventScroll:true});
-  },460);
-};})(openModal);
+  if (id === 'modalLoginForm') setTimeout(() => {
+    const phone = document.getElementById('loginPhone');
+    const password = document.getElementById('loginPassword');
+    (phone && !phone.value ? phone : password)?.focus({ preventScroll: true });
+  }, 460);
+}; })(openModal);
 
 /* panel login naik mengikuti keyboard */
 function angkatPanel(){
@@ -6712,13 +6608,14 @@ document.addEventListener('DOMContentLoaded', () => {
   playAppOpenSplash();
   syncDashboardTopBadge();
   syncLoginFormSavedUserState();
-
-  const tglInput = document.getElementById('loginTglLahir');
-  if (tglInput) {
-    tglInput.addEventListener('input', (e) => {
-      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
-    });
-  }
+  try { localStorage.removeItem(GLOBAL_LOGIN_KEY); } catch (_) {}
+  const passToggle = document.getElementById('toggleWaliPassword');
+  passToggle?.addEventListener('click', () => {
+    const input = document.getElementById('loginPassword');
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    passToggle.textContent = input.type === 'password' ? 'Lihat' : 'Sembunyi';
+  });
 
   const snapInit = loadIntipSnapshotFromStorage();
   const initialNis = getSavedGlobalLogin()?.nis || snapInit?.nis || '';
@@ -6728,6 +6625,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applySessionShell();
   renderCurrentModule();
+
+  (async () => {
+    try {
+      const raw = sessionStorage.getItem(WALI_SESSION_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved?.token) { clearWaliSession(); return; }
+      const verified = await callWaliFunction(WALI_AUTH_URL, { action: 'verify', token: saved.token });
+      saveWaliSession(saved.token, verified.expires_at, verified.santri_nis || []);
+      const nis = waliSessionNis[0];
+      if (!nis) { clearWaliSession(); return; }
+      const payload = await fetchWaliSantriData(nis);
+      if (!payload?.santri) { clearWaliSession(); return; }
+      state.activeSantri = mapWaliDataSantri(payload.santri);
+      await loadSantriSubData(state.activeSantri, payload);
+      applySessionShell();
+      renderCurrentModule();
+    } catch (_) { clearWaliSession(); }
+  })();
 });
 </script>
 
