@@ -4716,9 +4716,19 @@ function startPageSweep(targetKey) {
 }
 
 /* ==================== LOGIN -> DASHBOARD ==================== */
-function playStackSlideToDashboard() {
+async function playStackSlideToDashboard() {
   const loader = document.getElementById('loadingBackdropOverlay');
-  return geserMasukDasbor(() => {
+  const sheet = document.getElementById('modalLoginForm');
+
+  // Selesaikan animasi keluar pop-up dan backdrop SEBELUM snapshot/dashboard dibuat.
+  // Ini mencegah salinan halaman login membawa overlay gelap ke atas dashboard.
+  sheet?.classList.add('is-transition-fading');
+  loader?.classList.remove('is-active');
+  loader?.classList.add('is-fading');
+
+  await new Promise(resolve => setTimeout(resolve, 320));
+
+  await geserMasukDasbor(() => {
     state.currentPage = 'dashboard';
     state.slideModuleKey = null;
     state.infoSlideIndex = 0;
@@ -4728,12 +4738,13 @@ function playStackSlideToDashboard() {
     applySessionShell();
     renderCurrentModule();
   }, () => {
-    const sheet = document.getElementById('modalLoginForm');
-    sheet.style.display = 'none';
-    closeModal('modalLoginForm', true);
-    sheet.classList.remove('is-loading-compact');
-    loader.classList.remove('is-active', 'is-fading');
-    requestAnimationFrame(() => { sheet.style.display = ''; });
+    if (sheet) {
+      sheet.style.display = 'none';
+      closeModal('modalLoginForm', true);
+      sheet.classList.remove('is-loading-compact', 'is-transition-fading');
+      requestAnimationFrame(() => { sheet.style.display = ''; });
+    }
+    loader?.classList.remove('is-active', 'is-fading');
   });
 }
 
