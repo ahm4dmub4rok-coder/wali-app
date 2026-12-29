@@ -1729,6 +1729,34 @@ body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
   will-change:auto!important;
 }
 #appShell.ghost-halaman *,#appShell.baru-masuk *{animation:none!important;transition:none!important}
+
+/* Kunci layout salinan halaman login selama dashboard masuk.
+   Body utama berubah ke mode dashboard, tetapi latar login harus tetap
+   mempertahankan ukuran dan posisi seperti sebelum tombol MASUK ditekan. */
+#appShell.ghost-halaman #smoothScrollRoot{
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  padding-bottom:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  scroll-behavior:auto!important;
+}
+#appShell.ghost-halaman #moduleContainer{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+#appShell.ghost-halaman #moduleContainer>section{
+  flex:1 1 auto!important;
+  min-height:0!important;
+}
+#appShell.ghost-halaman{
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
 [onclick^="openPusatBantuanSlide"]{color:#006B3B!important}
 [onclick^="openPusatBantuanSlide"] svg [stroke]{stroke:#006B3B}
 [onclick^="openPusatBantuanSlide"] svg rect{fill:#006B3B}
