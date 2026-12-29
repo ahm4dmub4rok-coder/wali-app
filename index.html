@@ -98,7 +98,7 @@ tailwind.config = {
 }
 
 .login-intip-backdrop.is-closing .login-intip-stack {
-  transform: rotateX(-68deg) scale(0.92);
+  transform: rotateX(0deg) scale(0.965) translateY(3px);
   opacity: 0;
 }
 
@@ -4246,7 +4246,7 @@ async function openLoginIntipSaldoOverlay() {
       state.dompet = fresh.dompet;
       state.mutasiSaldo = fresh.mutasi;
       saveIntipSnapshotToStorage({
-        enabled: true,
+        enabled: hasSavedIntipSaldoEnabled(),
         nis: nisAktif,
         nama: state.activeSantri?.nama || snap.nama || '-',
         saldo: fresh.dompet?.saldo ?? 0,
@@ -4272,7 +4272,7 @@ function closeLoginIntipSaldoOverlay() {
   loginIntipCloseTimer = setTimeout(() => {
     overlay.classList.remove('is-closing');
     loginIntipCloseTimer = null;
-  }, 560);
+  }, 420);
 }
 
 function buildIntipSaldoPageHtml() {
