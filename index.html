@@ -1766,6 +1766,47 @@ body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
 #modalLoginForm.is-loading-compact .login-help-row{display:block!important;max-height:0;opacity:0;margin-top:0!important;padding-top:0!important}
 #modalLoginForm.is-loading-compact .modal-sheet-panel{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
 </style>
+<style id="inaroh-assistant-styles">
+
+/* ===== INAROH SMART ASSISTANT: tambahan terisolasi, tidak mengubah layout modul ===== */
+#inarohAssistantLauncher{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:310;display:none;align-items:center;gap:9px;padding:10px 14px 10px 10px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:linear-gradient(135deg,#087A43,#00A45B);color:#fff;box-shadow:0 8px 26px rgba(0,90,48,.25);font:500 12px/1.2 inherit;}
+#inarohAssistantLauncher.is-visible{display:inline-flex;animation:inaAssistantPop .42s cubic-bezier(.32,.72,0,1) both}
+#inarohAssistantLauncher .ina-launch-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.3)}
+#inarohAssistantLauncher .ina-online-dot{width:7px;height:7px;border-radius:50%;background:#8BFFB9;display:inline-block;box-shadow:0 0 0 3px rgba(139,255,185,.16);animation:inaOnlinePulse 1.6s ease-in-out infinite}
+#inarohAssistantOverlay{position:fixed;inset:0;z-index:500;display:none;align-items:flex-end;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:rgba(9,25,17,.34);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#inarohAssistantOverlay.is-open{display:flex;animation:inaOverlayIn .2s ease both}
+#inarohAssistantPanel{width:100%;height:min( min(790px, calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))), 94dvh);max-width:560px;display:flex;flex-direction:column;overflow:hidden;background:#F5F8F6;border-radius:24px 24px 0 0;box-shadow:0 -12px 45px rgba(0,0,0,.16);transform:translateY(18px);animation:inaPanelIn .38s cubic-bezier(.32,.72,0,1) forwards}
+#inarohAssistantOverlay.is-open #inarohAssistantPanel{transform:translateY(0)}
+.ina-assistant-header{position:relative;flex:none;padding:15px 18px 14px;background:linear-gradient(135deg,#087A43,#009B55);color:#fff}
+.ina-assistant-header-title{text-align:center;font-size:14px;font-weight:600;letter-spacing:.01em}
+.ina-assistant-header-sub{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;font-size:10px;color:rgba(255,255,255,.86)}
+.ina-assistant-close{position:absolute;right:14px;top:13px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+#inaAssistantMessages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:17px 14px 20px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.ina-chat-row{display:flex;width:100%;animation:inaMessageIn .24s ease both}
+.ina-chat-row.user{justify-content:flex-end}.ina-chat-row.assistant{justify-content:flex-start}
+.ina-chat-bubble{max-width:86%;padding:11px 13px;border-radius:17px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px rgba(15,23,42,.045)}
+.ina-chat-row.assistant .ina-chat-bubble{background:#fff;color:#26352D;border:1px solid #E7EEE9;border-top-left-radius:6px}
+.ina-chat-row.user .ina-chat-bubble{background:#078B4C;color:#fff;border-top-right-radius:6px}
+.ina-chat-meta{font-size:9px;color:#8A9890;margin:0 4px 3px}
+.ina-chat-choice{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ina-chat-choice button{border:1px solid #B9DDC8;background:#fff;color:#087A43;border-radius:12px;padding:9px 11px;font-size:11px;text-align:left}
+.ina-chat-typing{display:inline-flex;align-items:center;gap:4px;padding:12px 14px;background:#fff;border:1px solid #E7EEE9;border-radius:16px 16px 16px 5px}
+.ina-chat-typing i{width:5px;height:5px;border-radius:50%;background:#0A9B59;animation:inaTyping .9s ease-in-out infinite}.ina-chat-typing i:nth-child(2){animation-delay:.14s}.ina-chat-typing i:nth-child(3){animation-delay:.28s}
+.ina-assistant-composer{flex:none;padding:10px 12px calc(11px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #E8EEE9}
+.ina-assistant-form{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 13px;border:1px solid #DCE8DF;border-radius:18px;background:#F8FAF8}
+#inaAssistantInput{flex:1;min-width:0;max-height:100px;resize:none;border:0;outline:0;background:transparent;padding:7px 0;color:#24352B;font-size:13px;line-height:1.4}
+#inaAssistantSend{width:38px;height:38px;flex:none;display:grid;place-items:center;border:0;border-radius:13px;background:#078B4C;color:#fff}#inaAssistantSend:disabled{opacity:.45}
+.ina-assistant-note{text-align:center;font-size:9px;color:#98A49C;padding-top:7px}
+@keyframes inaAssistantPop{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes inaOnlinePulse{50%{opacity:.45;box-shadow:0 0 0 5px rgba(139,255,185,.08)}}
+@keyframes inaOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes inaPanelIn{to{transform:translateY(0)}}
+@keyframes inaMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes inaTyping{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@media(min-width:600px){#inarohAssistantOverlay{align-items:center;padding:20px}#inarohAssistantPanel{height:min(760px,88dvh);border-radius:24px}#inarohAssistantLauncher{right:24px;bottom:24px}}
+@media(prefers-reduced-motion:reduce){#inarohAssistantLauncher,#inarohAssistantOverlay,#inarohAssistantPanel,.ina-chat-row,.ina-chat-typing i{animation:none!important;transition:none!important}}
+
+</style>
 </head>
 <body class="is-login-mode antialiased">
 
@@ -1850,6 +1891,32 @@ body::after{bottom:0;top:auto;height:env(safe-area-inset-bottom,0px)}
     <div id="bottomNavGrid" class="nav-slider-track"></div>
   </nav>
 
+</div>
+
+
+<!-- INAROH SMART ASSISTANT: UI mandiri; tidak mengubah komponen halaman lain -->
+<button id="inarohAssistantLauncher" type="button" onclick="openInarohAssistant()" aria-label="Buka Inaroh Smart Asisten">
+  <span class="ina-launch-icon" aria-hidden="true"><i data-lucide="sparkles" style="width:19px;height:19px"></i></span>
+  <span style="display:flex;flex-direction:column;align-items:flex-start;gap:3px"><span>Inaroh Smart Asisten</span><span style="display:flex;align-items:center;gap:6px;font-size:9px;font-weight:400"><i class="ina-online-dot"></i> ONLINE</span></span>
+</button>
+<div id="inarohAssistantOverlay" aria-hidden="true" onclick="if(event.target===this) closeInarohAssistant()">
+  <section id="inarohAssistantPanel" role="dialog" aria-modal="true" aria-label="Inaroh Smart Asisten">
+    <header class="ina-assistant-header">
+      <button type="button" class="ina-assistant-close" onclick="closeInarohAssistant()" aria-label="Tutup asisten"><i data-lucide="x" style="width:19px;height:19px"></i></button>
+      <div class="ina-assistant-header-title">Inaroh Smart Asisten</div>
+      <div class="ina-assistant-header-sub"><i class="ina-online-dot"></i><span id="inaAssistantModeLabel">Asisten informasi umum</span></div>
+    </header>
+    <div id="inaAssistantMessages" aria-live="polite">
+      <div class="ina-chat-row assistant"><div class="ina-chat-bubble">Assalamu’alaikum! Saya Inaroh Smart Asisten. Ada yang bisa saya bantu?</div></div>
+    </div>
+    <div class="ina-assistant-composer">
+      <form class="ina-assistant-form" onsubmit="sendInarohAssistantMessage(event)">
+        <textarea id="inaAssistantInput" rows="1" maxlength="2000" placeholder="Tulis pertanyaan..." aria-label="Tulis pertanyaan"></textarea>
+        <button id="inaAssistantSend" type="submit" aria-label="Kirim pesan"><i data-lucide="arrow-up" style="width:19px;height:19px"></i></button>
+      </form>
+      <div class="ina-assistant-note">Jawaban AI dapat keliru. Konfirmasi informasi resmi kepada pengurus.</div>
+    </div>
+  </section>
 </div>
 
 <!-- LAYER SLIDE MODUL DASHBOARD -->
@@ -2189,6 +2256,177 @@ async function fetchWaliSantriData(nis) {
   if (!waliSessionToken) throw new Error('Sesi wali tidak ditemukan. Silakan login kembali.');
   return await callWaliFunction(WALI_DATA_URL, { action: 'data', token: waliSessionToken, santri_nis: String(nis || '') });
 }
+
+
+/* ==================== INAROH SMART ASSISTANT ==================== */
+const INAROH_ASSISTANT_URL = `${SUPABASE_URL}/functions/v1/inaroh-assistant`;
+let inaAssistantHistory = [];
+let inaAssistantBusy = false;
+let inaAssistantPendingQuestion = '';
+let inaAssistantSelectedNis = '';
+
+function updateInarohAssistantLauncher(){
+  const button=document.getElementById('inarohAssistantLauncher');
+  if(!button) return;
+  const visible=!state.activeSantri || state.currentPage==='profil';
+  button.classList.toggle('is-visible',!!visible);
+  if(!visible) closeInarohAssistant();
+  refreshIcons();
+}
+
+function openInarohAssistant(){
+  const overlay=document.getElementById('inarohAssistantOverlay');
+  const input=document.getElementById('inaAssistantInput');
+  if(!overlay) return;
+  const guardian=!!state.activeSantri;
+  const label=document.getElementById('inaAssistantModeLabel');
+  if(label) label.textContent=guardian?'Mode wali santri':'Asisten informasi umum';
+  if(guardian){
+    inaAssistantSelectedNis=waliSessionNis.length===1?waliSessionNis[0]:'';
+  }else{
+    inaAssistantSelectedNis='';
+  }
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>input?.focus({preventScroll:true}));
+  refreshIcons();
+}
+
+function closeInarohAssistant(){
+  const overlay=document.getElementById('inarohAssistantOverlay');
+  if(!overlay) return;
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+}
+
+function addInarohChatMessage(role,text){
+  const list=document.getElementById('inaAssistantMessages');
+  if(!list) return;
+  const row=document.createElement('div');
+  row.className=`ina-chat-row ${role==='user'?'user':'assistant'}`;
+  const bubble=document.createElement('div');
+  bubble.className='ina-chat-bubble';
+  bubble.textContent=String(text||'');
+  row.appendChild(bubble);
+  list.appendChild(row);
+  list.scrollTop=list.scrollHeight;
+}
+
+function showInarohTyping(){
+  const list=document.getElementById('inaAssistantMessages');
+  if(!list) return null;
+  const row=document.createElement('div');
+  row.className='ina-chat-row assistant';
+  row.id='inaAssistantTyping';
+  row.innerHTML='<div class="ina-chat-typing" aria-label="AI sedang mengetik"><i></i><i></i><i></i></div>';
+  list.appendChild(row);
+  list.scrollTop=list.scrollHeight;
+  return row;
+}
+
+function showInarohChildChoices(children){
+  const list=document.getElementById('inaAssistantMessages');
+  if(!list) return;
+  const row=document.createElement('div');
+  row.className='ina-chat-row assistant';
+  const bubble=document.createElement('div');
+  bubble.className='ina-chat-bubble';
+  bubble.textContent='Akun ini terhubung dengan beberapa santri. Pilih nama anak yang ingin dibahas:';
+  const choices=document.createElement('div');
+  choices.className='ina-chat-choice';
+  (Array.isArray(children)?children:[]).forEach(child=>{
+    const nis=String(child.nis||'');
+    if(!waliSessionNis.includes(nis)) return;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.textContent=String(child.nama||'Santri')+(child.kelas?` · ${child.kelas}`:'');
+    btn.addEventListener('click',()=>{
+      inaAssistantSelectedNis=nis;
+      addInarohChatMessage('user',`Saya ingin membahas ${String(child.nama||'anak saya')}.`);
+      const question=inaAssistantPendingQuestion;
+      inaAssistantPendingQuestion='';
+      if(question) requestInarohAssistant(question,true);
+    });
+    choices.appendChild(btn);
+  });
+  bubble.appendChild(choices);
+  row.appendChild(bubble);
+  list.appendChild(row);
+  list.scrollTop=list.scrollHeight;
+}
+
+async function requestInarohAssistant(message,skipUserBubble=false){
+  if(inaAssistantBusy) return;
+  const guardian=!!state.activeSantri;
+  if(guardian&&!waliSessionToken){
+    addInarohChatMessage('assistant','Sesi wali tidak ditemukan. Silakan login kembali.');
+    return;
+  }
+  inaAssistantBusy=true;
+  const send=document.getElementById('inaAssistantSend');
+  if(send) send.disabled=true;
+  if(!skipUserBubble) addInarohChatMessage('user',message);
+  const typing=showInarohTyping();
+  try{
+    const payload={
+      mode:guardian?'guardian':'general',
+      message,
+      history:inaAssistantHistory.slice(-8)
+    };
+    if(guardian){
+      payload.token=waliSessionToken;
+      if(inaAssistantSelectedNis) payload.santri_nis=inaAssistantSelectedNis;
+    }
+    const response=await fetch(INAROH_ASSISTANT_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+      body:JSON.stringify(payload)
+    });
+    let data={};
+    try{data=await response.json();}catch(_){ }
+    typing?.remove();
+    if(!response.ok||data.error){
+      throw new Error(data.error||`Permintaan gagal (${response.status})`);
+    }
+    if(data.needs_santri_selection){
+      inaAssistantPendingQuestion=message;
+      showInarohChildChoices(data.children||[]);
+      return;
+    }
+    const answer=String(data.reply||'Maaf, AI belum memberikan jawaban. Silakan coba lagi.');
+    inaAssistantHistory.push({role:'user',content:message},{role:'assistant',content:answer});
+    inaAssistantHistory=inaAssistantHistory.slice(-8);
+    addInarohChatMessage('assistant',answer);
+  }catch(error){
+    typing?.remove();
+    addInarohChatMessage('assistant',error?.message||'Maaf, terjadi kendala. Silakan coba lagi.');
+  }finally{
+    inaAssistantBusy=false;
+    if(send) send.disabled=false;
+  }
+}
+
+function sendInarohAssistantMessage(event){
+  event?.preventDefault();
+  const input=document.getElementById('inaAssistantInput');
+  const message=String(input?.value||'').trim();
+  if(!message||inaAssistantBusy) return;
+  if(input) input.value='';
+  requestInarohAssistant(message);
+}
+
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.getElementById('inarohAssistantOverlay')?.classList.contains('is-open')) closeInarohAssistant();
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  const input=document.getElementById('inaAssistantInput');
+  input?.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendInarohAssistantMessage(event);}
+  });
+  updateInarohAssistantLauncher();
+});
 
 
 /* Aset Gambar Login (Gambar 1 & Gambar 2) */
@@ -6428,6 +6666,7 @@ function renderCurrentModule() {
   if (!state.activeSantri) {
     renderLoginPage(container);
     refreshIcons();
+    updateInarohAssistantLauncher();
     return;
   }
 
@@ -6442,6 +6681,7 @@ function renderCurrentModule() {
   }
 
   refreshIcons();
+  updateInarohAssistantLauncher();
 }
 
 window.addEventListener('popstate', () => {
