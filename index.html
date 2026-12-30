@@ -3311,7 +3311,7 @@ function confirmLogoutAction() {
   // Beri waktu backdrop popup logout memudar sepenuhnya sebelum animasi logout dimulai.
   setTimeout(() => {
     logoutWali();
-  }, 420);
+  }, 220);
 }
 
 /* ==================== POP-UP PILIH BULAN & TANGGAL MUTASI DASHBOARD ==================== */
@@ -4788,8 +4788,8 @@ async function handleWaliLoginSubmit(e) {
 async function logoutWali() {
   const tokenToRevoke = waliSessionToken;
   if (tokenToRevoke) {
-    try { await callWaliFunction(WALI_AUTH_URL, { action: 'logout', token: tokenToRevoke }); }
-    catch (err) { console.warn('Logout server-side tidak terkonfirmasi.'); }
+    Promise.resolve(callWaliFunction(WALI_AUTH_URL, { action: 'logout', token: tokenToRevoke }))
+      .catch(() => console.warn('Logout server-side tidak terkonfirmasi.'));
   }
   clearWaliSession();
   stopInfoAutoSwipeTimer();
@@ -6507,11 +6507,6 @@ openModal = (function(asli) { return function(id) {
   const target = document.getElementById(id);
   if (target) target.classList.remove('is-transition-fading');
   asli(id);
-  if (id === 'modalLoginForm') setTimeout(() => {
-    const phone = document.getElementById('loginPhone');
-    const password = document.getElementById('loginPassword');
-    (phone && !phone.value ? phone : password)?.focus({ preventScroll: true });
-  }, 460);
 }; })(openModal);
 
 /* panel login naik mengikuti keyboard */
@@ -6705,6 +6700,87 @@ setLoginError=(function(asli){return function(pesan){
   const akhir=panel?panel.offsetHeight:0;
   if(awal&&akhir&&awal!==akhir) panel.animate([{height:awal+'px'},{height:akhir+'px'}],{duration:420,easing:KURVA_HALUS});
 };})(setLoginError);
+</script>
+
+<style id="login-logout-halus">
+/* latar dikunci selama pop-up login terbuka */
+html.kunci-login,html.kunci-login body{overflow:hidden!important;overscroll-behavior:none!important}
+html.kunci-login body{position:fixed!important;top:0;left:0;right:0;height:var(--tinggi-kunci)!important}
+html.kunci-login #appShell{height:var(--tinggi-shell)!important;min-height:var(--tinggi-shell)!important;max-height:var(--tinggi-shell)!important}
+html.kunci-login #smoothScrollRoot{overflow:hidden!important;touch-action:none}
+
+/* pop-up login: hanya opacity dan transform supaya ringan */
+#modalLoginForm{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;touch-action:none;transition:opacity .45s cubic-bezier(.22,1,.36,1)!important}
+#modalLoginForm .modal-sheet-panel{transition:transform .5s cubic-bezier(.32,.72,0,1)!important}
+#modalLoginForm.is-closing .modal-sheet-panel{transition:transform .42s cubic-bezier(.32,.72,0,1)!important}
+#modalLoginForm input{transition:border-color .25s ease,box-shadow .25s ease}
+
+/* pop-up konfirmasi logout */
+#popupKonfirmasiLogout{transition:opacity .34s cubic-bezier(.22,1,.36,1)!important}
+#popupKonfirmasiLogout .center-popup-card{transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .34s cubic-bezier(.22,1,.36,1)!important}
+#tiraiKeluar{position:fixed;inset:0;z-index:2147483000;background:#fff;opacity:0}
+</style>
+<script id="login-logout-halus-js">
+(function(){
+  const akar=document.documentElement, m=document.getElementById('modalLoginForm');
+  if(!m) return;
+  let jeda=null;
+  function kunci(){
+    clearTimeout(jeda);
+    if(akar.classList.contains('kunci-login')) return;
+    const shell=document.getElementById('appShell');
+    akar.style.setProperty('--tinggi-kunci',window.innerHeight+'px');
+    akar.style.setProperty('--tinggi-shell',shell.getBoundingClientRect().height+'px');
+    akar.classList.add('kunci-login');
+  }
+  new MutationObserver(()=>{
+    if(m.classList.contains('is-open')) kunci();
+    else{clearTimeout(jeda);jeda=setTimeout(()=>akar.classList.remove('kunci-login'),450);}
+  }).observe(m,{attributes:true,attributeFilter:['class']});
+
+  /* geseran jari tidak diteruskan ke latar */
+  m.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+  /* iOS: cegah halaman terdorong ke atas saat kolom diketuk */
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)) m.querySelectorAll('input').forEach(i=>
+    i.addEventListener('touchend',e=>{
+      if(document.activeElement===i) return;
+      e.preventDefault();
+      i.style.transform='translateY(-2000px)';
+      i.focus({preventScroll:true});
+      requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.transform=''));
+    }));
+
+  /* panel mengikuti keyboard sekali jalan, tidak memantul saat pindah kolom */
+  const vv=window.visualViewport;
+  if(vv){
+    let t=null;
+    vv.removeEventListener('resize',angkatPanel);
+    vv.removeEventListener('scroll',angkatPanel);
+    const ikuti=()=>{
+      if(akar.classList.contains('kunci-login')) window.scrollTo(0,0);
+      clearTimeout(t);t=setTimeout(angkatPanel,60);
+    };
+    vv.addEventListener('resize',ikuti);
+    vv.addEventListener('scroll',ikuti);
+  }
+})();
+
+/* logout: memudar lembut, tanpa geseran */
+geserKeluarDasbor=function(gambar){
+  if(document.getElementById('tiraiKeluar')) return;
+  const tirai=document.createElement('div'); tirai.id='tiraiKeluar';
+  document.body.appendChild(tirai);
+  const kurva='cubic-bezier(.4,0,.2,1)';
+  tirai.animate([{opacity:0},{opacity:1}],{duration:300,easing:kurva,fill:'forwards'}).onfinish=async()=>{
+    try{await gambar();}
+    finally{
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        tirai.animate([{opacity:1},{opacity:0}],{duration:480,easing:kurva,fill:'forwards'}).onfinish=()=>tirai.remove();
+      }));
+    }
+  };
+};
 </script>
 </body>
 </html>
